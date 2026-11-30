@@ -1260,8 +1260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelPinToTop => 'Pin to top when matched';
 
   @override
-  String get labelSelectItemTypes =>
-      'Restrict item types (none selected = any)';
+  String get labelSelectItemTypes => 'Restrict item types';
 
   @override
   String get helpRuleForm =>

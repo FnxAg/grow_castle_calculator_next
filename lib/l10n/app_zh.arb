@@ -772,7 +772,7 @@
   "labelHintText": "提示文本",
   "hintRuleHintExample": "如：红白加强（可留空）",
   "labelPinToTop": "命中后置顶显示",
-  "labelSelectItemTypes": "指定装备类型（不选则不限）",
+  "labelSelectItemTypes": "指定装备类型",
   "helpRuleForm": "提示：红/金词条各最多选 1 条；白色词条合计 3 条时不能选红色词条；\n输入数值范围时，判断的是词条原始值（加强前的值），留空表示不限。\n\n大于下限必须小于上限；输入值还需在词条的允许范围内。",
   "labelLineCount": "{count} 条",
   "@labelLineCount": {

@@ -2181,7 +2181,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelSelectItemTypes.
   ///
   /// In zh, this message translates to:
-  /// **'指定装备类型（不选则不限）'**
+  /// **'指定装备类型'**
   String get labelSelectItemTypes;
 
   /// No description provided for @helpRuleForm.

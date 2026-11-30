@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/src/item/item_display_rules.dart';
@@ -34,22 +33,15 @@ String _typeLabel(AppLocalizations l10n, ItemType type) => switch (type) {
   ItemType.earrings => l10n.itemTypeEarrings,
 };
 
-/// 词条要求显示文本：如 "Cooldown % ×2 > 3.5 < 4.5"
+/// 词条要求显示文本：如 "Cooldown % ×2 3.5~4.5"
 String _conditionLabel(LineCondition condition, ItemLine line) {
   final parts = [line.label];
+  final value = <String>[];
   if (condition.count > 1) parts.add('×${condition.count}');
-  if (condition.minValue != null) parts.add('> ${condition.minValue}');
-  if (condition.maxValue != null) parts.add('< ${condition.maxValue}');
+  if (condition.minValue != null) value.add('${condition.minValue}');
+  if (condition.maxValue != null) value.add('${condition.maxValue}');
+  if (value.isNotEmpty) parts.add(value.join('~'));
   return parts.join(' ');
-}
-
-String? _valueRangeHelperText(ItemLine line, {required bool isMin}) {
-  final range = line.overallValueRange();
-  if (range == null) return null;
-  final (min, max) = range;
-  return isMin
-      ? '${min.format(fractionDigits: 1)} ≤ value ≤ ${max.format()}'
-      : '${min.format(fractionDigits: 1)} ≤ value ≤ ${max.format()}';
 }
 
 UserHighlightRule? _findRule(String? id) {
@@ -61,16 +53,15 @@ UserHighlightRule? _findRule(String? id) {
 }
 
 /// 新增规则路由（路径相对 rules 页）
-GoRoute buildNewItemRuleRoute() => GoRoute(
-  path: 'new',
-  builder: (context, state) => const _RuleFormPage(),
-);
+GoRoute buildNewItemRuleRoute() =>
+    GoRoute(path: 'new', builder: (context, state) => const _RuleFormPage());
 
 /// 编辑规则路由（路径相对 rules 页）
 GoRoute buildEditItemRuleRoute() => GoRoute(
   path: 'edit/:id',
-  redirect: (context, state) =>
-      _findRule(state.pathParameters['id']) == null ? AppRoutes.itemRules : null,
+  redirect: (context, state) => _findRule(state.pathParameters['id']) == null
+      ? AppRoutes.itemRules
+      : null,
   builder: (context, state) =>
       _RuleFormPage(initial: _findRule(state.pathParameters['id'])),
 );
@@ -123,9 +114,7 @@ class _RuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      // 未启用的规则置灰显示
+    return CardX(
       child: Opacity(
         opacity: rule.enabled ? 1.0 : 0.45,
         child: Padding(
@@ -249,7 +238,7 @@ class _RuleFormPageState extends State<_RuleFormPage> {
         text: entry.value.maxValue?.toString() ?? '',
       );
     }
-    _selectedTypes = {...?initial?.types};
+    _selectedTypes = {...(initial?.types ?? ItemType.values)};
     _pinToTop = initial?.pinToTop ?? true;
   }
 
@@ -336,6 +325,36 @@ class _RuleFormPageState extends State<_RuleFormPage> {
     _maxControllers.putIfAbsent(line, TextEditingController.new);
   }
 
+  RangeSlider _buildValueRangeSlider(ItemLine line) {
+    final overall = line.overallValueRange()!;
+    final values = RangeValues(
+      double.tryParse(_minControllers[line]?.text ?? '') ?? overall.$1,
+      double.tryParse(_maxControllers[line]?.text ?? '') ?? overall.$2,
+    );
+    String formatLabel(double value) =>
+        '${value.format()}${line.numType == LineNumType.percent ? '%' : ''}';
+    final divisions = switch (line.numType) {
+      LineNumType.percent => (overall.$2 - overall.$1) ~/ 0.1,
+      LineNumType.decimal => (overall.$2 - overall.$1) ~/ 0.01 + 1,
+      LineNumType.integer => (overall.$2 - overall.$1).toInt(),
+      _ => null,
+    };
+
+    return RangeSlider(
+      values: values,
+      min: overall.$1,
+      max: overall.$2,
+      divisions: divisions,
+      labels: RangeLabels(formatLabel(values.start), formatLabel(values.end)),
+      onChanged: (values) {
+        setState(() {
+          _minControllers[line]?.text = values.start.toString();
+          _maxControllers[line]?.text = values.end.toString();
+        });
+      },
+    );
+  }
+
   /// 调整白色词条数量（1 ↔ 2），带合计上限检查
   void _setWhiteCount(ItemLine line, int count) {
     final l10n = AppLocalizations.of(context);
@@ -372,8 +391,8 @@ class _RuleFormPageState extends State<_RuleFormPage> {
     for (final entry in _counts.entries) {
       final minText = _minControllers[entry.key]?.text.trim() ?? '';
       final maxText = _maxControllers[entry.key]?.text.trim() ?? '';
-      final minValue = minText.isEmpty ? null : double.tryParse(minText);
-      final maxValue = maxText.isEmpty ? null : double.tryParse(maxText);
+      var minValue = minText.isEmpty ? null : double.tryParse(minText);
+      var maxValue = maxText.isEmpty ? null : double.tryParse(maxText);
       if ((minText.isNotEmpty && minValue == null) ||
           (maxText.isNotEmpty && maxValue == null)) {
         _showHint(l10n.errorValueNotNumber);
@@ -410,6 +429,9 @@ class _RuleFormPageState extends State<_RuleFormPage> {
           );
           return;
         }
+        // 范围为原值范围时，视为不限
+        if (minValue == overallMin) minValue = null;
+        if (maxValue == overallMax) maxValue = null;
       }
       lines[entry.key] = LineCondition(
         count: entry.value,
@@ -419,15 +441,14 @@ class _RuleFormPageState extends State<_RuleFormPage> {
     }
     final store = Stores.itemRuleStore;
     final initial = widget.initial;
-    // 完整构造新规则（编辑也走完整构造）：
-    // 未选类型时 types 为 null（不限），copyWith 无法把 types 清回 null
+    // 完整构造新规则（编辑也走完整构造）。
     final rule = UserHighlightRule(
       id: initial?.id ?? newRuleId(),
       hint: _hintController.text.trim(),
       lines: lines,
       pinToTop: _pinToTop,
       enabled: initial?.enabled ?? true,
-      types: _selectedTypes.isEmpty ? null : {..._selectedTypes},
+      types: {..._selectedTypes},
     );
     if (initial == null) {
       store.addRule(rule);
@@ -459,15 +480,12 @@ class _RuleFormPageState extends State<_RuleFormPage> {
           padding: UIs.padding,
           children: [
             CardField(title: l10n.labelHintText, controller: _hintController),
-            const SizedBox(height: 8),
             SwitchCardTile(
               title: Text(l10n.labelPinToTop),
               value: _pinToTop,
               onChanged: (v) => setState(() => _pinToTop = v),
             ),
-            const SizedBox(height: 8),
             SectionHeader(l10n.labelSelectItemTypes),
-            const SizedBox(height: 8),
             Wrap(
               alignment: .center,
               spacing: 8,
@@ -488,7 +506,6 @@ class _RuleFormPageState extends State<_RuleFormPage> {
                   ),
               ],
             ),
-            const SizedBox(height: 8),
             // 词条多选
             for (final color in LineColor.values) ...[
               SectionHeader(switch (color) {
@@ -506,31 +523,30 @@ class _RuleFormPageState extends State<_RuleFormPage> {
                         mainAxisAlignment: .spaceBetween,
                         children: [
                           Text(line.label),
-                          _counts.containsKey(line) &&
-                                  line.color == LineColor.white
-                              ? Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: SegmentedButton<int>(
-                                    segments: [
-                                      ButtonSegment(
-                                        value: 1,
-                                        label: Text(l10n.labelLineCount(1)),
-                                      ),
-                                      ButtonSegment(
-                                        value: 2,
-                                        label: Text(l10n.labelLineCount(2)),
-                                      ),
-                                    ],
-                                    selected: {_counts[line] ?? 1},
-                                    showSelectedIcon: false,
-                                    style: const ButtonStyle(
-                                      visualDensity: VisualDensity.compact,
-                                    ),
-                                    onSelectionChanged: (s) =>
-                                        _setWhiteCount(line, s.first),
+                          if (_counts.containsKey(line) &&
+                              line.color == LineColor.white)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: SegmentedButton<int>(
+                                segments: [
+                                  ButtonSegment(
+                                    value: 1,
+                                    label: Text(l10n.labelLineCount(1)),
                                   ),
-                                )
-                              : const SizedBox.shrink(),
+                                  ButtonSegment(
+                                    value: 2,
+                                    label: Text(l10n.labelLineCount(2)),
+                                  ),
+                                ],
+                                selected: {_counts[line] ?? 1},
+                                showSelectedIcon: false,
+                                style: const ButtonStyle(
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                onSelectionChanged: (s) =>
+                                    _setWhiteCount(line, s.first),
+                              ),
+                            ),
                         ],
                       ),
                       value: _counts.containsKey(line),
@@ -541,71 +557,7 @@ class _RuleFormPageState extends State<_RuleFormPage> {
                     ),
                     // 数值范围
                     if (_counts.containsKey(line) && _hasValueRange(line))
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _minControllers[line],
-                                textAlign: TextAlign.center,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                // 只允许数字与一个小数点
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d*$'),
-                                  ),
-                                ],
-                                // 下限校验允许等于词条最小值，但必须小于最大值。
-                                decoration: InputDecoration(
-                                  helperText: _valueRangeHelperText(
-                                    line,
-                                    isMin: true,
-                                  ),
-                                  suffixText:
-                                      line.numType == LineNumType.percent
-                                      ? '%'
-                                      : null,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              ' ≤ target ≤ ',
-                              style: TextStyle(fontSize: 16),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: TextField(
-                                controller: _maxControllers[line],
-                                textAlign: TextAlign.center,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'^\d*\.?\d*$'),
-                                  ),
-                                ],
-                                decoration: InputDecoration(
-                                  helperText: _valueRangeHelperText(
-                                    line,
-                                    isMin: false,
-                                  ),
-                                  suffixText:
-                                      line.numType == LineNumType.percent
-                                      ? '%'
-                                      : null,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _buildValueRangeSlider(line),
                   ],
                 ),
             ],

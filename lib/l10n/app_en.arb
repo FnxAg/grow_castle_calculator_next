@@ -346,7 +346,7 @@
   "labelHintText": "Hint text",
   "hintRuleHintExample": "e.g. Red + white boost (optional)",
   "labelPinToTop": "Pin to top when matched",
-  "labelSelectItemTypes": "Restrict item types (none selected = any)",
+  "labelSelectItemTypes": "Restrict item types",
   "helpRuleForm": "Tip: at most 1 red and 1 gold line each; a red line cannot be picked once white lines total 3.\nValue ranges are checked against the line's raw value (before boosting) — leave blank for no limit.\n\nThe lower bound must be below the upper bound, and entered values must stay within the line's allowed range.",
   "labelLineCount": "{count, plural, =1{1 line} other{{count} lines}}",
   "lineColorWhite": "White line",

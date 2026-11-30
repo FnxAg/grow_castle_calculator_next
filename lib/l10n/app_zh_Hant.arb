@@ -346,7 +346,7 @@
   "labelHintText": "提示文字",
   "hintRuleHintExample": "例如：紅白加強（可留空）",
   "labelPinToTop": "命中後置頂顯示",
-  "labelSelectItemTypes": "指定裝備類型（不選則不限）",
+  "labelSelectItemTypes": "指定裝備類型",
   "helpRuleForm": "提示：紅/金詞條各最多選 1 條；白色詞條合計 3 條時不能選紅色詞條；\n輸入數值範圍時，判斷的是詞條原始值（加強前的值），留空表示不限。\n\n大於下限必須小於上限；輸入值還需在詞條的允許範圍內。",
   "labelLineCount": "{count} 條",
   "lineColorWhite": "白詞條",

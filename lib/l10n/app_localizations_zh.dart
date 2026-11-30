@@ -1185,7 +1185,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelPinToTop => '命中后置顶显示';
 
   @override
-  String get labelSelectItemTypes => '指定装备类型（不选则不限）';
+  String get labelSelectItemTypes => '指定装备类型';
 
   @override
   String get helpRuleForm =>
@@ -2752,7 +2752,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelPinToTop => '命中後置頂顯示';
 
   @override
-  String get labelSelectItemTypes => '指定裝備類型（不選則不限）';
+  String get labelSelectItemTypes => '指定裝備類型';
 
   @override
   String get helpRuleForm =>
