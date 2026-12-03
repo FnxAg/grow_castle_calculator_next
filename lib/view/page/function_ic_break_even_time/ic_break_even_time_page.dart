@@ -89,7 +89,21 @@ class _IcBreakEvenTimePageState extends ConsumerState<IcBreakEvenTimePage> {
           );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.icBreakEvenTime)),
+      appBar: AppBar(
+        title: Text(l10n.icBreakEvenTime),
+        actions: [
+          IconButton(
+            tooltip: l10n.actionReset,
+            onPressed: () {
+              setState(() {
+                _icGrowthValueController.clear();
+                _costTimeController.clear();
+              });
+            },
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: Stack(
