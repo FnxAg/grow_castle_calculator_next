@@ -996,6 +996,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelInfiniteColonyLevel => 'Infinite Colony level';
 
   @override
+  String get icBreakEvenTime => 'IC Break-even Time';
+
+  @override
+  String get icGrowthValueLabel => 'IC levels gained';
+
+  @override
+  String get icInvestmentTimeLabel => 'TAB investment time';
+
+  @override
+  String get icOpportunityCostLabel => 'TAB gold foregone';
+
+  @override
+  String get icDailyGainLabel => 'Additional IC gold per day';
+
+  @override
+  String get icBreakEvenResultLabel => 'Break-even time';
+
+  @override
+  String icBreakEvenDays(String days) {
+    return '$days days';
+  }
+
+  @override
+  String get icBreakEvenNoDailyGain => 'No daily IC income';
+
+  @override
   String get labelExtraColonyCooldownSkill => 'Extra Colony Cooldown Skill +';
 
   @override

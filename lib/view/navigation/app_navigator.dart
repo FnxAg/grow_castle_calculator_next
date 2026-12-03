@@ -23,6 +23,8 @@ extension AppNavigator on BuildContext {
 
   void openIncome() => appRouter.push(AppRoutes.income);
 
+  void openIcBreakEvenTime() => appRouter.push(AppRoutes.icBreakEvenTime);
+
   void openIncomeTrend() => appRouter.push(AppRoutes.incomeTrend);
 
   void openGameTrack() => appRouter.push(AppRoutes.gameTrack);

@@ -22,9 +22,12 @@ class _AboutPageState extends State<AboutPage> {
   @override
   void initState() {
     super.initState();
-    PackageInfo.fromPlatform().then((info) {
-      if (mounted) setState(() => _packageInfo = info);
-    });
+    _getPackageInfo();
+  }
+
+  void _getPackageInfo() async {
+    final info = await PackageInfo.fromPlatform();
+    if (mounted) setState(() => _packageInfo = info);
   }
 
   @override
@@ -48,9 +51,8 @@ class _AboutPageState extends State<AboutPage> {
               title: Text(l10n.aboutGuide),
               subtitle: const Text('https://ariyara.cc/posts/gcc-next-guide/'),
               trailing: const Icon(Icons.open_in_new),
-              onTap: () => _launchUrl(
-                'https://ariyara.cc/posts/gcc-next-guide/',
-              ),
+              onTap: () =>
+                  _launchUrl('https://ariyara.cc/posts/gcc-next-guide/'),
             ),
             CardTile(
               leading: const Icon(Icons.api),
@@ -84,9 +86,8 @@ class _AboutPageState extends State<AboutPage> {
               title: Text(l10n.aboutOriginalGithubRepo),
               subtitle: const Text('FnxAg/GrowCastleCalculator'),
               trailing: const Icon(Icons.open_in_new),
-              onTap: () => _launchUrl(
-                'https://github.com/FnxAg/GrowCastleCalculator',
-              ),
+              onTap: () =>
+                  _launchUrl('https://github.com/FnxAg/GrowCastleCalculator'),
             ),
             CardTile(
               leading: const Icon(Icons.link),
@@ -178,7 +179,7 @@ class _AboutPageState extends State<AboutPage> {
                   TextSpan(text: dividerText(['GCC Next', 'by '])),
                   TextSpan(
                     text: 'FnxAg',
-                    style: const TextStyle(color: Colors.blueAccent),
+                    style: TextStyle(color: scheme.primary),
                   ),
                 ],
               ),
@@ -192,7 +193,6 @@ class _AboutPageState extends State<AboutPage> {
     );
   }
 
-  /// 用系统浏览器打开外部链接；失败时顶部提示
   Future<void> _launchUrl(String url) async {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {

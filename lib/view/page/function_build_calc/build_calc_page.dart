@@ -233,17 +233,17 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
                       content: Column(
                         children: [
                           SummaryRow(
-                            title: Text(l10n.totalGold),
+                            title: Text(l10n.totalGold, overflow: TextOverflow.ellipsis),
                             trailing: SummaryRow.text('$tgStr ($rtgStr)'),
                           ),
                           SummaryRow(
-                            title: Text(l10n.gp),
+                            title: Text(l10n.gp, overflow: TextOverflow.ellipsis),
                             trailing: SummaryRow.text(
                               '${gp.toStringAsFixed(3)} (${calcGp(wave: wave, gold: rTotalGold).toStringAsFixed(3)})',
                             ),
                           ),
                           SummaryRow(
-                            title: Text(l10n.gpCN),
+                            title: Text(l10n.gpCN, overflow: TextOverflow.ellipsis),
                             trailing: SummaryRow.text(
                               '${gpCn.toStringAsFixed(3)} (${calcGpCN(wave: wave, gold: rTotalGold).toStringAsFixed(3)})',
                             ),

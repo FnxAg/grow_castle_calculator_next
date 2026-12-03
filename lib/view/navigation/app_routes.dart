@@ -16,6 +16,7 @@ abstract final class AppRoutes {
   static const waveStatus = '$function/wave-status';
   static const bonusGold = '$function/bonus-gold';
   static const income = '$function/income';
+  static const icBreakEvenTime = '$function/ic-break-even-time';
   static const incomeTrend = '$function/income-trend';
   static const gameTrack = '$function/game-track';
   static const gameTrackChart = '$gameTrack/chart';

@@ -1710,6 +1710,54 @@ abstract class AppLocalizations {
   /// **'通天塔等级'**
   String get labelInfiniteColonyLevel;
 
+  /// No description provided for @icBreakEvenTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'通天塔回本时间'**
+  String get icBreakEvenTime;
+
+  /// No description provided for @icGrowthValueLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'通天塔等级增量'**
+  String get icGrowthValueLabel;
+
+  /// No description provided for @icInvestmentTimeLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'投入时挂时间'**
+  String get icInvestmentTimeLabel;
+
+  /// No description provided for @icOpportunityCostLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'放弃的时挂金币收益'**
+  String get icOpportunityCostLabel;
+
+  /// No description provided for @icDailyGainLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'通天塔等级增量每日收益'**
+  String get icDailyGainLabel;
+
+  /// No description provided for @icBreakEvenResultLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'回本时间'**
+  String get icBreakEvenResultLabel;
+
+  /// No description provided for @icBreakEvenDays.
+  ///
+  /// In zh, this message translates to:
+  /// **'{days} 天'**
+  String icBreakEvenDays(String days);
+
+  /// No description provided for @icBreakEvenNoDailyGain.
+  ///
+  /// In zh, this message translates to:
+  /// **'无增量收益'**
+  String get icBreakEvenNoDailyGain;
+
   /// No description provided for @labelExtraColonyCooldownSkill.
   ///
   /// In zh, this message translates to:

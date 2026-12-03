@@ -98,6 +98,12 @@ class FunctionPage extends ConsumerWidget {
             onTap: () => context.openIncome(),
           ),
           CardTile(
+            leading: const Icon(Icons.access_time),
+            title: Text(l10n.icBreakEvenTime),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.openIcBreakEvenTime(),
+          ),
+          CardTile(
             leading: const Icon(Icons.trending_up),
             title: Text(l10n.incomeTrend),
             trailing: const Icon(Icons.chevron_right),

@@ -599,6 +599,21 @@
   "tabIncomeWave": "推波",
   "tabIncomeOther": "其他",
   "labelInfiniteColonyLevel": "通天塔等级",
+  "icBreakEvenTime": "通天塔回本时间",
+  "icGrowthValueLabel": "通天塔等级增量",
+  "icInvestmentTimeLabel": "投入时挂时间",
+  "icOpportunityCostLabel": "放弃的时挂金币收益",
+  "icDailyGainLabel": "通天塔等级增量每日收益",
+  "icBreakEvenResultLabel": "回本时间",
+  "icBreakEvenDays": "{days} 天",
+  "@icBreakEvenDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "icBreakEvenNoDailyGain": "无增量收益",
   "labelExtraColonyCooldownSkill": "额外殖民地C",
   "labelExtraColonyGoldSkill": "额外殖民地G",
   "labelWheel": "车轮",

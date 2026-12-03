@@ -929,6 +929,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelInfiniteColonyLevel => '通天塔等级';
 
   @override
+  String get icBreakEvenTime => '通天塔回本时间';
+
+  @override
+  String get icGrowthValueLabel => '通天塔等级增量';
+
+  @override
+  String get icInvestmentTimeLabel => '投入时挂时间';
+
+  @override
+  String get icOpportunityCostLabel => '放弃的时挂金币收益';
+
+  @override
+  String get icDailyGainLabel => '通天塔等级增量每日收益';
+
+  @override
+  String get icBreakEvenResultLabel => '回本时间';
+
+  @override
+  String icBreakEvenDays(String days) {
+    return '$days 天';
+  }
+
+  @override
+  String get icBreakEvenNoDailyGain => '无增量收益';
+
+  @override
   String get labelExtraColonyCooldownSkill => '额外殖民地C';
 
   @override
@@ -2458,6 +2484,32 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get labelInfiniteColonyLevel => '通天塔等級';
+
+  @override
+  String get icBreakEvenTime => '通天塔回本時間';
+
+  @override
+  String get icGrowthValueLabel => '通天塔等級增量';
+
+  @override
+  String get icInvestmentTimeLabel => '投入時掛時間';
+
+  @override
+  String get icOpportunityCostLabel => '放棄的時掛金幣收益';
+
+  @override
+  String get icDailyGainLabel => '通天塔等級增量每日收益';
+
+  @override
+  String get icBreakEvenResultLabel => '回本時間';
+
+  @override
+  String icBreakEvenDays(String days) {
+    return '$days 天';
+  }
+
+  @override
+  String get icBreakEvenNoDailyGain => '無增量收益';
 
   @override
   String get labelExtraColonyCooldownSkill => '額外殖民地C';

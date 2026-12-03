@@ -5,6 +5,7 @@ import 'package:grow_castle_calculator_next/view/page/function_bonus_gold_calc/b
 import 'package:grow_castle_calculator_next/view/page/function_build_calc/build_calc_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_game_track/game_track_chart_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_game_track/game_track_page.dart';
+import 'package:grow_castle_calculator_next/view/page/function_ic_break_even_time/ic_break_even_time_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_income_calc/income_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_income_trend/income_trend_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_wave_status/wave_status_page.dart';
@@ -87,6 +88,10 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                   GoRoute(
                     path: 'income',
                     builder: (context, state) => const IncomePage(),
+                  ),
+                  GoRoute(
+                    path: 'ic-break-even-time',
+                    builder: (context, state) => const IcBreakEvenTimePage(),
                   ),
                   GoRoute(
                     path: 'income-trend',
