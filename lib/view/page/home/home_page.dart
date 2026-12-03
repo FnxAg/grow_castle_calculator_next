@@ -408,7 +408,6 @@ class _HomePageState extends ConsumerState<HomePage>
     final l10n = AppLocalizations.of(context);
     final english = context.isCompactUnitEnglish;
     final traditional = context.isTraditionalChineseLocale;
-    final englishStyle = context.compactEnglishStyle;
     final isDefaultUser = ref.watch(currentUserIdProvider) == 0;
     final username = ref.read(currentUsernameProvider);
     final guild = ref.read(currentUserGuildProvider);
@@ -519,7 +518,7 @@ class _HomePageState extends ConsumerState<HomePage>
                   '+${_hellGapPrev!.formatCompact(
                     english: english,
                     traditional: traditional,
-                    englishStyle: englishStyle,
+                    englishStyle: .standard,
                   )}',
               gapColor: Colors.red,
             )
@@ -531,7 +530,7 @@ class _HomePageState extends ConsumerState<HomePage>
             _hellScore?.formatCompact(
               english: english,
               traditional: traditional,
-              englishStyle: englishStyle,
+              englishStyle: .standard,
             ) ??
             '—',
         highlight: true,
@@ -544,7 +543,7 @@ class _HomePageState extends ConsumerState<HomePage>
                   '-${_hellGapNext!.formatCompact(
                     english: english,
                     traditional: traditional,
-                    englishStyle: englishStyle,
+                    englishStyle: .standard,
                   )}',
               gapColor: Colors.green,
             )
@@ -556,7 +555,7 @@ class _HomePageState extends ConsumerState<HomePage>
       formatScore: (value) => value.formatCompact(
         english: english,
         traditional: traditional,
-        englishStyle: englishStyle,
+        englishStyle: .standard,
       ),
     );
     // 奖励

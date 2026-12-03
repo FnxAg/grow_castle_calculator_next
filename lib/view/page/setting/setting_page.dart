@@ -141,7 +141,7 @@ class _SettingPageState extends State<SettingPage> {
       builder: (context) => SettingEditDialog(
         title: l10n.settingsThirdPartyApi,
         initialValue: store.apiUrlNotifier.value,
-        labelText: l10n.labelApiUrl,
+        labelText: 'URL',
         onSubmit: store.setApiUrl,
         actionButtons: [
           TextButton(
@@ -372,7 +372,7 @@ class _SettingPageState extends State<SettingPage> {
                 valueListenable: appSettingsStore.apiUrlNotifier,
                 builder: (context, url, _) {
                   return CardTile(
-                    title: Text(l10n.labelApiUrl),
+                    title: const Text('URL'),
                     subtitle: Text(url),
                     onTap: () => _showApiUrlDialog(context, appSettingsStore),
                   );

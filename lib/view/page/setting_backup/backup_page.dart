@@ -60,29 +60,21 @@ class _BackupPageState extends State<BackupPage> {
           padding: UIs.padding,
           children: [
             SectionHeader(l10n.sectionWebdavBackup),
-            // 服务器配置行（手动备份与云端恢复共用）
             _buildConfigRows(scheme),
-            // 手动操作与状态
             ValueListenableBuilder<bool>(
               valueListenable: _service.busyNotifier,
               builder: (context, busy, _) => Column(
                 children: [
                   CardTile(
                     leading: const Icon(Icons.cloud_upload_outlined),
-                    title: Text(l10n.actionBackupNow),
-                    subtitle: Text(
-                      _config.isConfigured
-                          ? l10n.backupNowSubtitleReady
-                          : l10n.backupServerNotConfigured,
-                    ),
+                    title: Text(l10n.actionBackup),
                     trailing: busy || _remoteBusy ? _spinner() : null,
                     enabled: !busy && !_remoteBusy,
                     onTap: _onManualBackup,
                   ),
                   CardTile(
                     leading: const Icon(Icons.cloud_download_outlined),
-                    title: Text(l10n.actionRestoreFromCloud),
-                    subtitle: Text(l10n.backupRestoreSubtitle),
+                    title: Text(l10n.actionRestore),
                     trailing: _remoteBusy ? _spinner() : null,
                     enabled: !busy && !_remoteBusy,
                     onTap: _onRestoreFromCloud,
@@ -94,24 +86,13 @@ class _BackupPageState extends State<BackupPage> {
             SectionHeader(l10n.sectionLocalFiles),
             CardTile(
               leading: const Icon(Icons.file_upload_outlined),
-              title: Text(l10n.actionExportToFile),
-              subtitle: Text(l10n.backupExportSubtitle),
+              title: Text(l10n.actionExport),
               onTap: _onExportFile,
             ),
             CardTile(
               leading: const Icon(Icons.file_download_outlined),
-              title: Text(l10n.actionImportFile),
-              subtitle: Text(l10n.backupImportSubtitle),
+              title: Text(l10n.actionImport),
               onTap: _onImportFile,
-            ),
-            SectionHeader(l10n.sectionInfo),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-              child: Text(
-                l10n.backupOverwriteHint,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
-              ),
             ),
           ],
         ),
@@ -125,7 +106,6 @@ class _BackupPageState extends State<BackupPage> {
     child: CircularProgressIndicator(strokeWidth: 2.0),
   );
 
-  /// 服务器地址/账号/密码配置行
   Widget _buildConfigRows(ColorScheme scheme) {
     final l10n = AppLocalizations.of(context);
     return Column(
@@ -135,7 +115,7 @@ class _BackupPageState extends State<BackupPage> {
           valueListenable: _config.urlNotifier,
           builder: (context, url, _) => CardTile(
             leading: const Icon(Icons.link),
-            title: Text(l10n.labelServerAddress),
+            title: const Text('URL'),
             subtitle: Text(url.isEmpty ? l10n.labelNotSet : url),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _showUrlDialog(),
@@ -207,17 +187,14 @@ class _BackupPageState extends State<BackupPage> {
     );
   }
 
-  // ── 配置输入弹窗 ──────────────────────────────────────────────
-
   void _showUrlDialog() {
-    final l10n = AppLocalizations.of(context);
     FocusManager.instance.primaryFocus?.unfocus();
     showDialog<void>(
       context: context,
       builder: (_) => SettingEditDialog(
-        title: l10n.labelServerAddress,
+        title: 'URL',
         initialValue: _config.urlNotifier.value,
-        labelText: l10n.labelServerUrlExample,
+        labelText: 'URL',
         onSubmit: _config.setUrl,
       ),
     );
@@ -252,8 +229,6 @@ class _BackupPageState extends State<BackupPage> {
       ),
     );
   }
-
-  // ── 手动备份：探测 → 确认 → 上传 ───────────────────────────────
 
   Future<void> _onManualBackup() async {
     final l10n = AppLocalizations.of(context);
@@ -411,8 +386,6 @@ class _BackupPageState extends State<BackupPage> {
     return '';
   }
 
-  // ── 云端恢复 ───────────────────────────────────────────────────
-
   Future<void> _onRestoreFromCloud() async {
     final l10n = AppLocalizations.of(context);
     if (!_config.isConfigured) {
@@ -457,7 +430,7 @@ class _BackupPageState extends State<BackupPage> {
       contentLength == null ? '' : '${contentLength ~/ 1024}',
     );
     await _confirmAndApply(
-      title: l10n.actionRestoreFromCloud,
+      title: l10n.actionRestore,
       source: source,
       contents: preview.contents,
       warning: _restoreWarning(fileInfo),
@@ -491,8 +464,6 @@ class _BackupPageState extends State<BackupPage> {
         return null;
     }
   }
-
-  // ── 本地导出/导入 ──────────────────────────────────────────────
 
   Future<void> _onExportFile() async {
     final l10n = AppLocalizations.of(context);
@@ -556,7 +527,7 @@ class _BackupPageState extends State<BackupPage> {
     }
     if (!mounted) return;
     await _confirmAndApply(
-      title: l10n.actionImportFile,
+      title: l10n.actionImport,
       source: l10n.dialogPickLocalFileSource(file.name),
       contents: contents,
     );
@@ -581,8 +552,7 @@ class _BackupPageState extends State<BackupPage> {
           children: [
             Text(
               '${l10n.dialogRestoreSource(source)}\n\n'
-              '${_describeArchive(l10n, contents)}\n\n'
-              '${l10n.backupOverwriteHint}',
+              '${_describeArchive(l10n, contents)}',
             ),
             if (warning != null) ...[
               const SizedBox(height: 12),

@@ -360,9 +360,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThirdPartyApi => 'Third-party API';
 
   @override
-  String get labelApiUrl => 'Third-party API URL';
-
-  @override
   String get settingsQueryConcurrency => 'Query concurrency';
 
   @override
@@ -451,58 +448,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLicenseNotice => 'This app is licensed under the GNU GPL-3.0';
 
   @override
-  String get sectionInfo => 'Info';
-
-  @override
-  String get sectionLinks => 'Links';
-
-  @override
-  String get sectionLicenses => 'Licenses';
-
-  @override
   String get aboutTagline => 'Grow Castle companion tool';
 
   @override
   String get sectionWebdavBackup => 'WebDAV backup';
 
   @override
-  String get actionBackupNow => 'Back up now';
+  String get actionBackup => 'Backup';
 
   @override
-  String get backupNowSubtitleReady =>
-      'Checks the cloud copy, then uploads and overwrites';
-
-  @override
-  String get backupServerNotConfigured => 'Server not configured';
-
-  @override
-  String get actionRestoreFromCloud => 'Restore from cloud';
-
-  @override
-  String get backupRestoreSubtitle =>
-      'Downloads the cloud backup and overwrites local data';
+  String get actionRestore => 'Restore';
 
   @override
   String get sectionLocalFiles => 'Local files';
 
   @override
-  String get actionExportToFile => 'Export to file';
+  String get actionExport => 'Export';
 
   @override
-  String get backupExportSubtitle => 'Save all data to a local file';
-
-  @override
-  String get actionImportFile => 'Import file';
-
-  @override
-  String get backupImportSubtitle => 'Restore data from a local file';
-
-  @override
-  String get backupOverwriteHint =>
-      'Importing or restoring overwrites all local data — export a backup first.';
-
-  @override
-  String get labelServerAddress => 'Server address';
+  String get actionImport => 'Import';
 
   @override
   String get labelNotSet => 'Not set';
@@ -518,9 +482,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelWebdavPassword => 'WebDAV password';
-
-  @override
-  String get labelServerUrlExample => 'https://dav.example.com/dav/folder';
 
   @override
   String backupLastSuccess(String time) {

@@ -6,7 +6,6 @@ import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
-import 'package:grow_castle_calculator_next/view/widget/section_header.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -28,101 +27,6 @@ class _AboutPageState extends State<AboutPage> {
     });
   }
 
-  /// 说明区条目
-  List<_AboutEntry> get _infoEntries {
-    final l10n = AppLocalizations.of(context);
-    return [
-      _AboutEntry(
-        icon: Icons.info_outline,
-        title: l10n.aboutAdaptedVersion,
-        subtitle: 'v1.51.10',
-        tappable: false,
-      ),
-      _linkEntry(
-        Icons.menu_book_outlined,
-        l10n.aboutGuide,
-        'https://ariyara.cc/posts/gcc-next-guide/',
-      ),
-      _AboutEntry(
-        icon: Icons.api,
-        title: l10n.aboutThirdPartyApiInfo,
-        // subtitle: l10n.aboutThirdPartyApiInfoSubtitle,
-        onTap: () => showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.settingsThirdPartyApi),
-            content: Text(l10n.dialogThirdPartyApiBody),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.actionGotIt),
-              ),
-            ],
-          ),
-        ),
-      ),
-      // _AboutEntry(
-      //   icon: Icons.api,
-      //   title: '第三方API',
-      //   subtitle: '查看当前第三方 API 状态与地址',
-      //   onTap: _showThirdPartyApiDialog,
-      // ),
-    ];
-  }
-
-  List<_AboutEntry> get _linkEntries {
-    final l10n = AppLocalizations.of(context);
-    return [
-      _linkEntry(
-        Icons.code,
-        l10n.aboutGithubRepo,
-        'https://github.com/FnxAg/grow_castle_calculator_next',
-        display: 'FnxAg/grow_castle_calculator_next',
-      ),
-      _linkEntry(
-        Icons.code,
-        l10n.aboutOriginalGithubRepo,
-        'https://github.com/FnxAg/GrowCastleCalculator',
-        display: 'FnxAg/GrowCastleCalculator',
-      ),
-      _linkEntry(
-        Icons.link,
-        l10n.aboutQqGroup,
-        'https://qm.qq.com/q/FMLqiMRbai',
-        display: '913331981',
-      ),
-      _AboutEntry(
-        icon: Icons.email,
-        title: l10n.aboutDeveloperEmail,
-        subtitle: 'fnxag@qq.com',
-        tappable: false,
-      ),
-    ];
-  }
-
-  /// 授权区条目
-  List<_AboutEntry> get _legalEntries {
-    final l10n = AppLocalizations.of(context);
-    return [
-      _AboutEntry(
-        icon: Icons.description_outlined,
-        title: l10n.aboutOpenSourceLicenses,
-        onTap: () => showLicensePage(
-          context: context,
-          useRootNavigator: true,
-          applicationName: _packageInfo?.appName ?? 'GCC Next',
-          applicationIcon: AppIcons.icon(size: 72.0),
-        ),
-      ),
-      _AboutEntry(
-        icon: Icons.verified_outlined,
-        title: 'LICENSE',
-        subtitle: l10n.aboutLicenseNotice,
-        tappable: false,
-      ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -134,12 +38,86 @@ class _AboutPageState extends State<AboutPage> {
           padding: UIs.padding,
           children: [
             _buildHeader(context),
-            SectionHeader(l10n.sectionInfo),
-            for (final entry in _infoEntries) entry,
-            SectionHeader(l10n.sectionLinks),
-            for (final entry in _linkEntries) entry,
-            SectionHeader(l10n.sectionLicenses),
-            for (final entry in _legalEntries) entry,
+            CardTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n.aboutAdaptedVersion),
+              subtitle: const Text('v1.51.10'),
+            ),
+            CardTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(l10n.aboutGuide),
+              subtitle: const Text('https://ariyara.cc/posts/gcc-next-guide/'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _launchUrl(
+                'https://ariyara.cc/posts/gcc-next-guide/',
+              ),
+            ),
+            CardTile(
+              leading: const Icon(Icons.api),
+              title: Text(l10n.aboutThirdPartyApiInfo),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(l10n.settingsThirdPartyApi),
+                  content: Text(l10n.dialogThirdPartyApiBody),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.actionGotIt),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            CardTile(
+              leading: const Icon(Icons.code),
+              title: Text(l10n.aboutGithubRepo),
+              subtitle: const Text('FnxAg/grow_castle_calculator_next'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _launchUrl(
+                'https://github.com/FnxAg/grow_castle_calculator_next',
+              ),
+            ),
+            CardTile(
+              leading: const Icon(Icons.code),
+              title: Text(l10n.aboutOriginalGithubRepo),
+              subtitle: const Text('FnxAg/GrowCastleCalculator'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _launchUrl(
+                'https://github.com/FnxAg/GrowCastleCalculator',
+              ),
+            ),
+            CardTile(
+              leading: const Icon(Icons.link),
+              title: Text(l10n.aboutQqGroup),
+              subtitle: const Text('913331981'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _launchUrl('https://qm.qq.com/q/FMLqiMRbai'),
+            ),
+            CardTile(
+              leading: const Icon(Icons.email),
+              title: Text(l10n.aboutDeveloperEmail),
+              subtitle: const Text('fnxag@qq.com'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _launchUrl('mailto:fnxag@qq.com'),
+            ),
+            CardTile(
+              leading: const Icon(Icons.verified_outlined),
+              title: Text('LICENSE'),
+              subtitle: Text(l10n.aboutLicenseNotice),
+            ),
+            CardTile(
+              leading: const Icon(Icons.description_outlined),
+              title: Text(l10n.aboutOpenSourceLicenses),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(
+                context: context,
+                useRootNavigator: true,
+                applicationName: _packageInfo?.appName ?? 'GCC Next',
+                applicationIcon: AppIcons.icon(size: 72.0),
+              ),
+            ),
             _buildFooter(context),
           ],
         ),
@@ -209,54 +187,10 @@ class _AboutPageState extends State<AboutPage> {
               ),
             ),
           ),
-          // const SizedBox(height: 4),
-          // Text(
-          //   '数据仅供参考，请以游戏内实际为准',
-          //   style: textTheme.bodySmall?.copyWith(color: scheme.outline),
-          // ),
         ],
       ),
     );
   }
-
-  // /// 第三方 API 状态弹窗
-  // void _showThirdPartyApiDialog() {
-  //   // 先释放焦点，与项目其他弹窗入口保持一致
-  //   FocusManager.instance.primaryFocus?.unfocus();
-  //   final store = Stores.appSettingsStore;
-  //   showDialog<void>(
-  //     context: context,
-  //     builder: (context) => AlertDialog(
-  //       title: const Text('第三方API'),
-  //       content: ValueListenableBuilder<bool>(
-  //         valueListenable: store.thirdPartyApiEnabledNotifier,
-  //         builder: (context, enabled, _) => Text(
-  //           enabled
-  //               ? '已启用：\n${store.apiUrlNotifier.value}'
-  //               : '当前未启用。\n可在「设置」页开启并配置 API 地址。',
-  //         ),
-  //       ),
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => Navigator.of(context).pop(),
-  //           child: const Text('知道了'),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  _AboutEntry _linkEntry(
-    IconData icon,
-    String title,
-    String url, {
-    String? display,
-  }) => _AboutEntry(
-    icon: icon,
-    title: title,
-    subtitle: display ?? url,
-    onTap: () => _launchUrl(url),
-  );
 
   /// 用系统浏览器打开外部链接；失败时顶部提示
   Future<void> _launchUrl(String url) async {
@@ -269,39 +203,5 @@ class _AboutPageState extends State<AboutPage> {
         noticeType: NoticeType.error,
       );
     }
-  }
-}
-
-/// 关于页条目行。
-///
-/// [tappable] 为 true（默认）时沿用「onTap 为 null → 置灰占位」的语义，
-/// 接入动作后自动恢复可点；[tappable] 为 false 时条目保持正常配色、
-/// 仅不可点击（无动作、无箭头），用于「仅展示」的条目（如版本号）。
-class _AboutEntry extends StatelessWidget {
-  const _AboutEntry({
-    required this.icon,
-    required this.title,
-    this.subtitle,
-    this.onTap,
-    this.tappable = true,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
-  final bool tappable;
-
-  @override
-  Widget build(BuildContext context) {
-    final clickable = tappable && onTap != null;
-    return CardTile(
-      enabled: clickable || !tappable,
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: clickable ? const Icon(Icons.chevron_right) : null,
-      onTap: clickable ? onTap : null,
-    );
   }
 }

@@ -727,12 +727,6 @@ abstract class AppLocalizations {
   /// **'第三方 API'**
   String get settingsThirdPartyApi;
 
-  /// No description provided for @labelApiUrl.
-  ///
-  /// In zh, this message translates to:
-  /// **'API 地址'**
-  String get labelApiUrl;
-
   /// No description provided for @settingsQueryConcurrency.
   ///
   /// In zh, this message translates to:
@@ -901,24 +895,6 @@ abstract class AppLocalizations {
   /// **'本应用遵循 GNU GPL-3.0 开源协议'**
   String get aboutLicenseNotice;
 
-  /// No description provided for @sectionInfo.
-  ///
-  /// In zh, this message translates to:
-  /// **'说明'**
-  String get sectionInfo;
-
-  /// No description provided for @sectionLinks.
-  ///
-  /// In zh, this message translates to:
-  /// **'链接'**
-  String get sectionLinks;
-
-  /// No description provided for @sectionLicenses.
-  ///
-  /// In zh, this message translates to:
-  /// **'授权'**
-  String get sectionLicenses;
-
   /// No description provided for @aboutTagline.
   ///
   /// In zh, this message translates to:
@@ -931,35 +907,17 @@ abstract class AppLocalizations {
   /// **'WebDAV 备份'**
   String get sectionWebdavBackup;
 
-  /// No description provided for @actionBackupNow.
+  /// No description provided for @actionBackup.
   ///
   /// In zh, this message translates to:
-  /// **'立即备份'**
-  String get actionBackupNow;
+  /// **'备份'**
+  String get actionBackup;
 
-  /// No description provided for @backupNowSubtitleReady.
+  /// No description provided for @actionRestore.
   ///
   /// In zh, this message translates to:
-  /// **'检查云端新旧后上传覆盖'**
-  String get backupNowSubtitleReady;
-
-  /// No description provided for @backupServerNotConfigured.
-  ///
-  /// In zh, this message translates to:
-  /// **'未配置服务器'**
-  String get backupServerNotConfigured;
-
-  /// No description provided for @actionRestoreFromCloud.
-  ///
-  /// In zh, this message translates to:
-  /// **'从云端恢复'**
-  String get actionRestoreFromCloud;
-
-  /// No description provided for @backupRestoreSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'下载云端备份并覆盖本机数据'**
-  String get backupRestoreSubtitle;
+  /// **'恢复'**
+  String get actionRestore;
 
   /// No description provided for @sectionLocalFiles.
   ///
@@ -967,41 +925,17 @@ abstract class AppLocalizations {
   /// **'本地文件'**
   String get sectionLocalFiles;
 
-  /// No description provided for @actionExportToFile.
+  /// No description provided for @actionExport.
   ///
   /// In zh, this message translates to:
-  /// **'导出到文件'**
-  String get actionExportToFile;
+  /// **'导出'**
+  String get actionExport;
 
-  /// No description provided for @backupExportSubtitle.
+  /// No description provided for @actionImport.
   ///
   /// In zh, this message translates to:
-  /// **'把全部数据保存为本地文件'**
-  String get backupExportSubtitle;
-
-  /// No description provided for @actionImportFile.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入文件'**
-  String get actionImportFile;
-
-  /// No description provided for @backupImportSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'从本地文件恢复数据'**
-  String get backupImportSubtitle;
-
-  /// No description provided for @backupOverwriteHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入或恢复会覆盖本机全部数据，建议先导出备份。'**
-  String get backupOverwriteHint;
-
-  /// No description provided for @labelServerAddress.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务器地址'**
-  String get labelServerAddress;
+  /// **'导入'**
+  String get actionImport;
 
   /// No description provided for @labelNotSet.
   ///
@@ -1032,12 +966,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'WebDAV 密码'**
   String get labelWebdavPassword;
-
-  /// No description provided for @labelServerUrlExample.
-  ///
-  /// In zh, this message translates to:
-  /// **'https://dav.example.com/dav/目录'**
-  String get labelServerUrlExample;
 
   /// No description provided for @backupLastSuccess.
   ///

@@ -350,9 +350,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsThirdPartyApi => '第三方 API';
 
   @override
-  String get labelApiUrl => 'API 地址';
-
-  @override
   String get settingsQueryConcurrency => '查询并发数';
 
   @override
@@ -440,55 +437,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutLicenseNotice => '本应用遵循 GNU GPL-3.0 开源协议';
 
   @override
-  String get sectionInfo => '说明';
-
-  @override
-  String get sectionLinks => '链接';
-
-  @override
-  String get sectionLicenses => '授权';
-
-  @override
   String get aboutTagline => 'Grow Castle 辅助工具';
 
   @override
   String get sectionWebdavBackup => 'WebDAV 备份';
 
   @override
-  String get actionBackupNow => '立即备份';
+  String get actionBackup => '备份';
 
   @override
-  String get backupNowSubtitleReady => '检查云端新旧后上传覆盖';
-
-  @override
-  String get backupServerNotConfigured => '未配置服务器';
-
-  @override
-  String get actionRestoreFromCloud => '从云端恢复';
-
-  @override
-  String get backupRestoreSubtitle => '下载云端备份并覆盖本机数据';
+  String get actionRestore => '恢复';
 
   @override
   String get sectionLocalFiles => '本地文件';
 
   @override
-  String get actionExportToFile => '导出到文件';
+  String get actionExport => '导出';
 
   @override
-  String get backupExportSubtitle => '把全部数据保存为本地文件';
-
-  @override
-  String get actionImportFile => '导入文件';
-
-  @override
-  String get backupImportSubtitle => '从本地文件恢复数据';
-
-  @override
-  String get backupOverwriteHint => '导入或恢复会覆盖本机全部数据，建议先导出备份。';
-
-  @override
-  String get labelServerAddress => '服务器地址';
+  String get actionImport => '导入';
 
   @override
   String get labelNotSet => '未设置';
@@ -504,9 +471,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get labelWebdavPassword => 'WebDAV 密码';
-
-  @override
-  String get labelServerUrlExample => 'https://dav.example.com/dav/目录';
 
   @override
   String backupLastSuccess(String time) {
@@ -1917,9 +1881,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get settingsThirdPartyApi => '第三方 API';
 
   @override
-  String get labelApiUrl => 'API 位址';
-
-  @override
   String get settingsQueryConcurrency => '查詢並行數';
 
   @override
@@ -2007,55 +1968,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutLicenseNotice => '本應用程式遵循 GNU GPL-3.0 開源協議';
 
   @override
-  String get sectionInfo => '說明';
-
-  @override
-  String get sectionLinks => '連結';
-
-  @override
-  String get sectionLicenses => '授權';
-
-  @override
   String get aboutTagline => 'Grow Castle 輔助工具';
 
   @override
   String get sectionWebdavBackup => 'WebDAV 備份';
 
   @override
-  String get actionBackupNow => '立即備份';
+  String get actionBackup => '備份';
 
   @override
-  String get backupNowSubtitleReady => '檢查雲端新舊後上傳覆蓋';
-
-  @override
-  String get backupServerNotConfigured => '未設定伺服器';
-
-  @override
-  String get actionRestoreFromCloud => '從雲端還原';
-
-  @override
-  String get backupRestoreSubtitle => '下載雲端備份並覆蓋本機資料';
+  String get actionRestore => '還原';
 
   @override
   String get sectionLocalFiles => '本機檔案';
 
   @override
-  String get actionExportToFile => '匯出至檔案';
+  String get actionExport => '匯出';
 
   @override
-  String get backupExportSubtitle => '將全部資料儲存為本機檔案';
-
-  @override
-  String get actionImportFile => '匯入檔案';
-
-  @override
-  String get backupImportSubtitle => '從本機檔案還原資料';
-
-  @override
-  String get backupOverwriteHint => '匯入或還原會覆蓋本機全部資料，建議先匯出備份。';
-
-  @override
-  String get labelServerAddress => '伺服器位址';
+  String get actionImport => '匯入';
 
   @override
   String get labelNotSet => '未設定';
@@ -2071,9 +2002,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get labelWebdavPassword => 'WebDAV 密碼';
-
-  @override
-  String get labelServerUrlExample => 'https://dav.example.com/dav/目錄';
 
   @override
   String backupLastSuccess(String time) {
