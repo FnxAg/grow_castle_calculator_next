@@ -258,7 +258,7 @@ class _ChartPanel extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${formatValue(minimumY)} ~ ${formatValue(maximumY)}',
+                  '${formatValue(automaticYMin)} ~ ${formatValue(automaticYMax)}',
                   textAlign: TextAlign.right,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
