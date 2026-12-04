@@ -446,7 +446,7 @@ class _RankingPageState extends State<RankingPage> {
               ),
             ),
             title: Wrap(
-              spacing: 4.0,
+              spacing: 2.0,
               runSpacing: 1.0,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
