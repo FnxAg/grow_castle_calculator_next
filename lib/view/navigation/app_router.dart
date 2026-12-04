@@ -60,7 +60,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
               GoRoute(
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
-                routes: <RouteBase>[_playerRoute()],
+                routes: <RouteBase>[_playerRoute(), _guildDetailRoute()],
               ),
             ],
           ),
@@ -74,40 +74,41 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                 builder: (context, state) => const FunctionPage(),
                 routes: <RouteBase>[
                   GoRoute(
-                    path: 'build-calc',
+                    path: RouteSegments.buildCalc,
                     builder: (context, state) => const BuildCalcPage(),
                   ),
                   GoRoute(
-                    path: 'wave-status',
+                    path: RouteSegments.waveStatus,
                     builder: (context, state) => const WaveStatusPage(),
                   ),
                   GoRoute(
-                    path: 'bonus-gold',
+                    path: RouteSegments.bonusGold,
                     builder: (context, state) => const BonusGoldCalcPage(),
                   ),
                   GoRoute(
-                    path: 'income',
+                    path: RouteSegments.income,
                     builder: (context, state) => const IncomePage(),
                   ),
                   GoRoute(
-                    path: 'ic-break-even-time',
+                    path: RouteSegments.icBreakEvenTime,
                     builder: (context, state) => const IcBreakEvenTimePage(),
                   ),
                   GoRoute(
-                    path: 'income-trend',
+                    path: RouteSegments.incomeTrend,
                     builder: (context, state) => const IncomeTrendPage(),
                   ),
                   GoRoute(
-                    path: 'game-track',
+                    path: RouteSegments.gameTrack,
                     builder: (context, state) => const GameTrackPage(),
                     routes: <RouteBase>[
                       GoRoute(
-                        path: 'chart',
+                        path: RouteSegments.chart,
                         builder: (context, state) => const GameTrackChartPage(),
                       ),
                     ],
                   ),
                   _playerRoute(),
+                  _guildDetailRoute(),
                 ],
               ),
             ],
@@ -120,7 +121,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
               GoRoute(
                 path: AppRoutes.guild,
                 builder: (context, state) => const GuildPage(),
-                routes: <RouteBase>[_playerRoute()],
+                routes: <RouteBase>[_playerRoute(), _guildDetailRoute()],
               ),
             ],
           ),
@@ -134,14 +135,14 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                 builder: (context, state) => const ToolsPage(),
                 routes: <RouteBase>[
                   GoRoute(
-                    path: 'rank/:kind',
+                    path: RouteSegments.rankingKindPattern,
                     redirect: (context, state) =>
                         _rankingKindOf(state) == null ? AppRoutes.tools : null,
                     builder: (context, state) =>
                         RankingPage(kind: _rankingKindOf(state)!),
                     routes: <RouteBase>[
                       GoRoute(
-                        path: 'chart',
+                        path: RouteSegments.chart,
                         builder: (context, state) => RankingChartPage(
                           kind: _rankingKindOf(state)!,
                           date: AppRoutes.parseDate(
@@ -152,29 +153,21 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                     ],
                   ),
                   GoRoute(
-                    path: 'search',
+                    path: RouteSegments.search,
                     builder: (context, state) => const SearchPage(),
                   ),
                   _playerRoute(),
+                  _guildDetailRoute(),
                   GoRoute(
-                    path: 'guild/:name',
-                    builder: (context, state) => GuildDetailPage(
-                      guildName: state.pathParameters['name']!,
-                      initialDate: AppRoutes.parseDate(
-                        state.uri.queryParameters['date'],
-                      ),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'quick-calc',
+                    path: RouteSegments.quickCalc,
                     builder: (context, state) => const QuickCalculationPage(),
                   ),
                   GoRoute(
-                    path: 'dragon-simulator',
+                    path: RouteSegments.dragonSimulator,
                     builder: (context, state) => const DragonSimulatorPage(),
                     routes: <RouteBase>[
                       GoRoute(
-                        path: 'rules',
+                        path: RouteSegments.itemRules,
                         builder: (context, state) => const ItemRuleEditPage(),
                         routes: <RouteBase>[
                           buildNewItemRuleRoute(),
@@ -184,12 +177,12 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                     ],
                   ),
                   GoRoute(
-                    path: 'item-comparer',
+                    path: RouteSegments.itemComparer,
                     builder: (context, state) => const ItemComparerPage(),
                     routes: <RouteBase>[buildItemComparerEquipRoute()],
                   ),
                   GoRoute(
-                    path: 'best-line',
+                    path: RouteSegments.bestLine,
                     builder: (context, state) => const BestLineCalcPage(),
                   ),
                 ],
@@ -206,18 +199,19 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                 builder: (context, state) => const SettingPage(),
                 routes: <RouteBase>[
                   GoRoute(
-                    path: 'users',
+                    path: RouteSegments.users,
                     builder: (context, state) => const SelectUserPage(),
                   ),
                   GoRoute(
-                    path: 'backup',
+                    path: RouteSegments.backup,
                     builder: (context, state) => const BackupPage(),
                   ),
                   GoRoute(
-                    path: 'about',
+                    path: RouteSegments.about,
                     builder: (context, state) => const AboutPage(),
                   ),
                   _playerRoute(),
+                  _guildDetailRoute(),
                 ],
               ),
             ],
@@ -246,7 +240,16 @@ RankingKind? _rankingKindOf(GoRouterState state) =>
 
 /// 通用详情：每个分支各注册一份，按当前位置归属
 GoRoute _playerRoute() => GoRoute(
-  path: 'player/:name',
+  path: RouteSegments.playerDetailNamePattern,
   builder: (context, state) =>
       PlayerDetailPage(playerName: state.pathParameters['name']!),
+);
+
+/// 通用详情：每个分支各注册一份，按当前位置归属
+GoRoute _guildDetailRoute() => GoRoute(
+  path: RouteSegments.guildDetailNamePattern,
+  builder: (context, state) => GuildDetailPage(
+    guildName: state.pathParameters['name']!,
+    initialDate: AppRoutes.parseDate(state.uri.queryParameters['date']),
+  ),
 );

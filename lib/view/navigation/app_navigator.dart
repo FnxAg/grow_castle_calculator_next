@@ -35,14 +35,9 @@ extension AppNavigator on BuildContext {
   void openPlayerDetail(String name) =>
       appRouter.push(AppRoutes.player(currentBranchRoot, name));
 
-  void openGuildDetail(String name, {DateTime? date}) {
-    final location = AppRoutes.guildDetail(name, date: date);
-    if (currentBranchRoot == AppRoutes.tools) {
-      appRouter.push(location);
-    } else {
-      appRouter.go(location);
-    }
-  }
+  void openGuildDetail(String name, {DateTime? date}) => appRouter.push(
+    AppRoutes.guildDetail(currentBranchRoot, name, date: date),
+  );
 
   // 工具
   void openRanking(RankingKind kind) => appRouter.push(AppRoutes.ranking(kind));

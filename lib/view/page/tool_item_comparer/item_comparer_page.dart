@@ -677,7 +677,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
 
 /// 装备词条编辑路由（路径相对 item-comparer）
 GoRoute buildItemComparerEquipRoute() => GoRoute(
-  path: 'equip/:index',
+  path: RouteSegments.itemComparerEquipIndexPattern,
   redirect: (context, state) {
     final index = int.tryParse(state.pathParameters['index'] ?? '');
     return (index == null || state.extra is! List<_LineInput>)

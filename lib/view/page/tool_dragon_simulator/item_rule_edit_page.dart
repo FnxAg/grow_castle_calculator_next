@@ -53,12 +53,14 @@ UserHighlightRule? _findRule(String? id) {
 }
 
 /// 新增规则路由（路径相对 rules 页）
-GoRoute buildNewItemRuleRoute() =>
-    GoRoute(path: 'new', builder: (context, state) => const _RuleFormPage());
+GoRoute buildNewItemRuleRoute() => GoRoute(
+  path: RouteSegments.newItemRule,
+  builder: (context, state) => const _RuleFormPage(),
+);
 
 /// 编辑规则路由（路径相对 rules 页）
 GoRoute buildEditItemRuleRoute() => GoRoute(
-  path: 'edit/:id',
+  path: RouteSegments.editItemRuleIdPattern,
   redirect: (context, state) => _findRule(state.pathParameters['id']) == null
       ? AppRoutes.itemRules
       : null,
@@ -522,7 +524,7 @@ class _RuleFormPageState extends State<_RuleFormPage> {
                       title: Row(
                         mainAxisAlignment: .spaceBetween,
                         children: [
-                          Text(line.label),
+                          Text(line.label, overflow: TextOverflow.ellipsis),
                           if (_counts.containsKey(line) &&
                               line.color == LineColor.white)
                             Padding(
