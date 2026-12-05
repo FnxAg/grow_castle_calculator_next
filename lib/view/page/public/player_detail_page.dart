@@ -382,9 +382,6 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
     final passiveWPH = wph * 1.05;
     final skipWhiteWPH = wph * 1.5;
     final isLightTheme = schema.brightness == Brightness.light;
-    final nullColor = isLightTheme
-        ? Colors.grey.shade700
-        : Colors.grey.shade300;
     final downColor = isLightTheme ? Colors.red.shade800 : Colors.red.shade300;
     final slowColor = isLightTheme
         ? Colors.cyanAccent.shade700
@@ -409,6 +406,8 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
           final end = i + perRow < wphs.length ? i + perRow : wphs.length;
           rows.add(wphs.sublist(i, end));
         }
+        final cellWidth =
+            (constraints.maxWidth - spacing * (perRow - 1)) / perRow;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -421,33 +420,19 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
                   children: [
                     for (var i = 0; i < rows[r].length; i++) ...[
                       if (i > 0) const SizedBox(width: spacing),
-                      Expanded(
-                        child: Container(
-                          height: 28.0,
-                          alignment: rows[r][i] == null ? .center : .centerLeft,
-                          decoration: BoxDecoration(
-                            color: schema.primaryContainer.withAlpha(127),
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
-                          child: Text(
-                            rows[r][i]?.toString() ?? '—',
-                            style: TextStyle(
-                              fontSize: 13.0,
-                              fontWeight: FontWeight.w700,
-                              color: switch (rows[r][i]) {
-                                null => nullColor,
-                                final value when value < 0 => downColor,
-                                final value when value == 0 => downColor,
-                                final value when value <= slowWPH => slowColor,
-                                final value when value <= passiveWPH =>
-                                  passiveColor,
-                                final value when value <= skipWhiteWPH =>
-                                  skipWhiteColor,
-                                _ => skipOrangeColor,
-                              },
-                            ),
-                          ),
-                        ),
+                      _WphCell(
+                        width: cellWidth,
+                        value: rows[r][i],
+                        color: switch (rows[r][i]) {
+                          null => null,
+                          final value when value < 0 => downColor,
+                          final value when value == 0 => downColor,
+                          final value when value <= slowWPH => slowColor,
+                          final value when value <= passiveWPH => passiveColor,
+                          final value when value <= skipWhiteWPH =>
+                            skipWhiteColor,
+                          _ => skipOrangeColor,
+                        },
                       ),
                     ],
                   ],
@@ -456,6 +441,59 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
           ],
         );
       },
+    );
+  }
+}
+
+/// 单个波速快照格：底色随档位着色，缺失数据呈灰底空位。
+class _WphCell extends StatelessWidget {
+  const _WphCell({required this.width, required this.value, this.color});
+
+  final double width;
+  final int? value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isLight = scheme.brightness == Brightness.light;
+    final isMissing = value == null;
+    final tint = color ?? scheme.onSurface;
+    return Container(
+      width: width,
+      height: 30.0,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: tint.withAlpha(
+          isMissing ? (isLight ? 12 : 20) : (isLight ? 28 : 42),
+        ),
+        borderRadius: BorderRadius.circular(9.0),
+        border: Border.all(
+          color: tint.withAlpha(
+            isMissing ? (isLight ? 30 : 40) : (isLight ? 76 : 96),
+          ),
+          width: 0.8,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4.0),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value?.toString() ?? '—',
+            style: TextStyle(
+              fontSize: 13.0,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.2,
+              height: 1.0,
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: isMissing
+                  ? scheme.onSurfaceVariant.withAlpha(isLight ? 140 : 160)
+                  : color,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
