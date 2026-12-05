@@ -267,12 +267,13 @@ class _ShellScaffoldState extends State<ShellScaffold>
       ]),
       builder: (context, _) {
         final width = MediaQuery.sizeOf(context).width;
-        final desktop = isDesktopPlatform();
+        // final desktop = isDesktopPlatform();
         final mode = width >= Breakpoints.sidebarExpanded
             ? (appSettings.sidebarExpandedNotifier.value
                   ? ShellMode.expanded
                   : ShellMode.rail)
-            : desktop || width >= Breakpoints.sidebarRail
+            // : desktop || width >= Breakpoints.sidebarRail
+            : width >= Breakpoints.sidebarRail
             ? ShellMode.rail
             : ShellMode.compact;
         // 悬浮底栏只在 compact 的分支根页显示

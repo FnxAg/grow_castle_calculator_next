@@ -122,30 +122,6 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   Map<String, CachedPlayerInfo> _playerInfoByLower = {};
   final Set<String> _lastOnlineAttempted = {};
 
-  double _scoreColumnWidth = 0;
-  double _timeColumnWidth = 0;
-
-  /// 分数列测量/展示样式
-  static const TextStyle _scoreStyle = TextStyle(
-    fontSize: 14.0,
-    fontWeight: FontWeight.bold,
-  );
-
-  /// "上次在线"时间列测量/展示样式
-  static const TextStyle _timeStyle = TextStyle(fontSize: 12.0);
-
-  /// 测量单行文本宽度
-  double _textWidth(String text, TextStyle style) {
-    return (TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout()).width.ceilToDouble();
-  }
-
   @override
   void initState() {
     super.initState();
@@ -271,15 +247,6 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         if (date != null) {
           _historySeasonNotifier.value = detail.season;
         }
-        _scoreColumnWidth = members.fold<double>(0, (max, m) {
-          final w = _textWidth('9,999,999', _scoreStyle);
-          return w > max ? w : max;
-        });
-        _timeColumnWidth = lastOnlineEnabled
-            ? ['999min', '1000d']
-                  .map((text) => _textWidth(text, _timeStyle))
-                  .reduce((max, width) => width > max ? width : max)
-            : 0;
         _playerInfoByLower = {};
         if (lastOnlineEnabled) {
           for (final m in members) {
@@ -341,12 +308,8 @@ class _GuildPageState extends ConsumerState<GuildPage> {
             LastOnlineCache.fetch(m.name, force: force).then<void>((value) {
               if (!mounted || token != _loadToken || value == null) return;
               final key = m.name.toLowerCase();
-              final valueWidth = _textWidth(value.lastOnline, _timeStyle);
               setState(() {
                 _playerInfoByLower[key] = value;
-                if (valueWidth > _timeColumnWidth) {
-                  _timeColumnWidth = valueWidth;
-                }
               });
             }, onError: (_, _) {}),
       ]);
@@ -654,35 +617,19 @@ class _GuildPageState extends ConsumerState<GuildPage> {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: _timeColumnWidth,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: AnimatedTextSwitcher(
-                alignment: .centerRight,
-                child: Text(
-                  lastOnlineText,
-                  key: ValueKey(lastOnlineText),
-                  style: _timeStyle.copyWith(color: scheme.onSurfaceVariant),
-                  maxLines: 1,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6.0),
-          SizedBox(
-            width: _scoreColumnWidth,
-            child: AnimatedTextSwitcher(
-              alignment: .centerRight,
-              child: Text(
-                member.score.format(),
-                key: ValueKey(member.score),
-                textAlign: TextAlign.right,
-                style: _scoreStyle.copyWith(
-                  color: isSelf ? scheme.primary : null,
-                ),
-                maxLines: 1,
-              ),
+          PillChip(text: lastOnlineText, leading: Icon(Icons.access_time)),
+          const SizedBox(width: 4.0),
+          AnimatedTextSwitcher(
+            alignment: Alignment.centerRight,
+            child: Text(
+              member.score.format(),
+              key: ValueKey(member.score),
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 14.0,
+                fontWeight: FontWeight.bold,
+              ).copyWith(color: isSelf ? scheme.primary : null),
+              maxLines: 1,
             ),
           ),
         ],
