@@ -2706,6 +2706,12 @@ abstract class AppLocalizations {
   /// **'经济趋势预测'**
   String get incomeTrend;
 
+  /// No description provided for @incomeTrendTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'时间'**
+  String get incomeTrendTime;
+
   /// No description provided for @incomeTrendNow.
   ///
   /// In zh, this message translates to:
@@ -2723,12 +2729,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'自定义'**
   String get incomeTrendCustom;
-
-  /// No description provided for @incomeTrendDaysHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'请输入天数'**
-  String get incomeTrendDaysHint;
 
   /// No description provided for @incomeTrendDaysInvalid.
   ///

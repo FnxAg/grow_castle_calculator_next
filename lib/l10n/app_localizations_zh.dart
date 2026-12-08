@@ -1490,6 +1490,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get incomeTrend => '经济趋势预测';
 
   @override
+  String get incomeTrendTime => '时间';
+
+  @override
   String get incomeTrendNow => '当前数据';
 
   @override
@@ -1497,9 +1500,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get incomeTrendCustom => '自定义';
-
-  @override
-  String get incomeTrendDaysHint => '请输入天数';
 
   @override
   String get incomeTrendDaysInvalid => '请输入大于 0 的整数';
@@ -3047,6 +3047,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get incomeTrend => '經濟趨勢預測';
 
   @override
+  String get incomeTrendTime => '時間';
+
+  @override
   String get incomeTrendNow => '當前數據';
 
   @override
@@ -3054,9 +3057,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get incomeTrendCustom => '自訂';
-
-  @override
-  String get incomeTrendDaysHint => '請輸入天數';
 
   @override
   String get incomeTrendDaysInvalid => '請輸入大於 0 的整數';

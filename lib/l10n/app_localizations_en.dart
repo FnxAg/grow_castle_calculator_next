@@ -1587,6 +1587,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incomeTrend => 'Income Trend Prediction';
 
   @override
+  String get incomeTrendTime => 'Time';
+
+  @override
   String get incomeTrendNow => 'Now';
 
   @override
@@ -1594,9 +1597,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get incomeTrendCustom => 'Custom';
-
-  @override
-  String get incomeTrendDaysHint => 'Enter days';
 
   @override
   String get incomeTrendDaysInvalid => 'Enter a positive whole number';

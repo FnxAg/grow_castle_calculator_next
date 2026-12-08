@@ -27,10 +27,12 @@ extension IntNumFormat on int {
 extension DoubleNumFormat on double {
   String format({int fractionDigits = 2}) {
     if (isNaN || isInfinite) return toString();
-    final text = this == roundToDouble()
-        ? toStringAsFixed(0)
-        : toStringAsFixed(fractionDigits);
-    return _thousands(text);
+    final negative = this < 0;
+    final absolute = abs();
+    final text = absolute == absolute.roundToDouble()
+        ? absolute.toStringAsFixed(0)
+        : absolute.toStringAsFixed(fractionDigits);
+    return '${negative ? '-' : ''}${_thousands(text)}';
   }
 
   /// 数量级缩写
@@ -41,6 +43,8 @@ extension DoubleNumFormat on double {
     CompactEnglishStyle englishStyle = CompactEnglishStyle.standard,
   }) {
     if (isNaN || isInfinite) return toString();
+    final negative = this < 0;
+    final absolute = abs();
     final units = english
         ? const <(double, String)>[
             (1e18, 'E'),
@@ -66,34 +70,39 @@ extension DoubleNumFormat on double {
     final gameStyle = english && englishStyle == CompactEnglishStyle.game;
     for (var i = 0; i < units.length; i++) {
       final (threshold, suffix) = units[i];
-      if (this < threshold) continue;
+      if (absolute < threshold) continue;
       if (gameStyle) {
         // 单位降一档，只保留整数部分；K 以下不再带单位
         final (lowerThreshold, lowerSuffix) = i + 1 < units.length
             ? units[i + 1]
             : (1.0, '');
-        final scaled = this / lowerThreshold;
+        final scaled = absolute / lowerThreshold;
         final text = scaled.truncateToDouble().toStringAsFixed(0);
-        return '${_thousands(text)}$lowerSuffix';
+        return '${negative ? '-' : ''}${_thousands(text)}$lowerSuffix';
       }
-      final scaled = this / threshold;
+      final scaled = absolute / threshold;
       final text = scaled == scaled.roundToDouble()
           ? scaled.toStringAsFixed(0)
           : scaled.toStringAsFixed(fractionDigits);
-      return '$text$suffix';
+      return '${negative ? '-' : ''}$text$suffix';
     }
-    return gameStyle ? truncateToDouble().toStringAsFixed(0) : toStringAsFixed(0);
+    final text = gameStyle
+        ? absolute.truncateToDouble().toStringAsFixed(0)
+        : absolute.toStringAsFixed(0);
+    return '${negative ? '-' : ''}$text';
   }
 }
 
 /// 千位加分隔符
 String _thousands(String text) {
-  final dot = text.indexOf('.');
-  final intPart = dot < 0 ? text : text.substring(0, dot);
-  final fracPart = dot < 0 ? '' : text.substring(dot);
+  final sign = text.startsWith('-') ? '-' : '';
+  final unsignedText = sign.isEmpty ? text : text.substring(1);
+  final dot = unsignedText.indexOf('.');
+  final intPart = dot < 0 ? unsignedText : unsignedText.substring(0, dot);
+  final fracPart = dot < 0 ? '' : unsignedText.substring(dot);
   final formatted = intPart.replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),
     (m) => ',',
   );
-  return '$formatted$fracPart';
+  return '$sign$formatted$fracPart';
 }
