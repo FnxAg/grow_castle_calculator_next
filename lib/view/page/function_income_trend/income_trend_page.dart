@@ -6,12 +6,11 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
-import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_info.dart';
-import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:grow_castle_calculator_next/view/widget/section_header.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:measure_size/measure_size.dart';
 
 class IncomeTrendPage extends ConsumerStatefulWidget {
   const IncomeTrendPage({super.key});
@@ -53,6 +52,8 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
     '180d',
     '365d',
   ];
+
+  double _paddingTop = 0.0;
 
   @override
   void initState() {
@@ -163,17 +164,12 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
     final endWaveTotalGold = projectedTotalGold < 0 ? 0.0 : projectedTotalGold;
     final startGp = user.gp;
     final startGpCN = user.gpCN;
+    final username = user.username;
+    final icLevel = user.infiniteColony;
     final endGp = calcGp(wave: endWave, gold: endWaveTotalGold);
     final endGpCN = calcGpCN(wave: endWave, gold: endWaveTotalGold);
     final goodColor = Colors.green;
     final badColor = Colors.red;
-
-    final appBarInfo = AppBarInfo(
-      children: <Widget>[
-        AppBarItem.currentUser(),
-        AppBarItem.currentUserGabBonus(),
-      ],
-    );
 
     final timeSelector = Wrap(
       alignment: .center,
@@ -239,261 +235,293 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: .start,
-          children: [Text(l10n.incomeTrend), appBarInfo],
-        ),
-      ),
+      appBar: AppBar(title: Text(l10n.incomeTrend)),
       body: SafeArea(
         top: false,
-        child: ListView(
-          padding: UIs.padding,
+        child: Stack(
           children: [
-            SectionHeader(l10n.incomeTrendTime),
-            Column(
-              children: [
-                Center(child: timeSelector),
-                SizeTransition(
-                  axis: Axis.vertical,
-                  alignment: Alignment.topCenter,
-                  sizeFactor: _timeSizeAnimation,
-                  child: FadeTransition(
-                    opacity: _timeOpacityAnimation,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: CardField(
-                        title: l10n.incomeTrendCustom,
-                        controller: _customTimeController,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        suffixText: 'd',
-                        onChanged: (value) {
-                          setState(() {
-                            _customTime = value;
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SectionHeader(l10n.gabBonus),
-            Column(
-              children: [
-                Center(child: gabBonusSelector),
-                SizeTransition(
-                  axis: Axis.vertical,
-                  alignment: Alignment.topCenter,
-                  sizeFactor: _gabBonusSizeAnimation,
-                  child: FadeTransition(
-                    opacity: _gabBonusOpacityAnimation,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: CardField(
-                        title: l10n.incomeTrendCustom,
-                        controller: _customGabBonusController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          signed: true,
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^-?\d*\.?\d*$'),
-                          ),
-                        ],
-                        suffixText: '%',
-                        onChanged: (value) {
-                          setState(() => _customGabBonus = value);
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SectionHeader(l10n.incomeTrendNow),
-                SummaryCard(
-                  children: [
-                    SummaryRow(
-                      title: Text(l10n.totalWave),
-                      trailing: SummaryRow.text(startWave.format()),
-                    ),
-                    SummaryRow(
-                      title: Text(l10n.labelGabCost),
-                      trailing: SummaryRow.text(
-                        startWaveGabCost.formatCompact(
-                          english: english,
-                          traditional: traditional,
-                          englishStyle: englishStyle,
-                        ),
-                      ),
-                    ),
-                    SummaryRow(
-                      title: Text(l10n.totalGold),
-                      trailing: SummaryRow.text(
-                        startWaveTotalGold.formatCompact(
-                          english: english,
-                          traditional: traditional,
-                          englishStyle: englishStyle,
-                        ),
-                      ),
-                    ),
-                    SummaryRow(
-                      title: Text(l10n.gp),
-                      trailing: SummaryRow.text(
-                        startGp.format(fractionDigits: 3),
-                      ),
-                    ),
-                    SummaryRow(
-                      title: Text(l10n.gpCN),
-                      trailing: SummaryRow.text(
-                        startGpCN.format(fractionDigits: 3),
-                      ),
-                    ),
-                  ],
-                ),
-                SectionHeader(l10n.incomeTrendEnd),
-                SummaryCard(
-                  children: [
-                    SummaryRow(
-                      title: Text(l10n.totalWave),
-                      trailing: Row(
-                        children: [
-                          PillChip(
-                            leading: Icon(
-                              Icons.arrow_upward,
-                              size: PillChip.leadingIconSize,
+            Positioned.fill(
+              child: ListView(
+                padding: UIs.padding.copyWith(top: _paddingTop),
+                children: [
+                  SectionHeader(l10n.incomeTrendTime),
+                  Column(
+                    children: [
+                      Center(child: timeSelector),
+                      SizeTransition(
+                        axis: Axis.vertical,
+                        alignment: Alignment.topCenter,
+                        sizeFactor: _timeSizeAnimation,
+                        child: FadeTransition(
+                          opacity: _timeOpacityAnimation,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: CardField(
+                              title: '${l10n.incomeTrendCustom} (d)',
+                              controller: _customTimeController,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              onChanged: (value) {
+                                setState(() {
+                                  _customTime = value;
+                                });
+                              },
                             ),
-                            text: passedWave.format(),
                           ),
-                          const SizedBox(width: 8),
-                          SummaryRow.text(endWave.format(fractionDigits: 0)),
-                        ],
+                        ),
                       ),
-                    ),
-                    SummaryRow(
-                      title: Text(l10n.labelGabCost),
-                      trailing: Row(
-                        children: [
-                          PillChip(
-                            leading: Icon(
-                              Icons.arrow_upward,
-                              size: PillChip.leadingIconSize,
-                            ),
-                            text: (endWaveGabCost - startWaveGabCost)
-                                .formatCompact(
-                                  english: english,
-                                  traditional: traditional,
-                                  englishStyle: englishStyle,
+                    ],
+                  ),
+                  SectionHeader(l10n.gabBonus),
+                  Column(
+                    children: [
+                      Center(child: gabBonusSelector),
+                      SizeTransition(
+                        axis: Axis.vertical,
+                        alignment: Alignment.topCenter,
+                        sizeFactor: _gabBonusSizeAnimation,
+                        child: FadeTransition(
+                          opacity: _gabBonusOpacityAnimation,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: CardField(
+                              title: '${l10n.incomeTrendCustom} (%)',
+                              controller: _customGabBonusController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    signed: true,
+                                    decimal: true,
+                                  ),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'^-?\d*\.?\d*$'),
                                 ),
-                          ),
-                          const SizedBox(width: 8),
-                          SummaryRow.text(
-                            endWaveGabCost.formatCompact(
-                              english: english,
-                              traditional: traditional,
-                              englishStyle: englishStyle,
+                              ],
+                              onChanged: (value) {
+                                setState(() => _customGabBonus = value);
+                              },
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    SummaryRow(
-                      title: Text(l10n.totalGold),
-                      trailing: Row(
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SectionHeader(l10n.incomeTrendNow),
+                      SummaryCard(
                         children: [
-                          PillChip(
-                            leading: Icon(
-                              totalIncome < 0
-                                  ? Icons.arrow_downward
-                                  : Icons.arrow_upward,
-                              size: PillChip.leadingIconSize,
-                            ),
-                            text: totalIncome.formatCompact(
-                              english: english,
-                              traditional: traditional,
-                              englishStyle: englishStyle,
-                            ),
-                            backgroundColor: totalIncome < 0
-                                ? badColor
-                                : goodColor,
+                          SummaryRow(
+                            title: Text(l10n.totalWave),
+                            trailing: SummaryRow.text(startWave.format()),
                           ),
-                          const SizedBox(width: 8),
-                          SummaryRow.text(
-                            endWaveTotalGold.formatCompact(
-                              english: english,
-                              traditional: traditional,
-                              englishStyle: englishStyle,
+                          SummaryRow(
+                            title: Text(l10n.labelGabCost),
+                            trailing: SummaryRow.text(
+                              startWaveGabCost.formatCompact(
+                                english: english,
+                                traditional: traditional,
+                                englishStyle: englishStyle,
+                              ),
+                            ),
+                          ),
+                          SummaryRow(
+                            title: Text(l10n.totalGold),
+                            trailing: SummaryRow.text(
+                              startWaveTotalGold.formatCompact(
+                                english: english,
+                                traditional: traditional,
+                                englishStyle: englishStyle,
+                              ),
+                            ),
+                          ),
+                          SummaryRow(
+                            title: Text(l10n.gp),
+                            trailing: SummaryRow.text(
+                              startGp.format(fractionDigits: 3),
+                            ),
+                          ),
+                          SummaryRow(
+                            title: Text(l10n.gpCN),
+                            trailing: SummaryRow.text(
+                              startGpCN.format(fractionDigits: 3),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                    SummaryRow(
-                      title: Text(l10n.gp),
-                      trailing: Row(
+                      SectionHeader(l10n.incomeTrendEnd),
+                      SummaryCard(
                         children: [
-                          PillChip(
-                            leading: Icon(
-                              endGp - startGp < 0
-                                  ? Icons.arrow_downward
-                                  : Icons.arrow_upward,
-                              size: PillChip.leadingIconSize,
+                          SummaryRow(
+                            title: Text(l10n.totalWave),
+                            trailing: Row(
+                              children: [
+                                PillChip(
+                                  leading: Icon(
+                                    Icons.arrow_upward,
+                                    size: PillChip.leadingIconSize,
+                                  ),
+                                  text: passedWave.format(),
+                                ),
+                                const SizedBox(width: 8),
+                                SummaryRow.text(
+                                  endWave.format(fractionDigits: 0),
+                                ),
+                              ],
                             ),
-                            text: (endGp - startGp).abs().format(
-                              fractionDigits: 3,
-                            ),
-                            backgroundColor: (endGp - startGp) >= 0
-                                ? goodColor
-                                : badColor,
                           ),
-                          const SizedBox(width: 8),
-                          SummaryRow.text(endGp.format(fractionDigits: 3)),
+                          SummaryRow(
+                            title: Text(l10n.labelGabCost),
+                            trailing: Row(
+                              children: [
+                                PillChip(
+                                  leading: Icon(
+                                    Icons.arrow_upward,
+                                    size: PillChip.leadingIconSize,
+                                  ),
+                                  text: (endWaveGabCost - startWaveGabCost)
+                                      .formatCompact(
+                                        english: english,
+                                        traditional: traditional,
+                                        englishStyle: englishStyle,
+                                      ),
+                                ),
+                                const SizedBox(width: 8),
+                                SummaryRow.text(
+                                  endWaveGabCost.formatCompact(
+                                    english: english,
+                                    traditional: traditional,
+                                    englishStyle: englishStyle,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SummaryRow(
+                            title: Text(l10n.totalGold),
+                            trailing: Row(
+                              children: [
+                                PillChip(
+                                  leading: Icon(
+                                    totalIncome < 0
+                                        ? Icons.arrow_downward
+                                        : Icons.arrow_upward,
+                                    size: PillChip.leadingIconSize,
+                                  ),
+                                  text: totalIncome.formatCompact(
+                                    english: english,
+                                    traditional: traditional,
+                                    englishStyle: englishStyle,
+                                  ),
+                                  backgroundColor: totalIncome < 0
+                                      ? badColor
+                                      : goodColor,
+                                ),
+                                const SizedBox(width: 8),
+                                SummaryRow.text(
+                                  endWaveTotalGold.formatCompact(
+                                    english: english,
+                                    traditional: traditional,
+                                    englishStyle: englishStyle,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SummaryRow(
+                            title: Text(l10n.gp),
+                            trailing: Row(
+                              children: [
+                                PillChip(
+                                  leading: Icon(
+                                    endGp - startGp < 0
+                                        ? Icons.arrow_downward
+                                        : Icons.arrow_upward,
+                                    size: PillChip.leadingIconSize,
+                                  ),
+                                  text: (endGp - startGp).abs().format(
+                                    fractionDigits: 3,
+                                  ),
+                                  backgroundColor: (endGp - startGp) >= 0
+                                      ? goodColor
+                                      : badColor,
+                                ),
+                                const SizedBox(width: 8),
+                                SummaryRow.text(
+                                  endGp.format(fractionDigits: 3),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SummaryRow(
+                            title: Text(l10n.gpCN),
+                            trailing: Row(
+                              children: [
+                                PillChip(
+                                  leading: Icon(
+                                    endGpCN - startGpCN < 0
+                                        ? Icons.arrow_downward
+                                        : Icons.arrow_upward,
+                                    size: PillChip.leadingIconSize,
+                                  ),
+                                  text: (endGpCN - startGpCN).abs().format(
+                                    fractionDigits: 3,
+                                  ),
+                                  backgroundColor: (endGpCN - startGpCN) >= 0
+                                      ? goodColor
+                                      : badColor,
+                                ),
+                                const SizedBox(width: 8),
+                                SummaryRow.text(
+                                  endGpCN.format(fractionDigits: 3),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: Text(
+                      l10n.dataDisclaimer,
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    SummaryRow(
-                      title: Text(l10n.gpCN),
-                      trailing: Row(
-                        children: [
-                          PillChip(
-                            leading: Icon(
-                              endGpCN - startGpCN < 0
-                                  ? Icons.arrow_downward
-                                  : Icons.arrow_upward,
-                              size: PillChip.leadingIconSize,
-                            ),
-                            text: (endGpCN - startGpCN).abs().format(
-                              fractionDigits: 3,
-                            ),
-                            backgroundColor: (endGpCN - startGpCN) >= 0
-                                ? goodColor
-                                : badColor,
-                          ),
-                          const SizedBox(width: 8),
-                          SummaryRow.text(endGpCN.format(fractionDigits: 3)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: Text(
-                l10n.dataDisclaimer,
-                style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 32),
+                ],
               ),
             ),
-            const SizedBox(height: 32),
+            Positioned(
+              top: 0.0,
+              left: 0.0,
+              right: 0.0,
+              child: MeasureSize(
+                onChange: (size) {
+                  setState(() => _paddingTop = size.height);
+                },
+                child: Padding(
+                  padding: UIs.padding,
+                  child: CardTile(
+                    cardType: CardType.glass,
+                    title: Text(username, overflow: TextOverflow.ellipsis),
+                    trailing: Wrap(
+                      spacing: 2.0,
+                      children: [
+                        PillChip(text: 'Lv. ${icLevel.format()}'),
+                        PillChip(
+                          text: '${gabBonus.format(fractionDigits: 2)}%',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
