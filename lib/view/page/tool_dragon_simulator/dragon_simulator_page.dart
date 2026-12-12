@@ -8,7 +8,6 @@ import 'package:grow_castle_calculator_next/core/src/item/item_lines.dart';
 import 'package:grow_castle_calculator_next/data/res/store.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
-import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
@@ -27,20 +26,7 @@ String _dropRatesText(ItemSource source, double bonus) => source
 
 String _sourceLabel(
   AppLocalizations l10n,
-  ItemSource source, {
-  bool easterEgg = false,
-}) {
-  if (easterEgg) {
-    return switch (source) {
-      ItemSource.dragon1 => l10n.itemSourceDragon1Easteregg,
-      ItemSource.dragon2 => l10n.itemSourceDragon2Easteregg,
-      ItemSource.dragon3 => l10n.itemSourceDragon3Easteregg,
-      ItemSource.dragon4 => l10n.itemSourceDragon4Easteregg,
-      ItemSource.dragon5 => l10n.itemSourceDragon5Easteregg,
-      ItemSource.dragon6 => l10n.itemSourceDragon6Easteregg,
-      ItemSource.dragon7 => l10n.itemSourceDragon7Easteregg,
-    };
-  }
+  ItemSource source) {
   return switch (source) {
     ItemSource.dragon1 => l10n.itemSourceDragon1,
     ItemSource.dragon2 => l10n.itemSourceDragon2,
@@ -142,7 +128,6 @@ class _DragonSimulatorPageState extends State<DragonSimulatorPage> {
   int _rollRunId = 0;
   int _rollCount = 0;
   String? _rollResult;
-  bool _showEasterEggNames = false;
 
   @override
   void initState() {
@@ -221,7 +206,6 @@ class _DragonSimulatorPageState extends State<DragonSimulatorPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final showEasterEggNames = context.isChineseLocale && _showEasterEggNames;
     final levelCount = <ItemLevel, int>{};
     for (final item in _items) {
       levelCount.update(item.level, (c) => c + 1, ifAbsent: () => 1);
@@ -250,55 +234,38 @@ class _DragonSimulatorPageState extends State<DragonSimulatorPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  GestureDetector(
-                    onLongPress: context.isChineseLocale
-                        ? () {
-                            setState(
-                              () => _showEasterEggNames = !_showEasterEggNames,
-                            );
-                            if (_showEasterEggNames) {
-                              showTopNotice(
-                                context,
-                                message: l10n.eastereggDragonName,
-                                duration: const Duration(seconds: 5),
-                              );
-                            }
-                          }
-                        : null,
-                    child: CardDropdown<ItemSource>(
-                      title: l10n.labelItemSource,
-                      value: _source,
-                      items: [
-                        for (final source in ItemSource.values)
-                          DropdownMenuItem(
-                            value: source,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    _sourceLabel(
-                                      l10n,
-                                      source,
-                                      easterEgg: showEasterEggNames,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
+                  CardDropdown<ItemSource>(
+                    title: l10n.labelItemSource,
+                    value: _source,
+                    items: [
+                      for (final source in ItemSource.values)
+                        DropdownMenuItem(
+                          value: source,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _sourceLabel(
+                                    l10n,
+                                    source,
                                   ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(width: 8.0),
-                                Text(
-                                  _dropRatesText(source, _bonus),
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
+                              ),
+                              const SizedBox(width: 8.0),
+                              Text(
+                                _dropRatesText(source, _bonus),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                      ],
-                      onChanged: (source) {
-                        if (source != null) setState(() => _source = source);
-                      },
-                    ),
+                        ),
+                    ],
+                    onChanged: (source) {
+                      if (source != null) setState(() => _source = source);
+                    },
                   ),
                   LayoutBuilder(
                     builder: (context, constraints) {

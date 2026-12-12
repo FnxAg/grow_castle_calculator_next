@@ -45,6 +45,8 @@ enum AttributeType {
   final bool isPercent;
 }
 
+enum BaseAtkType { selfLevel, item, expTree }
+
 const int kMaxLinesPerItem = 3;
 const int kMaxEquipsPerSide = 3;
 
@@ -115,6 +117,8 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
   final Map<AttributeType, TextEditingController> _ctrls = {
     for (final type in AttributeType.values) type: TextEditingController(),
   };
+  final _baseAttackCtrl2 = TextEditingController();
+  final _baseAttackCtrl3 = TextEditingController();
 
   /// 两侧对比的装备
   final _equip1 = <_EquipInput>[];
@@ -122,7 +126,11 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
 
   bool _restoring = false;
 
-  Iterable<TextEditingController> get _panelCtrls => _ctrls.values;
+  Iterable<TextEditingController> get _panelCtrls => [
+    ..._ctrls.values,
+    _baseAttackCtrl2,
+    _baseAttackCtrl3,
+  ];
 
   TextEditingController _ctrl(AttributeType type) => _ctrls[type]!;
 
@@ -227,7 +235,15 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
   void _restoreFromStore() {
     final store = Stores.itemComparerStore;
     for (final type in AttributeType.values) {
-      _ctrl(type).text = _readStore(store, type);
+      final value = _readStore(store, type);
+      if (type == AttributeType.baseAttack) {
+        final parts = value.split('+');
+        _ctrl(type).text = parts[0];
+        _baseAttackCtrl2.text = parts.length > 1 ? parts[1] : '';
+        _baseAttackCtrl3.text = parts.length > 2 ? parts[2] : '';
+      } else {
+        _ctrl(type).text = value;
+      }
     }
     _restoreEquips(_equip1, store.item1);
     _restoreEquips(_equip2, store.item2);
@@ -298,7 +314,13 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
   void _saveToStore() {
     final store = Stores.itemComparerStore;
     for (final type in AttributeType.values) {
-      _writeStore(store, type, _ctrl(type).text);
+      _writeStore(
+        store,
+        type,
+        type == AttributeType.baseAttack
+            ? '${_ctrl(type).text}+${_baseAttackCtrl2.text}+${_baseAttackCtrl3.text}'
+            : _ctrl(type).text,
+      );
     }
     _saveEquips(_equip1, store.item1);
     _saveEquips(_equip2, store.item2);
@@ -325,7 +347,11 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
       ]);
   }
 
-  double _valueOf(AttributeType type) => _valueOfText(_ctrl(type).text);
+  double _valueOf(AttributeType type) => type == AttributeType.baseAttack
+      ? _valueOfText(_ctrl(type).text) +
+            _valueOfText(_baseAttackCtrl2.text) +
+            _valueOfText(_baseAttackCtrl3.text)
+      : _valueOfText(_ctrl(type).text);
 
   double _valueOfText(String text) => double.tryParse(text.trim()) ?? 0;
 
@@ -496,12 +522,55 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
 
   Widget _panelField(AttributeType type) {
     final ctrl = _ctrl(type);
-    return CardField(
-      title: type.label,
-      controller: ctrl,
-      onChanged: (_) => _onInputChanged(),
-    );
+    const paddingPlus = Text('+');
+    return switch (type) {
+      AttributeType.baseAttack => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: _baseAttackField(ctrl, BaseAtkType.selfLevel),
+              ),
+              paddingPlus,
+              Expanded(
+                flex: 3,
+                child: _baseAttackField(_baseAttackCtrl2, BaseAtkType.item),
+              ),
+              paddingPlus,
+              Expanded(
+                flex: 3,
+                child: _baseAttackField(_baseAttackCtrl3, BaseAtkType.expTree),
+              ),
+            ],
+          ),
+        ],
+      ),
+      _ => CardField(
+        title: type.label,
+        controller: ctrl,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$')),
+        ],
+        onChanged: (_) => _onInputChanged(),
+      ),
+    };
   }
+
+  Widget _baseAttackField(TextEditingController controller, BaseAtkType type) =>
+      CardField(
+        title: switch (type) {
+          .selfLevel => 'Base Atk.',
+          .item => 'Item Dmg.',
+          .expTree => 'Exp Tree',
+        },
+        controller: controller,
+        keyboardType: const TextInputType.numberWithOptions(),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9]'))],
+        onChanged: (_) => _onInputChanged(),
+      );
 
   Widget _buildCompareCards({
     required bool ready,
@@ -631,7 +700,6 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
               child: Text(
                 dividerText([
                   l10n.tooltipSwapEquip,
-                  l10n.labelItemNumber(side == 1 ? 2 : 1),
                   l10n.labelEquipPiece(i + 1),
                 ]),
               ),
@@ -639,14 +707,33 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
           if (equips.length > 1)
             PopupMenuItem(
               value: 'delete',
-              child: Text(l10n.tooltipDeleteEquip),
+              child: Text(l10n.tooltipDeleteEquip, style: TextStyle(color: scheme.error)),
             ),
         ],
         onSelected: (value) {
           if (value == 'add') {
             _addEquip(equips);
           } else if (value == 'delete') {
-            _removeEquip(equips, equip);
+            showDialog<void>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: Text(l10n.tooltipDeleteEquip),
+                content: Text(l10n.dialogDelete),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    child: Text(l10n.actionCancel),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(dialogContext).pop();
+                      _removeEquip(equips, equip);
+                    },
+                    child: Text(l10n.actionConfirm),
+                  ),
+                ],
+              ),
+            );
           } else if (value.startsWith('swap:')) {
             final otherIndex = int.tryParse(value.substring(5));
             if (otherIndex != null && otherIndex < otherEquips.length) {
@@ -765,17 +852,10 @@ class _EquipEditPageState extends State<_EquipEditPage> {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: EdgeInsets.only(
-            bottom: 8.0,
-            left: UIs.padding.left,
-            right: UIs.padding.right,
-          ),
+          padding: UIs.padding.copyWith(bottom: 8.0),
           children: [
             for (var i = 0; i < _drafts.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: _buildLineGroup(i, _drafts[i]),
-              ),
+              _buildLineGroup(i, _drafts[i]),
           ],
         ),
       ),
@@ -789,6 +869,7 @@ class _EquipEditPageState extends State<_EquipEditPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SectionHeader('Line ${index + 1}'),
         ExpansionCardTile(
           key: PageStorageKey('item_line_$index'),
           controller: _expansionController[index],

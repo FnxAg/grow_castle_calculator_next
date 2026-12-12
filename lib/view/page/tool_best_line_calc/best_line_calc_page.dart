@@ -8,20 +8,15 @@ import 'package:grow_castle_calculator_next/view/widget/section_header.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 词条数量搭配：(Damage, Critical Chance, Critical Damage, Attack Speed) 各几条。
-///
-/// 装备加成不提供 More Damage，故只枚举四种输出词条。
+/// (Damage, Critical Chance, Critical Damage, Attack Speed)
 typedef _LineCombo = (int, int, int, int);
 
-/// 最优词条计算页的会话级输入缓存；应用进程结束后自动清空。
 class _BestLineCalcSessionCache {
   static List<double>? presetValues;
   static List<String>? baseValues;
   static bool? speedEnabled;
 }
 
-/// 词条位上限 [slot] 的全部数量搭配：每种词条 0–4 条、
-/// 合计不超过 [slot]（其余词条位为不影响本 DPS 模型的词条）。
 List<_LineCombo> _lineCombos(int slot) {
   return [
     for (var damage = 0; damage <= 4; damage++)
@@ -45,23 +40,16 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
   /// $0 Damage、$1 Critical Chance、$2 Critical Damage、$3 Attack Speed
   static const List<(String name, String short, double min, double max)>
   presetLines = [
-    ('Damage', 'Avg. Dmg', 18, 25),
-    ('Critical Chance', 'Crit. Chance', 9, 10),
-    ('Critical Damage', 'Crit. Dmg', 44, 50),
-    ('Attack Speed', 'Atk. Speed', 18, 20),
+    ('Dmg.', 'Avg. Dmg', 18, 25),
+    ('Crit. Chance', 'Crit. Chance', 9, 10),
+    ('Crit. Damage', 'Crit. Dmg', 44, 50),
+    ('Atk. Speed', 'Atk. Speed', 18, 20),
   ];
 
-  /// 6 词条位搭配（190 种）
   static final List<_LineCombo> sixLineNum = _lineCombos(6);
-
-  /// 5 词条位搭配（122 种）
   static final List<_LineCombo> fiveLineNum = _lineCombos(5);
-
-  /// 4 词条位搭配（70 种）
   static final List<_LineCombo> fourLineNum = _lineCombos(4);
 
-  /// 基础面板输入：Base Attack、每秒攻击次数与 More Dmg 都是乘性/线性倍率，
-  /// 会在“提升比例”中约去，页面不提供；保留的均为与词条收益交互的百分比输入
   final _increasedDmgCtrl = TextEditingController();
   final _critChanceCtrl = TextEditingController();
   final _critDmgCtrl = TextEditingController();
@@ -74,16 +62,12 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
     _speedCtrl,
   ];
 
-  /// 各词条的预设单条数值（默认取各自量程上限，拖动条可调）
+  /// 各词条的预设单条数值
   late final List<double> _presetValues = [
     for (final (_, _, _, max) in presetLines) max,
   ];
 
-  /// 当前查看的搭配组词条位数量（6 / 5 / 4）
   int _lineSlots = 6;
-
-  /// 攻速开关：开启后 Attack Speed 词条才参与攻速公式（配合 Increased Speed）；
-  /// 关闭时按技能型处理，词条不参与
   bool _speedEnabled = false;
 
   @override
@@ -135,12 +119,7 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
   double _valueOf(TextEditingController ctrl) =>
       double.tryParse(ctrl.text.trim()) ?? 0;
 
-  /// 面板与某数量搭配共用的 DPS 计算，与“装备对比”同一模型。
-  ///
-  /// Base Attack、每秒攻击次数、More Dmg 都是乘性/线性倍率，在本页的
-  /// “提升比例”中会约去，故固定为常数（1 / 1 / 0）。攻速开关 [_speedEnabled]
-  /// 关闭时按技能型处理（Attack Speed 词条不参与）；开启时传入
-  /// [increasedSpeed]，留空按 0。
+  /// DPS 计算
   ItemDpsResult _compute({List<ItemDpsLine> lines = const []}) {
     return computeItemDps(
       baseAttack: 1,
@@ -155,9 +134,6 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
   }
 
   /// 某数量搭配 + 预设数值下的 DPS
-  ///
-  /// Damage/Critical Chance/Critical Damage 词条按条数累加进面板，
-  /// Attack Speed 词条按条数累加进攻速。
   ItemDpsResult _resultOf(_LineCombo combo) {
     final (damage, chance, critDmg, atkSpeed) = combo;
     final presets = _presetValues;
@@ -175,9 +151,7 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
     );
   }
 
-  /// 全部搭配按“较基础面板的提升”降序；提升相同保持枚举顺序。
-  ///
-  /// 提升 = 搭配 DPS / 基础 DPS − 1，与 Base Attack、攻速基准无关（约去）。
+  /// 全部搭配按“较基础面板的提升”降序；提升相同保持枚举顺序
   List<(int index, _LineCombo combo, double gain)> _ranked(
     List<_LineCombo> combos,
     ItemDpsResult base,
@@ -302,7 +276,6 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
             }),
           ),
         ),
-        // 装备词条期望值
         SectionHeader(l10n.labelExpectedValueOfEachLine),
         SummaryCard(
           children: <Widget>[
@@ -349,8 +322,6 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
     );
   }
 
-  // ── 列表头部（词条位切换 + 提示） ──────────────────────────
-
   Widget _buildListHeader(BuildContext context, int count) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
@@ -382,8 +353,6 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
       ),
     );
   }
-
-  // ── 文本工具 ───────────────────────────────────────────────
 
   /// 单条数值文本：整数不带小数点，其余保留 1 位小数
   String _numText(double value) => value == value.roundToDouble()
