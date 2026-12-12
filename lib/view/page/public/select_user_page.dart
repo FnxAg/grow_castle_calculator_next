@@ -6,6 +6,7 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
+import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/subtitle_pill_wrap.dart';
 import 'package:grow_castle_calculator_next/view/widget/unit_summary_sheet.dart';
@@ -90,6 +91,7 @@ class _SelectUserPageState extends ConsumerState<SelectUserPage>
                     ? Icon(Icons.check, color: scheme.primary)
                     : const SizedBox(width: 24.0),
                 trailing: PopupMenuButton<String>(
+                  requestFocus: isDesktopPlatform(),
                   onSelected: (value) {
                     switch (value) {
                       case 'rename':

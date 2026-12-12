@@ -152,7 +152,7 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
           routerConfig: appRouter,
           builder: (context, child) {
             Widget content = GestureDetector(
-              onTap: () => FocusScope.of(context).unfocus(),
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
               child: child!,
             );
             // 数字缩写单位设置变化时，让读取缩写设置的界面重建

@@ -298,6 +298,7 @@ class _RankingPageState extends State<RankingPage> {
         ),
       HistoryDateActions(date: date, onChanged: _onHistoryChanged),
       PopupMenuButton<_RankingMenuAction>(
+        requestFocus: isDesktopPlatform(),
         icon: const Icon(Icons.more_vert),
         onSelected: (action) {
           switch (action) {

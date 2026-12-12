@@ -5,6 +5,7 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
+import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
@@ -199,6 +200,7 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
     final percent = _incomes.isEmpty ? 0.0 : _sampleRate(avgIncome, safeCost);
 
     final Widget popupMenuButton = PopupMenuButton<Action>(
+      requestFocus: isDesktopPlatform(),
       itemBuilder: (context) => [
         PopupMenuItem(
           value: Action.overwrite,
@@ -430,6 +432,7 @@ class _IncomeTile extends StatelessWidget {
         children: [
           PillChip(text: '${rate.format(fractionDigits: 2)}%'),
           PopupMenuButton<Action>(
+            requestFocus: isDesktopPlatform(),
             tooltip: l10n.actionEdit,
             itemBuilder: (context) => [
               PopupMenuItem(value: Action.edit, child: Text(l10n.actionEdit)),

@@ -12,6 +12,7 @@ import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_routes.dart';
+import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:grow_castle_calculator_next/view/widget/section_header.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
@@ -433,6 +434,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
     );
 
     final popupMenuButton = PopupMenuButton<Actions>(
+      requestFocus: isDesktopPlatform(),
       itemBuilder: (context) => [
         PopupMenuItem(value: Actions.reset, child: Text(l10n.actionReset)),
         PopupMenuItem(value: Actions.help, child: Text(l10n.actionHelp)),
@@ -689,6 +691,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
       ),
       onTap: () => _editEquip(equip, index),
       trailing: PopupMenuButton<String>(
+        requestFocus: isDesktopPlatform(),
         padding: const EdgeInsets.all(8),
         iconSize: 20,
         itemBuilder: (context) => [
@@ -707,7 +710,10 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
           if (equips.length > 1)
             PopupMenuItem(
               value: 'delete',
-              child: Text(l10n.tooltipDeleteEquip, style: TextStyle(color: scheme.error)),
+              child: Text(
+                l10n.tooltipDeleteEquip,
+                style: TextStyle(color: scheme.error),
+              ),
             ),
         ],
         onSelected: (value) {
