@@ -41,21 +41,20 @@ abstract final class RouteSegments {
 /// 路由路径构造与解析
 abstract final class AppRoutes {
   static const home = '/home';
-  static const function = '/function';
   static const guild = '/guild';
   static const tools = '/tools';
   static const settings = '/settings';
 
-  static const branchRoots = [home, function, guild, tools, settings];
+  static const branchRoots = [home, guild, tools, settings];
 
-  // 功能
-  static const buildCalc = '$function/${RouteSegments.buildCalc}';
-  static const waveStatus = '$function/${RouteSegments.waveStatus}';
-  static const bonusGold = '$function/${RouteSegments.bonusGold}';
-  static const income = '$function/${RouteSegments.income}';
-  static const icBreakEvenTime = '$function/${RouteSegments.icBreakEvenTime}';
-  static const incomeTrend = '$function/${RouteSegments.incomeTrend}';
-  static const gameTrack = '$function/${RouteSegments.gameTrack}';
+  // 功能（挂在首页分支下）
+  static const buildCalc = '$home/${RouteSegments.buildCalc}';
+  static const waveStatus = '$home/${RouteSegments.waveStatus}';
+  static const bonusGold = '$home/${RouteSegments.bonusGold}';
+  static const income = '$home/${RouteSegments.income}';
+  static const icBreakEvenTime = '$home/${RouteSegments.icBreakEvenTime}';
+  static const incomeTrend = '$home/${RouteSegments.incomeTrend}';
+  static const gameTrack = '$home/${RouteSegments.gameTrack}';
   static const gameTrackChart = '$gameTrack/${RouteSegments.chart}';
 
   // 工具

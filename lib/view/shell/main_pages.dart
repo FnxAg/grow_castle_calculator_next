@@ -11,7 +11,6 @@ class MainPageEntry {
 
 final List<MainPageEntry> mainPages = [
   MainPageEntry(title: (l10n) => l10n.tabHome, icon: Icons.home),
-  MainPageEntry(title: (l10n) => l10n.tabFunction, icon: Icons.history_edu),
   MainPageEntry(title: (l10n) => l10n.tabGuild, icon: Icons.flag_circle),
   MainPageEntry(title: (l10n) => l10n.tabTools, icon: Icons.handyman),
   MainPageEntry(title: (l10n) => l10n.tabSettings, icon: Icons.settings),

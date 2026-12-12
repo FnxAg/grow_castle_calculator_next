@@ -220,7 +220,7 @@ class _ShellScaffoldState extends State<ShellScaffold>
     }
   }
 
-  /// 全局 Esc / Ctrl(⌘)+1..5 处理
+  /// 全局 Esc 处理
   bool _handleKey(KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return false;
     final key = event.logicalKey;
@@ -232,29 +232,7 @@ class _ShellScaffoldState extends State<ShellScaffold>
       }
       return false;
     }
-    final modifier =
-        HardwareKeyboard.instance.isControlPressed ||
-        HardwareKeyboard.instance.isMetaPressed;
-    if (modifier) {
-      final index = _shortcutIndex(key);
-      if (index != null && index < mainPages.length) {
-        _selectPage(index);
-        return true;
-      }
-    }
     return false;
-  }
-
-  static int? _shortcutIndex(LogicalKeyboardKey key) {
-    const keys = [
-      LogicalKeyboardKey.digit1,
-      LogicalKeyboardKey.digit2,
-      LogicalKeyboardKey.digit3,
-      LogicalKeyboardKey.digit4,
-      LogicalKeyboardKey.digit5,
-    ];
-    final index = keys.indexOf(key);
-    return index == -1 ? null : index;
   }
 
   @override
@@ -267,12 +245,10 @@ class _ShellScaffoldState extends State<ShellScaffold>
       ]),
       builder: (context, _) {
         final width = MediaQuery.sizeOf(context).width;
-        // final desktop = isDesktopPlatform();
         final mode = width >= Breakpoints.sidebarExpanded
             ? (appSettings.sidebarExpandedNotifier.value
                   ? ShellMode.expanded
                   : ShellMode.rail)
-            // : desktop || width >= Breakpoints.sidebarRail
             : width >= Breakpoints.sidebarRail
             ? ShellMode.rail
             : ShellMode.compact;

@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_routes.dart';
-import 'package:grow_castle_calculator_next/view/page/function/function_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_bonus_gold_calc/bonus_gold_calc_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_build_calc/build_calc_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_game_track/game_track_chart_page.dart';
@@ -38,8 +37,8 @@ final GlobalKey<NavigatorState> appRootNavigatorKey = GlobalKey<NavigatorState>(
 final GoRouter appRouter = createAppRouter();
 
 GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
-  // 侧栏/底栏/快捷键都按 mainPages 索引操作分支，顺序与数量必须一致
-  assert(mainPages.length == 5);
+  // 侧栏/底栏都按 mainPages 索引操作分支，顺序与数量必须一致
+  assert(mainPages.length == 4);
   return GoRouter(
     navigatorKey: appRootNavigatorKey,
     initialLocation: initialLocation,
@@ -52,7 +51,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
         navigatorContainerBuilder: (context, navigationShell, children) =>
             ShellBranchContainer(children: children),
         branches: <StatefulShellBranch>[
-          // 首页
+          // 首页（含功能页）
           StatefulShellBranch(
             navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'home'),
             initialLocation: AppRoutes.home,
@@ -60,53 +59,8 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
               GoRoute(
                 path: AppRoutes.home,
                 builder: (context, state) => const HomePage(),
-                routes: <RouteBase>[_playerRoute(), _guildDetailRoute()],
-              ),
-            ],
-          ),
-          // 功能
-          StatefulShellBranch(
-            navigatorKey: GlobalKey<NavigatorState>(debugLabel: 'function'),
-            initialLocation: AppRoutes.function,
-            routes: <RouteBase>[
-              GoRoute(
-                path: AppRoutes.function,
-                builder: (context, state) => const FunctionPage(),
                 routes: <RouteBase>[
-                  GoRoute(
-                    path: RouteSegments.buildCalc,
-                    builder: (context, state) => const BuildCalcPage(),
-                  ),
-                  GoRoute(
-                    path: RouteSegments.waveStatus,
-                    builder: (context, state) => const WaveStatusPage(),
-                  ),
-                  GoRoute(
-                    path: RouteSegments.bonusGold,
-                    builder: (context, state) => const BonusGoldCalcPage(),
-                  ),
-                  GoRoute(
-                    path: RouteSegments.income,
-                    builder: (context, state) => const IncomePage(),
-                  ),
-                  GoRoute(
-                    path: RouteSegments.icBreakEvenTime,
-                    builder: (context, state) => const IcBreakEvenTimePage(),
-                  ),
-                  GoRoute(
-                    path: RouteSegments.incomeTrend,
-                    builder: (context, state) => const IncomeTrendPage(),
-                  ),
-                  GoRoute(
-                    path: RouteSegments.gameTrack,
-                    builder: (context, state) => const GameTrackPage(),
-                    routes: <RouteBase>[
-                      GoRoute(
-                        path: RouteSegments.chart,
-                        builder: (context, state) => const GameTrackChartPage(),
-                      ),
-                    ],
-                  ),
+                  ..._functionRoutes(),
                   _playerRoute(),
                   _guildDetailRoute(),
                 ],
@@ -237,6 +191,44 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
 
 RankingKind? _rankingKindOf(GoRouterState state) =>
     RankingKind.values.asNameMap()[state.pathParameters['kind']];
+
+/// 首页「功能」列表对应的页面
+List<RouteBase> _functionRoutes() => <RouteBase>[
+  GoRoute(
+    path: RouteSegments.buildCalc,
+    builder: (context, state) => const BuildCalcPage(),
+  ),
+  GoRoute(
+    path: RouteSegments.waveStatus,
+    builder: (context, state) => const WaveStatusPage(),
+  ),
+  GoRoute(
+    path: RouteSegments.bonusGold,
+    builder: (context, state) => const BonusGoldCalcPage(),
+  ),
+  GoRoute(
+    path: RouteSegments.income,
+    builder: (context, state) => const IncomePage(),
+  ),
+  GoRoute(
+    path: RouteSegments.icBreakEvenTime,
+    builder: (context, state) => const IcBreakEvenTimePage(),
+  ),
+  GoRoute(
+    path: RouteSegments.incomeTrend,
+    builder: (context, state) => const IncomeTrendPage(),
+  ),
+  GoRoute(
+    path: RouteSegments.gameTrack,
+    builder: (context, state) => const GameTrackPage(),
+    routes: <RouteBase>[
+      GoRoute(
+        path: RouteSegments.chart,
+        builder: (context, state) => const GameTrackChartPage(),
+      ),
+    ],
+  ),
+];
 
 /// 通用详情：每个分支各注册一份，按当前位置归属
 GoRoute _playerRoute() => GoRoute(
