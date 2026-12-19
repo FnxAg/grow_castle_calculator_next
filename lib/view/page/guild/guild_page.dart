@@ -71,6 +71,11 @@ class _GuildDetailPageState extends State<GuildDetailPage> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.speed),
+            tooltip: AppLocalizations.of(context).tabCheckCurrentUserWph,
+            onPressed: () => context.openGuildWph(widget.guildName),
+          ),
           const _MemberViewModeButton(),
           HistoryDateActions(
             date: date,
@@ -354,6 +359,9 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final date = _historyDate;
+    final String rawGuild =
+        widget.guildName ?? ref.watch(currentUserGuildProvider);
+    final guildName = rawGuild.trim();
 
     final appBarInfo = AppBarInfo(
       children: <Widget>[
@@ -405,6 +413,15 @@ class _GuildPageState extends ConsumerState<GuildPage> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2.0),
                     ),
+            ),
+          if (guildName.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.speed),
+              tooltip: l10n.tabCheckCurrentUserWph,
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                context.openGuildWph(guildName);
+              },
             ),
           const _MemberViewModeButton(),
           HistoryDateActions(date: date, onChanged: _onHistoryChanged),
@@ -557,7 +574,6 @@ class _GuildPageState extends ConsumerState<GuildPage> {
       formatScore: (value) => value.format(),
     );
   }
-
 }
 
 /// 成员展示模式切换：卡片 / 列表

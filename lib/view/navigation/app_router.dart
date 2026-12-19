@@ -9,6 +9,7 @@ import 'package:grow_castle_calculator_next/view/page/function_income_calc/incom
 import 'package:grow_castle_calculator_next/view/page/function_income_trend/income_trend_page.dart';
 import 'package:grow_castle_calculator_next/view/page/function_wave_status/wave_status_page.dart';
 import 'package:grow_castle_calculator_next/view/page/guild/guild_page.dart';
+import 'package:grow_castle_calculator_next/view/page/guild/guild_wph_page.dart';
 import 'package:grow_castle_calculator_next/view/page/home/home_page.dart';
 import 'package:grow_castle_calculator_next/view/page/public/player_detail_page.dart';
 import 'package:grow_castle_calculator_next/view/page/public/select_user_page.dart';
@@ -63,6 +64,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                   ..._functionRoutes(),
                   _playerRoute(),
                   _guildDetailRoute(),
+                  _guildWphRoute(),
                 ],
               ),
             ],
@@ -75,7 +77,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
               GoRoute(
                 path: AppRoutes.guild,
                 builder: (context, state) => const GuildPage(),
-                routes: <RouteBase>[_playerRoute(), _guildDetailRoute()],
+                routes: <RouteBase>[
+                  _playerRoute(),
+                  _guildDetailRoute(),
+                  _guildWphRoute(),
+                ],
               ),
             ],
           ),
@@ -112,6 +118,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                   ),
                   _playerRoute(),
                   _guildDetailRoute(),
+                  _guildWphRoute(),
                   GoRoute(
                     path: RouteSegments.quickCalc,
                     builder: (context, state) => const QuickCalculationPage(),
@@ -166,6 +173,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                   ),
                   _playerRoute(),
                   _guildDetailRoute(),
+                  _guildWphRoute(),
                 ],
               ),
             ],
@@ -244,4 +252,11 @@ GoRoute _guildDetailRoute() => GoRoute(
     guildName: state.pathParameters['name']!,
     initialDate: AppRoutes.parseDate(state.uri.queryParameters['date']),
   ),
+);
+
+/// 公会波速：每个分支各注册一份，按当前位置归属
+GoRoute _guildWphRoute() => GoRoute(
+  path: RouteSegments.guildWphNamePattern,
+  builder: (context, state) =>
+      GuildWphPage(guildName: state.pathParameters['name']!),
 );

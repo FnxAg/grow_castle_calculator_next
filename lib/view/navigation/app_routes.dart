@@ -21,6 +21,8 @@ abstract final class RouteSegments {
   static const playerDetailNamePattern = '$playerDetail/:name';
   static const guildDetail = 'guild';
   static const guildDetailNamePattern = '$guildDetail/:name';
+  static const guildWph = 'guild-wph';
+  static const guildWphNamePattern = '$guildWph/:name';
   static const quickCalc = 'quick-calc';
   static const dragonSimulator = 'dragon-simulator';
   static const itemRules = 'rules';
@@ -70,6 +72,8 @@ abstract final class AppRoutes {
         '$branchRoot/${RouteSegments.guildDetail}/${Uri.encodeComponent(name)}',
         date,
       );
+  static String guildWph(String branchRoot, String name) =>
+      '$branchRoot/${RouteSegments.guildWph}/${Uri.encodeComponent(name)}';
   static const quickCalc = '$tools/${RouteSegments.quickCalc}';
   static const dragonSimulator = '$tools/${RouteSegments.dragonSimulator}';
   static const itemRules = '$dragonSimulator/${RouteSegments.itemRules}';

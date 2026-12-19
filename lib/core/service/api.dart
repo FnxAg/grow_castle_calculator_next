@@ -11,7 +11,7 @@ import 'package:grow_castle_calculator_next/core/service/api/api_player.dart'
     as player_api;
 import 'package:grow_castle_calculator_next/core/service/api_client.dart';
 
-enum Api { lbPlayer, lbGuild, lbHell, player, guild, playerWph }
+enum Api { lbPlayer, lbGuild, lbHell, player, guild, playerWph, guildWph }
 
 class SeasonRange {
   final DateTime? start;
@@ -154,6 +154,7 @@ class PlayerApiService {
     final seasonBase = '$_officialBase${_d(_s5)}${_seasonSegment(seasonDate)}';
     return switch (api) {
       Api.playerWph => '${_trimSlash(baseUrl!)}/season/all/players$suffix',
+      Api.guildWph => '${_trimSlash(baseUrl!)}/season/all/guilds$suffix',
       Api.lbPlayer || Api.player => '$seasonBase${_d(_s7)}$suffix',
       Api.lbGuild || Api.guild => '$seasonBase${_d(_s8)}$suffix',
       Api.lbHell => '$seasonBase${_d(_s9)}$suffix',
@@ -308,6 +309,34 @@ class PlayerApiService {
     String baseUrl, {
     required String username,
     required String guild,
+  }) => _queryWphHistory(
+    Api.playerWph,
+    playerName,
+    baseUrl,
+    username: username,
+    guild: guild,
+  );
+
+  /// 公会波速历史，解析格式与玩家相同（`{baseUrl}/season/all/guilds/{name}`）。
+  static Future<Object> queryGuildWphHistory(
+    String guildName,
+    String baseUrl, {
+    required String username,
+    required String guild,
+  }) => _queryWphHistory(
+    Api.guildWph,
+    guildName,
+    baseUrl,
+    username: username,
+    guild: guild,
+  );
+
+  static Future<Object> _queryWphHistory(
+    Api api,
+    String name,
+    String baseUrl, {
+    required String username,
+    required String guild,
   }) async {
     final options = await ApiClient.thirdPartyOptions(
       baseUrl,
@@ -315,7 +344,7 @@ class PlayerApiService {
       guild: guild,
     );
     return _get(
-      Uri.parse(_url(Api.playerWph, baseUrl: baseUrl, name: playerName.trim())),
+      Uri.parse(_url(api, baseUrl: baseUrl, name: name.trim())),
       (json) {
         if (json is! List<dynamic>) {
           return const NetworkError('Invalid response format');

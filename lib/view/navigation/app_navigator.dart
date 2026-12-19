@@ -39,6 +39,9 @@ extension AppNavigator on BuildContext {
     AppRoutes.guildDetail(currentBranchRoot, name, date: date),
   );
 
+  void openGuildWph(String name) =>
+      appRouter.push(AppRoutes.guildWph(currentBranchRoot, name));
+
   // 工具
   void openRanking(RankingKind kind) => appRouter.push(AppRoutes.ranking(kind));
 
