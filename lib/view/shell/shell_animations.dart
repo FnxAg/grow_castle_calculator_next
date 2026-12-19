@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 const Duration shellAnimationDuration = Duration(milliseconds: 500);
 const Curve shellAnimationCurve = Curves.easeOutCirc;
 
-const Duration appSideBarAnimationDuration = Duration(milliseconds: 500);
+const Duration appSideBarAnimationDuration = Duration(milliseconds: 300);
 const Curve appSideBarAnimationCurve = Curves.easeInOutCirc;
 
 /// 悬浮底部导航栏尺寸与内容底部避让

@@ -6,7 +6,6 @@ import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_milestones.dart';
 import 'package:grow_castle_calculator_next/core/src/reward/reward.dart';
 import 'package:grow_castle_calculator_next/data/res/store.dart';
-import 'package:grow_castle_calculator_next/icon/crystal.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/guild/guild_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
@@ -14,15 +13,14 @@ import 'package:grow_castle_calculator_next/provider/userdata/user_data_selector
 import 'package:grow_castle_calculator_next/utils/date.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
+import 'package:grow_castle_calculator_next/view/page/guild/guild_member_morph.dart';
 import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
-import 'package:grow_castle_calculator_next/view/widget/animated_widget/animated_text_switcher.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_info.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/history_date_actions.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/season_indicator.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
-import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 公会页
@@ -466,12 +464,9 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     context.openPlayerDetail(member.name);
   }
 
-  /// 成员区：排名卡作为共同头部，仅成员内容整体淡入缩放切换
+  /// 成员区：排名卡作为共同头部，成员在卡片/列表间形变切换
   Widget _buildMemberView(bool cards) {
     final bottomInset = context.shellBottomInset;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 280);
     return RefreshIndicator(
       onRefresh: _refresh,
       child: SingleChildScrollView(
@@ -481,34 +476,49 @@ class _GuildPageState extends ConsumerState<GuildPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildRankBoard(),
-            AnimatedSwitcher(
-              duration: duration,
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              layoutBuilder: (currentChild, previousChildren) => Stack(
-                alignment: Alignment.topCenter,
-                children: [...previousChildren, ?currentChild],
-              ),
-              transitionBuilder: (child, animation) {
-                return FadeTransition(
-                  opacity: animation,
-                  child: ScaleTransition(
-                    scale: Tween<double>(
-                      begin: 0.98,
-                      end: 1.0,
-                    ).animate(animation),
-                    child: child,
-                  ),
-                );
-              },
-              child: KeyedSubtree(
-                key: ValueKey<bool>(cards),
-                child: cards ? _buildMemberGrid() : _buildMemberTileList(),
-              ),
-            ),
+            GuildMemberMorphView(cards: cards, items: _buildMorphItems()),
           ],
         ),
       ),
+    );
+  }
+
+  List<GuildMemberMorphItem> _buildMorphItems() {
+    final currentUser = ref.read(currentUsernameProvider);
+    return [
+      for (var index = 0; index < _members.length; index++)
+        _buildMorphItem(index, _members[index], currentUser),
+    ];
+  }
+
+  GuildMemberMorphItem _buildMorphItem(
+    int index,
+    GuildMember member,
+    String currentUser,
+  ) {
+    final lower = member.name.toLowerCase();
+    final isSelf = lower == currentUser.toLowerCase();
+    final info = _playerInfoByLower[lower];
+    final seasonScore = info?.seasonalScore ?? _seasonScoreByLower[lower];
+    final lastOnline = info?.lastOnline ?? '';
+    final seasonRank = _playerRankByName[lower];
+    final hellRank = _hellRankByName[lower];
+    final reward =
+        getRedCrystalFromPlayerRank(seasonRank ?? 0) +
+        getRedCrystalFromHellModeRank(hellRank ?? 0);
+    return GuildMemberMorphItem(
+      rankText: '${index + 1}',
+      name: member.name,
+      isSelf: isSelf,
+      lastOnline: lastOnline.isEmpty ? '—' : lastOnline,
+      reward: reward,
+      seasonRank: seasonRank,
+      hellRank: hellRank,
+      waveText: info == null ? '—' : info.wave.format(),
+      seasonScoreText:
+          '${seasonScore == null ? '—' : seasonScore.format()} (${member.score.format()})',
+      scoreText: member.score.format(),
+      onTap: () => _openMember(member),
     );
   }
 
@@ -548,276 +558,6 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     );
   }
 
-  /// 列表模式：按赛季波数从大到小展示，当前用户高亮
-  Widget _buildMemberTileList() {
-    final scheme = Theme.of(context).colorScheme;
-    final currentUser = ref.read(currentUsernameProvider);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var index = 0; index < _members.length; index++)
-          _buildMemberTile(index, currentUser, scheme),
-      ],
-    );
-  }
-
-  Widget _buildMemberTile(int index, String currentUser, ColorScheme scheme) {
-    final member = _members[index];
-    final lowerName = member.name.toLowerCase();
-    final isSelf = lowerName == currentUser.toLowerCase();
-    final seasonRank = _playerRankByName[lowerName];
-    final hellRank = _hellRankByName[lowerName];
-    final reward =
-        getRedCrystalFromPlayerRank(seasonRank ?? 0) +
-        getRedCrystalFromHellModeRank(hellRank ?? 0);
-    final lastOnline = _playerInfoByLower[lowerName]?.lastOnline;
-    final lastOnlineText = (lastOnline == null || lastOnline.isEmpty)
-        ? '—'
-        : lastOnline;
-    return CardTile(
-      onTap: () => _openMember(member),
-      leading: CircleAvatar(
-        radius: 14.0,
-        backgroundColor: isSelf
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest,
-        child: Text(
-          '${index + 1}',
-          style: TextStyle(
-            fontSize: 12.0,
-            fontWeight: FontWeight.bold,
-            color: isSelf ? scheme.onPrimaryContainer : null,
-          ),
-        ),
-      ),
-      title: Wrap(
-        spacing: 2.0,
-        runSpacing: 1.0,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            member.name,
-            style: TextStyle(
-              fontWeight: isSelf ? FontWeight.bold : null,
-              color: isSelf ? scheme.primary : null,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (reward != 0)
-            PillChip(
-              text: '$reward',
-              leading: CrystalIcon(size: 12.0, color: scheme.primary),
-            ),
-          if (seasonRank != null)
-            PillChip(text: '#$seasonRank', leading: Icon(Icons.eco)),
-          if (hellRank != null)
-            PillChip(text: '#$hellRank', leading: Icon(Icons.all_inclusive)),
-        ],
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PillChip(text: lastOnlineText, leading: Icon(Icons.access_time)),
-          const SizedBox(width: 4.0),
-          AnimatedTextSwitcher(
-            alignment: Alignment.centerRight,
-            child: Text(
-              member.score.format(),
-              key: ValueKey(member.score),
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: 14.0,
-                fontWeight: FontWeight.bold,
-              ).copyWith(color: isSelf ? scheme.primary : null),
-              maxLines: 1,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 卡片模式：自适应列数，展示总波数/赛季波数/公会波数/上次在线
-  Widget _buildMemberGrid() {
-    final currentUser = ref.read(currentUsernameProvider);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final double spacing = UIs.cardFieldPadding.vertical;
-        const double minCardWidth = 240.0;
-        final available = constraints.maxWidth - spacing * 2;
-        final columns = (available / minCardWidth).floor().clamp(1, 6).toInt();
-        final cardWidth = (available - spacing * (columns - 1)) / columns;
-        return Padding(
-          padding: EdgeInsets.all(spacing),
-          child: Wrap(
-            spacing: spacing,
-            runSpacing: spacing,
-            children: [
-              for (var i = 0; i < _members.length; i++)
-                SizedBox(
-                  width: cardWidth,
-                  child: _buildMemberCard(i, _members[i], currentUser),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildMemberCard(int index, GuildMember member, String currentUser) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final lower = member.name.toLowerCase();
-    final isSelf = lower == currentUser.toLowerCase();
-    final info = _playerInfoByLower[lower];
-    final seasonScore = info?.seasonalScore ?? _seasonScoreByLower[lower];
-    final lastOnline = info?.lastOnline ?? '';
-    final seasonRank = _playerRankByName[lower];
-    final hellRank = _hellRankByName[lower];
-    final reward =
-        getRedCrystalFromPlayerRank(seasonRank ?? 0) +
-        getRedCrystalFromHellModeRank(hellRank ?? 0);
-    return CardX(
-      margin: EdgeInsets.zero,
-      child: InkWell(
-        onTap: () => _openMember(member),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 10.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 11.0,
-                    backgroundColor: isSelf
-                        ? scheme.primaryContainer
-                        : scheme.surfaceContainerHighest,
-                    child: Text(
-                      '${index + 1}',
-                      style: TextStyle(
-                        fontSize: 10.0,
-                        fontWeight: FontWeight.bold,
-                        color: isSelf ? scheme.onPrimaryContainer : null,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8.0),
-                  Expanded(
-                    child: Text(
-                      member.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14.0,
-                        fontWeight: isSelf ? FontWeight.bold : FontWeight.w600,
-                        color: isSelf ? scheme.primary : null,
-                      ),
-                    ),
-                  ),
-                  if (reward != 0)
-                    PillChip(
-                      text: '$reward',
-                      leading: CrystalIcon(size: 12.0, color: scheme.primary),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8.0),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildMemberMetric(
-                      l10n.totalWave,
-                      info == null ? '—' : info.wave.format(),
-                      scheme,
-                    ),
-                  ),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: _buildMemberMetric(
-                      l10n.seasonWave,
-                      seasonScore == null ? '—' : seasonScore.format(),
-                      scheme,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6.0),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildMemberMetric(
-                      l10n.guildWave,
-                      member.score.format(),
-                      scheme,
-                    ),
-                  ),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: _buildMemberMetric(
-                      l10n.lastOnline,
-                      lastOnline.isEmpty ? '—' : lastOnline,
-                      scheme,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6.0),
-              Wrap(
-                spacing: 4.0,
-                runSpacing: 4.0,
-                children: [
-                  _buildRankChip(seasonRank, Icons.eco, scheme),
-                  _buildRankChip(hellRank, Icons.all_inclusive, scheme),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 交叉排名胶囊；未上榜时显示灰色占位
-  Widget _buildRankChip(int? rank, IconData icon, ColorScheme scheme) {
-    final hasRank = rank != null;
-    return PillChip(
-      text: hasRank ? '#$rank' : '—',
-      leading: Icon(
-        icon,
-        color: hasRank ? scheme.primary : scheme.onSurfaceVariant,
-      ),
-      backgroundColor: hasRank ? null : scheme.surfaceContainerHighest,
-      textStyle: hasRank ? null : TextStyle(color: scheme.onSurfaceVariant),
-    );
-  }
-
-  Widget _buildMemberMetric(String label, String value, ColorScheme scheme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 10.0, color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(height: 2.0),
-        AnimatedTextSwitcher(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            key: ValueKey(value),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.bold),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// 成员展示模式切换：卡片 / 列表

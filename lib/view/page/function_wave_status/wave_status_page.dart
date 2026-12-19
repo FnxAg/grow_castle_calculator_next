@@ -8,9 +8,22 @@ import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dar
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum ExpansionCardControllerType { gameSpeed, chronoClass, devilHornSkip }
+
 /// 跳波状态页
-class WaveStatusPage extends ConsumerWidget {
+class WaveStatusPage extends ConsumerStatefulWidget {
   const WaveStatusPage({super.key});
+
+  @override
+  ConsumerState<WaveStatusPage> createState() => _WaveStatusPageState();
+}
+
+class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
+  final Map<ExpansionCardControllerType, ExpansibleController>
+  _expansionCardControllers = {
+    for (final type in ExpansionCardControllerType.values)
+      type: ExpansibleController(),
+  };
 
   static List<(int, String)> _gameSpeedEntries(AppLocalizations l10n) => [
     (0, l10n.optionSpeed2x),
@@ -44,7 +57,8 @@ class WaveStatusPage extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider);
     final wph = ref.watch(theoreticalWphProvider);
@@ -67,6 +81,9 @@ class WaveStatusPage extends ConsumerWidget {
             _ResultCard(wph: wph, rwph: rwph, wps: wph * 120),
             // 游戏速度：gameSpeed
             ExpansionCardTile(
+              controller:
+                  _expansionCardControllers[ExpansionCardControllerType
+                      .gameSpeed],
               title: Text(l10n.labelGameSpeed),
               subtitle: Text(
                 _gameSpeedEntries(l10n)
@@ -79,6 +96,9 @@ class WaveStatusPage extends ConsumerWidget {
                   onChanged: (value) {
                     if (value != null) {
                       ref.users.setCurrentUserGameSpeed(value);
+                      _expansionCardControllers[ExpansionCardControllerType
+                              .gameSpeed]!
+                          .collapse();
                     }
                   },
                   child: Column(
@@ -92,6 +112,9 @@ class WaveStatusPage extends ConsumerWidget {
             ),
             // 闹钟转职：chronoClass
             ExpansionCardTile(
+              controller:
+                  _expansionCardControllers[ExpansionCardControllerType
+                      .chronoClass],
               title: Text(l10n.labelChronoType),
               subtitle: Text(
                 _chronoEntries(l10n)
@@ -104,6 +127,9 @@ class WaveStatusPage extends ConsumerWidget {
                   onChanged: (value) {
                     if (value != null) {
                       ref.users.setCurrentUserChronoClass(value);
+                      _expansionCardControllers[ExpansionCardControllerType
+                              .chronoClass]!
+                          .collapse();
                     }
                   },
                   child: Column(
@@ -139,6 +165,9 @@ class WaveStatusPage extends ConsumerWidget {
             ),
             // 恶魔号角跳波数：devilHornSkip
             ExpansionCardTile(
+              controller:
+                  _expansionCardControllers[ExpansionCardControllerType
+                      .devilHornSkip],
               title: Text(l10n.labelDevilHornSkip),
               subtitle: Text(
                 _devilHornEntries(l10n)
@@ -151,6 +180,9 @@ class WaveStatusPage extends ConsumerWidget {
                   onChanged: (value) {
                     if (value != null) {
                       ref.users.setCurrentUserDevilHornSkip(value);
+                      _expansionCardControllers[ExpansionCardControllerType
+                              .devilHornSkip]!
+                          .collapse();
                     }
                   },
                   child: Column(

@@ -741,26 +741,30 @@ class _HomePageState extends ConsumerState<HomePage>
             );
           }
           // 宽屏
-          return ListView(
-            padding: UIs.padding.copyWith(bottom: bottomInset),
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: UIs.padding,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [Column(children: cardList)],
                     ),
                   ),
-                  const SizedBox(width: 16.0),
-                  Expanded(
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: UIs.padding,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [...functionEntries],
                     ),
                   ),
-                ],
+                ),
               ),
             ],
           );
