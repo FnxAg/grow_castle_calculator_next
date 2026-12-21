@@ -13,8 +13,6 @@ const double floatingBarBottomMargin = 8.0;
 const double floatingBarMaxWidth = 560.0;
 const double floatingBarInset =
     floatingBarHeight + floatingBarBottomMargin + 8.0;
-const double floatingBarInnerPadding = 8.0;
-const double floatingBarIndicatorGap = 4.0;
 const double floatingBarIconSize = 20.0;
 const double floatingBarLabelFontSize = 11.0;
 const Duration floatingBarAnimationDuration = Duration(milliseconds: 200);

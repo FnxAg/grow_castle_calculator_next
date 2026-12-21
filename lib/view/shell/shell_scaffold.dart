@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +8,7 @@ import 'package:grow_castle_calculator_next/view/shell/app_sidebar.dart';
 import 'package:grow_castle_calculator_next/view/shell/main_pages.dart';
 import 'package:grow_castle_calculator_next/view/shell/shell_animations.dart';
 import 'package:grow_castle_calculator_next/view/shell/shell_transition.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 应用外壳：侧栏/底部栏布局、滑动切 tab、快捷键
@@ -47,7 +46,7 @@ class _ShellScaffoldState extends State<ShellScaffold>
     PointerDeviceKind.mouse,
   };
 
-  /// 分支根页：pathSegments 只有一段（/home、/function……）
+  /// 分支根页
   bool get _isRootLocation => widget.location.pathSegments.length <= 1;
 
   @override
@@ -345,15 +344,10 @@ class _ShellScaffoldState extends State<ShellScaffold>
     };
   }
 
-  /// 悬浮底部导航：内容从其下方滚过，仅分支根页显示
-  ///
-  /// 自绘胶囊而非 NavigationBar：等宽分段、图标+文字常显，
-  /// 高亮块随 tab 滑动/拖动与页面位移同步。
+  /// 悬浮底部导航
   Widget _buildFloatingBar(bool visible) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(floatingBarHeight / 2);
-    final glassTint = scheme.surfaceContainerHigh;
     return Positioned(
       left: 0,
       right: 0,
@@ -382,118 +376,31 @@ class _ShellScaffoldState extends State<ShellScaffold>
                     constraints: const BoxConstraints(
                       maxWidth: floatingBarMaxWidth,
                     ),
-                    child: Material(
-                      color: Colors.transparent,
-                      elevation: 10.0,
-                      shadowColor: scheme.shadow.withValues(alpha: 0.2),
-                      borderRadius: radius,
-                      clipBehavior: Clip.antiAlias,
-                      child: ClipRRect(
-                        borderRadius: radius,
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
-                          child: Ink(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  glassTint.withValues(alpha: 0.82),
-                                  glassTint.withValues(alpha: 0.70),
-                                ],
-                              ),
-                              border: Border.all(
-                                color: scheme.onSurface.withValues(alpha: 0.12),
-                              ),
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 2.0,
+                      child: GlassTabBar.bottom(
+                        tabs: [
+                          for (final page in mainPages)
+                            GlassTab(
+                              icon: Icon(page.icon),
+                              label: page.title(l10n),
                             ),
-                            child: SizedBox(
-                              height: floatingBarHeight,
-                              child: MediaQuery.withClampedTextScaling(
-                                maxScaleFactor: 2.0,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(
-                                    floatingBarInnerPadding,
-                                  ),
-                                  child: LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      final itemWidth =
-                                          constraints.maxWidth /
-                                          mainPages.length;
-                                      return Stack(
-                                        children: [
-                                          Positioned.fill(
-                                            child: AnimatedBuilder(
-                                              animation: _switchController,
-                                              builder: (context, _) {
-                                                final indicatorWidth =
-                                                    itemWidth -
-                                                    floatingBarIndicatorGap * 2;
-                                                final left =
-                                                    itemWidth * _barPosition() +
-                                                    floatingBarIndicatorGap;
-                                                // Align 在剩余空间上插值，需由左边界反推
-                                                final alignment =
-                                                    2.0 *
-                                                        left /
-                                                        (constraints.maxWidth -
-                                                            indicatorWidth) -
-                                                    1.0;
-                                                return Align(
-                                                  alignment: Alignment(
-                                                    alignment,
-                                                    0.0,
-                                                  ),
-                                                  child: Container(
-                                                    width: indicatorWidth,
-                                                    height:
-                                                        constraints.maxHeight,
-                                                    decoration: BoxDecoration(
-                                                      color: scheme
-                                                          .secondaryContainer
-                                                          .withValues(
-                                                            alpha: 0.82,
-                                                          ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            constraints
-                                                                    .maxHeight /
-                                                                2,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-                                          Positioned.fill(
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.stretch,
-                                              children: [
-                                                for (
-                                                  var i = 0;
-                                                  i < mainPages.length;
-                                                  i++
-                                                )
-                                                  Expanded(
-                                                    child: _buildBarItem(
-                                                      i,
-                                                      l10n,
-                                                      scheme,
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                        ],
+                        selectedIndex: _transition.displayIndex,
+                        onTabSelected: _selectPage,
+                        barHeight: floatingBarHeight,
+                        horizontalPadding: 0.0,
+                        verticalPadding: 0.0,
+                        iconSize: floatingBarIconSize,
+                        labelFontSize: floatingBarLabelFontSize,
+                        iconLabelSpacing: 2.0,
+                        indicatorColor: scheme.secondaryContainer.withValues(
+                          alpha: 0.82,
                         ),
+                        selectedIconColor: scheme.onSecondaryContainer,
+                        selectedLabelColor: scheme.onSecondaryContainer,
+                        unselectedIconColor: scheme.onSurfaceVariant,
+                        unselectedLabelColor: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -504,57 +411,5 @@ class _ShellScaffoldState extends State<ShellScaffold>
         ),
       ),
     );
-  }
-
-  Widget _buildBarItem(int index, AppLocalizations l10n, ColorScheme scheme) {
-    final page = mainPages[index];
-    final selected = _transition.displayIndex == index;
-    final foreground = selected
-        ? scheme.onSecondaryContainer
-        : scheme.onSurfaceVariant;
-    return Material(
-      type: MaterialType.transparency,
-      borderRadius: BorderRadius.circular(floatingBarHeight / 2),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _selectPage(index),
-        borderRadius: BorderRadius.circular(floatingBarHeight / 2),
-        child: Semantics(
-          selected: selected,
-          inMutuallyExclusiveGroup: true,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: floatingBarIndicatorGap,
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(page.icon, size: floatingBarIconSize, color: foreground),
-                const SizedBox(height: 2.0),
-                Text(
-                  page.title(l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: floatingBarLabelFontSize,
-                    height: 1.0,
-                    color: foreground,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// 高亮块位置（带小数的 tab 索引）：过渡中与页面位移同步
-  double _barPosition() {
-    final incoming = _transition.incomingIndex;
-    if (incoming == null) return _transition.displayIndex.toDouble();
-    final outgoing = _transition.outgoingIndex;
-    final progress = _switchController.value;
-    return outgoing + (incoming - outgoing) * progress;
   }
 }
