@@ -258,6 +258,7 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
           index: index,
           income: income,
           rate: _sampleRate(income, safeCost),
+          // gph: income / safeCost * 456,
           onAction: (action) {
             switch (action) {
               case Action.edit:
@@ -349,6 +350,12 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
                             text: '${percent.format(fractionDigits: 2)}%',
                           ),
                         ),
+                        Tooltip(
+                          message: 'GPH',
+                          child: PillChip(
+                            text: ((percent / 100 + 1) * 456).format(fractionDigits: 2),
+                          ),
+                        )
                       ],
                     ),
                     onTap: () => showTopNotice(
@@ -403,12 +410,14 @@ class _IncomeTile extends StatelessWidget {
     required this.index,
     required this.income,
     required this.rate,
+    // required this.gph,
     required this.onAction,
   });
 
   final int index;
   final int income;
   final double rate;
+  // final double gph;
   final ValueChanged<Action> onAction;
 
   @override
@@ -439,7 +448,13 @@ class _IncomeTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          PillChip(text: '${rate.format(fractionDigits: 2)}%'),
+          Wrap(
+            spacing: 2.0,
+            children: [
+              PillChip(text: '${rate.format(fractionDigits: 2)}%'),
+              PillChip(text: ((rate / 100 + 1) * 456).format(fractionDigits: 2)),
+            ],
+          ),
           PopupMenuButton<Action>(
             requestFocus: isDesktopPlatform(),
             tooltip: l10n.actionEdit,
