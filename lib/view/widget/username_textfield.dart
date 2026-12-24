@@ -12,6 +12,7 @@ class NameTextField extends StatelessWidget {
     this.helperText,
     this.onChanged,
     this.autofocus = true,
+    this.requiredMark = false,
   });
 
   final TextEditingController controller;
@@ -19,6 +20,7 @@ class NameTextField extends StatelessWidget {
   final String? helperText;
   final ValueChanged<String>? onChanged;
   final bool autofocus;
+  final bool requiredMark;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,7 @@ class NameTextField extends StatelessWidget {
       maxLengthEnforcement: MaxLengthEnforcement.enforced,
       autofocus: autofocus,
       onChanged: onChanged,
+      requiredMark: requiredMark,
       inputFormatters: [
         FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9-_ ]')),
       ],

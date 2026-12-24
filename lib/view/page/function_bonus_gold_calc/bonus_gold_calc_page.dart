@@ -212,7 +212,10 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
           enabled: !isFab,
           child: Text(l10n.actionOverwriteCurrentUserData),
         ),
-        PopupMenuItem(value: Action.reset, child: Text(l10n.actionReset)),
+        PopupMenuItem(
+          value: Action.reset,
+          child: Text(l10n.actionReset, style: TextStyle(color: Colors.red)),
+        ),
       ],
       onSelected: (action) {
         switch (action) {
@@ -444,7 +447,10 @@ class _IncomeTile extends StatelessWidget {
               PopupMenuItem(value: Action.edit, child: Text(l10n.actionEdit)),
               PopupMenuItem(
                 value: Action.remove,
-                child: Text(l10n.actionRemove),
+                child: Text(
+                  l10n.actionRemove,
+                  style: TextStyle(color: Colors.red),
+                ),
               ),
             ],
             onSelected: (action) {

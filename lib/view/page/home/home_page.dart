@@ -21,7 +21,6 @@ import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dar
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
-import 'package:grow_castle_calculator_next/view/widget/pill_chip/subtitle_pill_wrap.dart';
 import 'package:grow_castle_calculator_next/view/widget/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -570,7 +569,8 @@ class _HomePageState extends ConsumerState<HomePage>
             color: scheme.primary,
           ),
           title: Text(l10n.reward),
-          trailing: SubtitlePillWrap(
+          trailing: Wrap(
+            spacing: 2,
             children: [
               if (_boxReward > 0)
                 PillChip(text: '$_boxReward', leading: boxIcon),

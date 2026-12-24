@@ -9,7 +9,7 @@
   "tooltipHideActions": "隐藏操作",
   "tooltipFetchData": "拉取数据",
   "snackQueryTooFrequent": "查询过于频繁，请稍后后再试",
-  "snackUserBanned": "用户「{name}」已被封禁",
+  "snackUserBanned": "玩家「{name}」已被封禁",
   "@snackUserBanned": {
     "placeholders": {
       "name": {
@@ -17,7 +17,7 @@
       }
     }
   },
-  "snackQuerySuccess": "数据获取成功：用户「{name}」, 波数 {wave}, 赛季波数 {seasonWave}",
+  "snackQuerySuccess": "数据获取成功：玩家「{name}」, 波数 {wave}, 赛季波数 {seasonWave}",
   "@snackQuerySuccess": {
     "placeholders": {
       "name": {
@@ -124,8 +124,8 @@
   "backupFailed": "备份失败，请稍后重试",
   "backupNotConfigured": "请先配置 WebDAV 服务器地址、账号与密码",
   "backupNoRestorableData": "文件中不包含可恢复的数据",
-  "dataSectionUserData": "用户数据",
-  "dataSectionUserMeta": "用户元数据",
+  "dataSectionUserData": "玩家数据",
+  "dataSectionUserMeta": "玩家元数据",
   "dataSectionAppSettings": "应用设置",
   "highlightRules": "高亮规则",
   "backupRestorePartialFailure": "以下数据恢复失败：{sections}",
@@ -182,7 +182,7 @@
   "labelConcurrency": "并发数",
   "settingsTrackInterval": "记录间隔",
   "labelMinutes": "分钟",
-  "settingsUserManagement": "用户管理",
+  "settingsUserManagement": "玩家管理",
   "settingsThemeMode": "主题模式",
   "themeSystem": "系统",
   "themeLight": "亮色",
@@ -392,7 +392,7 @@
       }
     }
   },
-  "labelUserCount": "用户数：{count}",
+  "labelUserCount": "玩家数：{count}",
   "@labelUserCount": {
     "placeholders": {
       "count": {
@@ -410,8 +410,8 @@
   },
   "labelIncludesItemRules": "包含：词条高亮规则",
   "labelIncludesAppSettings": "包含：应用设置",
-  "importUsersSection": "用户数据（含游戏轨迹）",
-  "importUserExistsLocally": "本地已存在同名用户，勾选导入将覆盖本地数据",
+  "importUsersSection": "玩家数据（含游戏轨迹）",
+  "importUserExistsLocally": "本地已存在同名玩家，勾选导入将覆盖本地数据",
   "snackImportSuccess": "已导入所选数据",
   "snackImportFailed": "导入失败：{error}",
   "@snackImportFailed": {
@@ -421,11 +421,11 @@
       }
     }
   },
-  "snackDefaultUserNoRename": "默认用户不可重命名",
-  "snackDefaultUserNoDelete": "默认用户不可删除",
+  "snackDefaultUserNoRename": "默认玩家不可重命名",
+  "snackDefaultUserNoDelete": "默认玩家不可删除",
   "tooltipDetails": "详细信息",
-  "actionAddUser": "添加用户",
-  "errorUserDataNotFound": "未找到用户「{name}」的数据",
+  "actionAddUser": "添加玩家",
+  "errorUserDataNotFound": "未找到玩家「{name}」的数据",
   "@errorUserDataNotFound": {
     "placeholders": {
       "name": {
@@ -433,8 +433,8 @@
       }
     }
   },
-  "dialogDeleteUser": "删除用户",
-  "dialogDeleteUserConfirm": "确定要删除用户 \"{name}\" 吗？",
+  "dialogDeleteUser": "删除玩家",
+  "dialogDeleteUserConfirm": "确定要删除玩家 \"{name}\" 吗？",
   "@dialogDeleteUserConfirm": {
     "placeholders": {
       "name": {
@@ -442,10 +442,9 @@
       }
     }
   },
-  "labelUsername": "用户名",
-  "labelGuildOptional": "公会（选填）",
+  "labelUsername": "玩家名",
   "actionAdd": "添加",
-  "dialogEditUser": "编辑用户",
+  "dialogEditUser": "编辑玩家",
   "tooltipShowPassword": "显示",
   "tooltipHidePassword": "隐藏",
   "labelUsernameHint": "0-9, a-z, A-Z, -, _, space",
@@ -502,9 +501,9 @@
     }
   },
   "labelGameSpeed": "游戏速度",
-  "optionSpeed1x": "1速",
-  "optionSpeed2x": "2速",
-  "optionSpeed3x": "3速",
+  "optionSpeed1x": "1倍速",
+  "optionSpeed2x": "2倍速",
+  "optionSpeed3x": "3倍速",
   "optionChronoWhite": "白闹钟(+10%)",
   "optionChronoYellow": "黄闹钟(+14%)",
   "optionChronoBlue": "蓝闹钟(+20%)",
@@ -532,7 +531,7 @@
   "tooltipViewTrackChart": "查看轨迹图表",
   "tooltipSortOldestFirst": "按时间由远到近",
   "tooltipSortNewestFirst": "按时间由近到远",
-  "emptyTrackDefaultUser": "当前为默认用户，无法记录轨迹",
+  "emptyTrackDefaultUser": "当前为默认玩家，无法记录轨迹",
   "emptyTrackDisabled": "轨迹记录功能已关闭，请在设置中打开「游戏轨迹记录」",
   "emptyGameTrack": "暂无轨迹记录",
   "tooltipDeleteRecord": "删除记录",
@@ -596,7 +595,7 @@
   "labelGabCost": "金挂成本",
   "labelAverageIncome": "平均收入",
   "labelPercent": "百分比",
-  "actionOverwriteCurrentUserData": "写入当前用户数据",
+  "actionOverwriteCurrentUserData": "写入当前玩家数据",
   "dialogInputWaveIncome": "输入单波金币收入",
   "labelWaveGoldIncome": "每波金币收入",
   "tooltipInfo": "提示",
@@ -843,51 +842,6 @@
   "actionAddEquip": "添加装备",
   "tooltipDeleteEquip": "删除装备",
   "tooltipSwapEquip": "与另一侧装备对调",
-  "labelCompareGainSummary": "装备 1 较无装备 {gain1} · 装备 2 较无装备 {gain2}",
-  "@labelCompareGainSummary": {
-    "placeholders": {
-      "gain1": {
-        "type": "String"
-      },
-      "gain2": {
-        "type": "String"
-      }
-    }
-  },
-  "compareVerdictPending": "填写数据后自动对比",
-  "compareVerdictItem1": "装备 1 更优{gap}",
-  "@compareVerdictItem1": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "compareGapItem2": "，DPS 比装备 2 高 {gain}",
-  "@compareGapItem2": {
-    "placeholders": {
-      "gain": {
-        "type": "String"
-      }
-    }
-  },
-  "compareVerdictItem2": "装备 2 更优{gap}",
-  "@compareVerdictItem2": {
-    "placeholders": {
-      "gap": {
-        "type": "String"
-      }
-    }
-  },
-  "compareGapItem1": "，DPS 比装备 1 高 {gain}",
-  "@compareGapItem1": {
-    "placeholders": {
-      "gain": {
-        "type": "String"
-      }
-    }
-  },
-  "compareVerdictTie": "两件装备 DPS 相同",
   "labelNoDamageLines": "（无输出词条）",
   "dialogBestLineHelpAvgDmg": "Avg. Dmg 和下方列表中的 Damage 都是 Damage 与 Elemental Damage 的均值。",
   "labelPanelWithoutItem": "面板无装备数值",
@@ -924,22 +878,10 @@
       }
     }
   },
-  "emptyGuildDefaultUserHint": "当前为默认用户，仅用于体验基础功能。\n请到「设置」页的「用户管理」创建自己的账号，并填写公会名。",
-  "emptyGuildHint": "当前用户未设置公会，请先到「用户管理」中填写公会名",
+  "emptyGuildDefaultUserHint": "当前为默认玩家，仅用于体验基础功能。\n请到「设置」页的「玩家管理」创建自己的账号，并填写公会名。",
+  "emptyGuildHint": "当前玩家未设置公会，请先到「玩家管理」中填写公会名",
   "emptyGuildMembers": "该公会暂无成员",
-  "actionGoToUserManagement": "前往用户管理",
-  "emptySelectMemberHint": "点击左侧成员查看玩家详情",
-  "guildMemberCountAndScore": "{count} 人 · {score}",
-  "@guildMemberCountAndScore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "score": {
-        "type": "String"
-      }
-    }
-  },
+  "actionGoToUserManagement": "前往玩家管理",
   "tooltipCloseDetail": "关闭详情",
   "errorPlayerBanned": "玩家「{name}」已被封禁",
   "@errorPlayerBanned": {

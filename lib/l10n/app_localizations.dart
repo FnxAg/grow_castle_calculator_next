@@ -156,13 +156,13 @@ abstract class AppLocalizations {
   /// No description provided for @snackUserBanned.
   ///
   /// In zh, this message translates to:
-  /// **'用户「{name}」已被封禁'**
+  /// **'玩家「{name}」已被封禁'**
   String snackUserBanned(String name);
 
   /// No description provided for @snackQuerySuccess.
   ///
   /// In zh, this message translates to:
-  /// **'数据获取成功：用户「{name}」, 波数 {wave}, 赛季波数 {seasonWave}'**
+  /// **'数据获取成功：玩家「{name}」, 波数 {wave}, 赛季波数 {seasonWave}'**
   String snackQuerySuccess(String name, String wave, String seasonWave);
 
   /// No description provided for @snackQueryFailed.
@@ -558,13 +558,13 @@ abstract class AppLocalizations {
   /// No description provided for @dataSectionUserData.
   ///
   /// In zh, this message translates to:
-  /// **'用户数据'**
+  /// **'玩家数据'**
   String get dataSectionUserData;
 
   /// No description provided for @dataSectionUserMeta.
   ///
   /// In zh, this message translates to:
-  /// **'用户元数据'**
+  /// **'玩家元数据'**
   String get dataSectionUserMeta;
 
   /// No description provided for @dataSectionAppSettings.
@@ -706,7 +706,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUserManagement.
   ///
   /// In zh, this message translates to:
-  /// **'用户管理'**
+  /// **'玩家管理'**
   String get settingsUserManagement;
 
   /// No description provided for @settingsThemeMode.
@@ -1155,7 +1155,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelUserCount.
   ///
   /// In zh, this message translates to:
-  /// **'用户数：{count}'**
+  /// **'玩家数：{count}'**
   String labelUserCount(int count);
 
   /// No description provided for @labelTrackRecordCount.
@@ -1179,13 +1179,13 @@ abstract class AppLocalizations {
   /// No description provided for @importUsersSection.
   ///
   /// In zh, this message translates to:
-  /// **'用户数据（含游戏轨迹）'**
+  /// **'玩家数据（含游戏轨迹）'**
   String get importUsersSection;
 
   /// No description provided for @importUserExistsLocally.
   ///
   /// In zh, this message translates to:
-  /// **'本地已存在同名用户，勾选导入将覆盖本地数据'**
+  /// **'本地已存在同名玩家，勾选导入将覆盖本地数据'**
   String get importUserExistsLocally;
 
   /// No description provided for @snackImportSuccess.
@@ -1203,13 +1203,13 @@ abstract class AppLocalizations {
   /// No description provided for @snackDefaultUserNoRename.
   ///
   /// In zh, this message translates to:
-  /// **'默认用户不可重命名'**
+  /// **'默认玩家不可重命名'**
   String get snackDefaultUserNoRename;
 
   /// No description provided for @snackDefaultUserNoDelete.
   ///
   /// In zh, this message translates to:
-  /// **'默认用户不可删除'**
+  /// **'默认玩家不可删除'**
   String get snackDefaultUserNoDelete;
 
   /// No description provided for @tooltipDetails.
@@ -1221,38 +1221,32 @@ abstract class AppLocalizations {
   /// No description provided for @actionAddUser.
   ///
   /// In zh, this message translates to:
-  /// **'添加用户'**
+  /// **'添加玩家'**
   String get actionAddUser;
 
   /// No description provided for @errorUserDataNotFound.
   ///
   /// In zh, this message translates to:
-  /// **'未找到用户「{name}」的数据'**
+  /// **'未找到玩家「{name}」的数据'**
   String errorUserDataNotFound(String name);
 
   /// No description provided for @dialogDeleteUser.
   ///
   /// In zh, this message translates to:
-  /// **'删除用户'**
+  /// **'删除玩家'**
   String get dialogDeleteUser;
 
   /// No description provided for @dialogDeleteUserConfirm.
   ///
   /// In zh, this message translates to:
-  /// **'确定要删除用户 \"{name}\" 吗？'**
+  /// **'确定要删除玩家 \"{name}\" 吗？'**
   String dialogDeleteUserConfirm(String name);
 
   /// No description provided for @labelUsername.
   ///
   /// In zh, this message translates to:
-  /// **'用户名'**
+  /// **'玩家名'**
   String get labelUsername;
-
-  /// No description provided for @labelGuildOptional.
-  ///
-  /// In zh, this message translates to:
-  /// **'公会（选填）'**
-  String get labelGuildOptional;
 
   /// No description provided for @actionAdd.
   ///
@@ -1263,7 +1257,7 @@ abstract class AppLocalizations {
   /// No description provided for @dialogEditUser.
   ///
   /// In zh, this message translates to:
-  /// **'编辑用户'**
+  /// **'编辑玩家'**
   String get dialogEditUser;
 
   /// No description provided for @tooltipShowPassword.
@@ -1353,19 +1347,19 @@ abstract class AppLocalizations {
   /// No description provided for @optionSpeed1x.
   ///
   /// In zh, this message translates to:
-  /// **'1速'**
+  /// **'1倍速'**
   String get optionSpeed1x;
 
   /// No description provided for @optionSpeed2x.
   ///
   /// In zh, this message translates to:
-  /// **'2速'**
+  /// **'2倍速'**
   String get optionSpeed2x;
 
   /// No description provided for @optionSpeed3x.
   ///
   /// In zh, this message translates to:
-  /// **'3速'**
+  /// **'3倍速'**
   String get optionSpeed3x;
 
   /// No description provided for @optionChronoWhite.
@@ -1533,7 +1527,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyTrackDefaultUser.
   ///
   /// In zh, this message translates to:
-  /// **'当前为默认用户，无法记录轨迹'**
+  /// **'当前为默认玩家，无法记录轨迹'**
   String get emptyTrackDefaultUser;
 
   /// No description provided for @emptyTrackDisabled.
@@ -1653,7 +1647,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionOverwriteCurrentUserData.
   ///
   /// In zh, this message translates to:
-  /// **'写入当前用户数据'**
+  /// **'写入当前玩家数据'**
   String get actionOverwriteCurrentUserData;
 
   /// No description provided for @dialogInputWaveIncome.
@@ -2352,48 +2346,6 @@ abstract class AppLocalizations {
   /// **'与另一侧装备对调'**
   String get tooltipSwapEquip;
 
-  /// No description provided for @labelCompareGainSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'装备 1 较无装备 {gain1} · 装备 2 较无装备 {gain2}'**
-  String labelCompareGainSummary(String gain1, String gain2);
-
-  /// No description provided for @compareVerdictPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'填写数据后自动对比'**
-  String get compareVerdictPending;
-
-  /// No description provided for @compareVerdictItem1.
-  ///
-  /// In zh, this message translates to:
-  /// **'装备 1 更优{gap}'**
-  String compareVerdictItem1(String gap);
-
-  /// No description provided for @compareGapItem2.
-  ///
-  /// In zh, this message translates to:
-  /// **'，DPS 比装备 2 高 {gain}'**
-  String compareGapItem2(String gain);
-
-  /// No description provided for @compareVerdictItem2.
-  ///
-  /// In zh, this message translates to:
-  /// **'装备 2 更优{gap}'**
-  String compareVerdictItem2(String gap);
-
-  /// No description provided for @compareGapItem1.
-  ///
-  /// In zh, this message translates to:
-  /// **'，DPS 比装备 1 高 {gain}'**
-  String compareGapItem1(String gain);
-
-  /// No description provided for @compareVerdictTie.
-  ///
-  /// In zh, this message translates to:
-  /// **'两件装备 DPS 相同'**
-  String get compareVerdictTie;
-
   /// No description provided for @labelNoDamageLines.
   ///
   /// In zh, this message translates to:
@@ -2445,13 +2397,13 @@ abstract class AppLocalizations {
   /// No description provided for @emptyGuildDefaultUserHint.
   ///
   /// In zh, this message translates to:
-  /// **'当前为默认用户，仅用于体验基础功能。\n请到「设置」页的「用户管理」创建自己的账号，并填写公会名。'**
+  /// **'当前为默认玩家，仅用于体验基础功能。\n请到「设置」页的「玩家管理」创建自己的账号，并填写公会名。'**
   String get emptyGuildDefaultUserHint;
 
   /// No description provided for @emptyGuildHint.
   ///
   /// In zh, this message translates to:
-  /// **'当前用户未设置公会，请先到「用户管理」中填写公会名'**
+  /// **'当前玩家未设置公会，请先到「玩家管理」中填写公会名'**
   String get emptyGuildHint;
 
   /// No description provided for @emptyGuildMembers.
@@ -2463,20 +2415,8 @@ abstract class AppLocalizations {
   /// No description provided for @actionGoToUserManagement.
   ///
   /// In zh, this message translates to:
-  /// **'前往用户管理'**
+  /// **'前往玩家管理'**
   String get actionGoToUserManagement;
-
-  /// No description provided for @emptySelectMemberHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'点击左侧成员查看玩家详情'**
-  String get emptySelectMemberHint;
-
-  /// No description provided for @guildMemberCountAndScore.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 人 · {score}'**
-  String guildMemberCountAndScore(int count, String score);
 
   /// No description provided for @tooltipCloseDetail.
   ///

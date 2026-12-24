@@ -29,6 +29,7 @@ class CardField extends StatefulWidget {
     this.maxLength,
     this.maxLengthEnforcement,
     this.showCounter = true,
+    this.requiredMark = false,
   });
 
   final String? title;
@@ -56,6 +57,8 @@ class CardField extends StatefulWidget {
 
   /// maxLength 不为空时是否显示右下角计数
   final bool showCounter;
+  /// 显示必填标记 *
+  final bool requiredMark;
 
   @override
   State<CardField> createState() => _CardFieldState();
@@ -115,7 +118,18 @@ class _CardFieldState extends State<CardField> {
         border: InputBorder.none,
         isDense: true,
         contentPadding: UIs.cardFieldContentPadding,
-        labelText: widget.title,
+        label: widget.requiredMark ? Text.rich(
+          TextSpan(
+            text: widget.title,
+            children: const [
+              TextSpan(
+                text: ' *',
+                style: TextStyle(color: Colors.red),
+              ),
+            ],
+          ),
+        ) : null,
+        labelText: widget.requiredMark ? null : widget.title,
         hintText: widget.hintText,
         prefixText: widget.prefixText,
         suffixText: widget.suffixText,

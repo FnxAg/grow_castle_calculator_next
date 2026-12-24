@@ -8,7 +8,6 @@ import 'package:grow_castle_calculator_next/provider/userdata/user_data_selector
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
-import 'package:grow_castle_calculator_next/view/widget/pill_chip/subtitle_pill_wrap.dart';
 import 'package:grow_castle_calculator_next/view/widget/unit_summary_sheet.dart';
 import 'package:grow_castle_calculator_next/view/widget/username_textfield.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
@@ -70,7 +69,8 @@ class _SelectUserPageState extends ConsumerState<SelectUserPage>
                       PillChip(text: guild, leading: Icon(Icons.flag_circle)),
                   ],
                 ),
-                subtitle: SubtitlePillWrap(
+                subtitle: Wrap(
+                  spacing: 2,
                   children: [
                     PillChip(
                       text: (user?.wave ?? 1).format(),
@@ -288,11 +288,12 @@ class _AddUserDialogState extends ConsumerState<_AddUserDialog> {
               setState(() {});
             },
             autofocus: true,
+            requiredMark: true,
           ),
           const SizedBox(height: 8.0),
           NameTextField(
             controller: _guildController,
-            labelText: l10n.labelGuildOptional,
+            labelText: l10n.tabGuild,
             autofocus: false,
           ),
         ],
@@ -388,6 +389,7 @@ class _EditUserDialogState extends ConsumerState<_EditUserDialog> {
               setState(() {});
             },
             autofocus: true,
+            requiredMark: true,
           ),
           const SizedBox(height: 8.0),
           NameTextField(

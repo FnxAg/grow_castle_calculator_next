@@ -697,9 +697,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelUsername => 'Username';
 
   @override
-  String get labelGuildOptional => 'Guild (optional)';
-
-  @override
   String get actionAdd => 'Add';
 
   @override
@@ -1372,37 +1369,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipSwapEquip => 'Swap with the other side';
 
   @override
-  String labelCompareGainSummary(String gain1, String gain2) {
-    return 'Item 1 vs no item $gain1 · Item 2 vs no item $gain2';
-  }
-
-  @override
-  String get compareVerdictPending => 'Fill in the data to compare';
-
-  @override
-  String compareVerdictItem1(String gap) {
-    return 'Item 1 is better$gap';
-  }
-
-  @override
-  String compareGapItem2(String gain) {
-    return ', DPS is $gain higher than Item 2';
-  }
-
-  @override
-  String compareVerdictItem2(String gap) {
-    return 'Item 2 is better$gap';
-  }
-
-  @override
-  String compareGapItem1(String gain) {
-    return ', DPS is $gain higher than Item 1';
-  }
-
-  @override
-  String get compareVerdictTie => 'Both items have the same DPS';
-
-  @override
   String get labelNoDamageLines => '(No damage lines)';
 
   @override
@@ -1460,15 +1426,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionGoToUserManagement => 'Go to user management';
-
-  @override
-  String get emptySelectMemberHint =>
-      'Select a member on the left to view player details';
-
-  @override
-  String guildMemberCountAndScore(int count, String score) {
-    return '$count members · $score';
-  }
 
   @override
   String get tooltipCloseDetail => 'Close details';

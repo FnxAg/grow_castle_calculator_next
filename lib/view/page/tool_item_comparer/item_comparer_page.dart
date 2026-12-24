@@ -436,7 +436,10 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
     final popupMenuButton = PopupMenuButton<Actions>(
       requestFocus: isDesktopPlatform(),
       itemBuilder: (context) => [
-        PopupMenuItem(value: Actions.reset, child: Text(l10n.actionReset)),
+        PopupMenuItem(
+          value: Actions.reset,
+          child: Text(l10n.actionReset, style: TextStyle(color: Colors.red)),
+        ),
         PopupMenuItem(value: Actions.help, child: Text(l10n.actionHelp)),
       ],
       onSelected: (value) => switch (value) {

@@ -97,6 +97,14 @@ class _IncomePageState extends ConsumerState<IncomePage> {
           value: ref.watch(currentUserProvider.select((u) => u.goldenTree)),
           onChanged: ref.users.setCurrentUserGoldenTree,
         ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text(
+            l10n.dataDisclaimer,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        const SizedBox(height: 32),
       ],
     );
     return list;

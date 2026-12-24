@@ -38,12 +38,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String snackUserBanned(String name) {
-    return '用户「$name」已被封禁';
+    return '玩家「$name」已被封禁';
   }
 
   @override
   String snackQuerySuccess(String name, String wave, String seasonWave) {
-    return '数据获取成功：用户「$name」, 波数 $wave, 赛季波数 $seasonWave';
+    return '数据获取成功：玩家「$name」, 波数 $wave, 赛季波数 $seasonWave';
   }
 
   @override
@@ -250,10 +250,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupNoRestorableData => '文件中不包含可恢复的数据';
 
   @override
-  String get dataSectionUserData => '用户数据';
+  String get dataSectionUserData => '玩家数据';
 
   @override
-  String get dataSectionUserMeta => '用户元数据';
+  String get dataSectionUserMeta => '玩家元数据';
 
   @override
   String get dataSectionAppSettings => '应用设置';
@@ -338,7 +338,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelMinutes => '分钟';
 
   @override
-  String get settingsUserManagement => '用户管理';
+  String get settingsUserManagement => '玩家管理';
 
   @override
   String get settingsThemeMode => '主题模式';
@@ -620,7 +620,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String labelUserCount(int count) {
-    return '用户数：$count';
+    return '玩家数：$count';
   }
 
   @override
@@ -635,10 +635,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelIncludesAppSettings => '包含：应用设置';
 
   @override
-  String get importUsersSection => '用户数据（含游戏轨迹）';
+  String get importUsersSection => '玩家数据（含游戏轨迹）';
 
   @override
-  String get importUserExistsLocally => '本地已存在同名用户，勾选导入将覆盖本地数据';
+  String get importUserExistsLocally => '本地已存在同名玩家，勾选导入将覆盖本地数据';
 
   @override
   String get snackImportSuccess => '已导入所选数据';
@@ -649,41 +649,38 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get snackDefaultUserNoRename => '默认用户不可重命名';
+  String get snackDefaultUserNoRename => '默认玩家不可重命名';
 
   @override
-  String get snackDefaultUserNoDelete => '默认用户不可删除';
+  String get snackDefaultUserNoDelete => '默认玩家不可删除';
 
   @override
   String get tooltipDetails => '详细信息';
 
   @override
-  String get actionAddUser => '添加用户';
+  String get actionAddUser => '添加玩家';
 
   @override
   String errorUserDataNotFound(String name) {
-    return '未找到用户「$name」的数据';
+    return '未找到玩家「$name」的数据';
   }
 
   @override
-  String get dialogDeleteUser => '删除用户';
+  String get dialogDeleteUser => '删除玩家';
 
   @override
   String dialogDeleteUserConfirm(String name) {
-    return '确定要删除用户 \"$name\" 吗？';
+    return '确定要删除玩家 \"$name\" 吗？';
   }
 
   @override
-  String get labelUsername => '用户名';
-
-  @override
-  String get labelGuildOptional => '公会（选填）';
+  String get labelUsername => '玩家名';
 
   @override
   String get actionAdd => '添加';
 
   @override
-  String get dialogEditUser => '编辑用户';
+  String get dialogEditUser => '编辑玩家';
 
   @override
   String get tooltipShowPassword => '显示';
@@ -740,13 +737,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelGameSpeed => '游戏速度';
 
   @override
-  String get optionSpeed1x => '1速';
+  String get optionSpeed1x => '1倍速';
 
   @override
-  String get optionSpeed2x => '2速';
+  String get optionSpeed2x => '2倍速';
 
   @override
-  String get optionSpeed3x => '3速';
+  String get optionSpeed3x => '3倍速';
 
   @override
   String get optionChronoWhite => '白闹钟(+10%)';
@@ -831,7 +828,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tooltipSortNewestFirst => '按时间由近到远';
 
   @override
-  String get emptyTrackDefaultUser => '当前为默认用户，无法记录轨迹';
+  String get emptyTrackDefaultUser => '当前为默认玩家，无法记录轨迹';
 
   @override
   String get emptyTrackDisabled => '轨迹记录功能已关闭，请在设置中打开「游戏轨迹记录」';
@@ -901,7 +898,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelPercent => '百分比';
 
   @override
-  String get actionOverwriteCurrentUserData => '写入当前用户数据';
+  String get actionOverwriteCurrentUserData => '写入当前玩家数据';
 
   @override
   String get dialogInputWaveIncome => '输入单波金币收入';
@@ -1289,37 +1286,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tooltipSwapEquip => '与另一侧装备对调';
 
   @override
-  String labelCompareGainSummary(String gain1, String gain2) {
-    return '装备 1 较无装备 $gain1 · 装备 2 较无装备 $gain2';
-  }
-
-  @override
-  String get compareVerdictPending => '填写数据后自动对比';
-
-  @override
-  String compareVerdictItem1(String gap) {
-    return '装备 1 更优$gap';
-  }
-
-  @override
-  String compareGapItem2(String gain) {
-    return '，DPS 比装备 2 高 $gain';
-  }
-
-  @override
-  String compareVerdictItem2(String gap) {
-    return '装备 2 更优$gap';
-  }
-
-  @override
-  String compareGapItem1(String gain) {
-    return '，DPS 比装备 1 高 $gain';
-  }
-
-  @override
-  String get compareVerdictTie => '两件装备 DPS 相同';
-
-  @override
   String get labelNoDamageLines => '（无输出词条）';
 
   @override
@@ -1354,24 +1320,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emptyGuildDefaultUserHint =>
-      '当前为默认用户，仅用于体验基础功能。\n请到「设置」页的「用户管理」创建自己的账号，并填写公会名。';
+      '当前为默认玩家，仅用于体验基础功能。\n请到「设置」页的「玩家管理」创建自己的账号，并填写公会名。';
 
   @override
-  String get emptyGuildHint => '当前用户未设置公会，请先到「用户管理」中填写公会名';
+  String get emptyGuildHint => '当前玩家未设置公会，请先到「玩家管理」中填写公会名';
 
   @override
   String get emptyGuildMembers => '该公会暂无成员';
 
   @override
-  String get actionGoToUserManagement => '前往用户管理';
-
-  @override
-  String get emptySelectMemberHint => '点击左侧成员查看玩家详情';
-
-  @override
-  String guildMemberCountAndScore(int count, String score) {
-    return '$count 人 · $score';
-  }
+  String get actionGoToUserManagement => '前往玩家管理';
 
   @override
   String get tooltipCloseDetail => '关闭详情';
@@ -1594,12 +1552,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String snackUserBanned(String name) {
-    return '使用者「$name」已被封鎖';
+    return '玩家「$name」已被封鎖';
   }
 
   @override
   String snackQuerySuccess(String name, String wave, String seasonWave) {
-    return '資料取得成功：使用者「$name」，波數 $wave，賽季波數 $seasonWave';
+    return '資料取得成功：玩家「$name」，波數 $wave，賽季波數 $seasonWave';
   }
 
   @override
@@ -1806,10 +1764,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backupNoRestorableData => '檔案中不包含可還原的資料';
 
   @override
-  String get dataSectionUserData => '使用者資料';
+  String get dataSectionUserData => '玩家資料';
 
   @override
-  String get dataSectionUserMeta => '使用者中繼資料';
+  String get dataSectionUserMeta => '玩家中繼資料';
 
   @override
   String get dataSectionAppSettings => '應用程式設定';
@@ -1894,7 +1852,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelMinutes => '分鐘';
 
   @override
-  String get settingsUserManagement => '使用者管理';
+  String get settingsUserManagement => '玩家管理';
 
   @override
   String get settingsThemeMode => '主題模式';
@@ -2176,7 +2134,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String labelUserCount(int count) {
-    return '使用者數：$count';
+    return '玩家數：$count';
   }
 
   @override
@@ -2191,10 +2149,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelIncludesAppSettings => '包含：應用程式設定';
 
   @override
-  String get importUsersSection => '使用者資料（含遊戲軌跡）';
+  String get importUsersSection => '玩家資料（含遊戲軌跡）';
 
   @override
-  String get importUserExistsLocally => '本機已存在同名使用者，勾選匯入將覆蓋本機資料';
+  String get importUserExistsLocally => '本機已存在同名玩家，勾選匯入將覆蓋本機資料';
 
   @override
   String get snackImportSuccess => '已匯入所選資料';
@@ -2205,41 +2163,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get snackDefaultUserNoRename => '預設使用者不可重新命名';
+  String get snackDefaultUserNoRename => '預設玩家不可重新命名';
 
   @override
-  String get snackDefaultUserNoDelete => '預設使用者不可刪除';
+  String get snackDefaultUserNoDelete => '預設玩家不可刪除';
 
   @override
   String get tooltipDetails => '詳細資訊';
 
   @override
-  String get actionAddUser => '新增使用者';
+  String get actionAddUser => '新增玩家';
 
   @override
   String errorUserDataNotFound(String name) {
-    return '找不到使用者「$name」的資料';
+    return '找不到玩家「$name」的資料';
   }
 
   @override
-  String get dialogDeleteUser => '刪除使用者';
+  String get dialogDeleteUser => '刪除玩家';
 
   @override
   String dialogDeleteUserConfirm(String name) {
-    return '確定要刪除使用者「$name」嗎？';
+    return '確定要刪除玩家「$name」嗎？';
   }
 
   @override
-  String get labelUsername => '使用者名稱';
-
-  @override
-  String get labelGuildOptional => '公會（選填）';
+  String get labelUsername => '玩家名稱';
 
   @override
   String get actionAdd => '新增';
 
   @override
-  String get dialogEditUser => '編輯使用者';
+  String get dialogEditUser => '編輯玩家';
 
   @override
   String get tooltipShowPassword => '顯示';
@@ -2387,7 +2342,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tooltipSortNewestFirst => '依時間由近到遠';
 
   @override
-  String get emptyTrackDefaultUser => '目前為預設使用者，無法紀錄軌跡';
+  String get emptyTrackDefaultUser => '目前為預設玩家，無法紀錄軌跡';
 
   @override
   String get emptyTrackDisabled => '軌跡紀錄功能已關閉，請在設定中開啟「遊戲軌跡紀錄」';
@@ -2457,7 +2412,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelPercent => '百分比';
 
   @override
-  String get actionOverwriteCurrentUserData => '寫入目前使用者資料';
+  String get actionOverwriteCurrentUserData => '寫入目前玩家資料';
 
   @override
   String get dialogInputWaveIncome => '輸入單波金幣收入';
@@ -2845,37 +2800,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tooltipSwapEquip => '與另一側裝備對調';
 
   @override
-  String labelCompareGainSummary(String gain1, String gain2) {
-    return '裝備 1 較無裝備 $gain1 · 裝備 2 較無裝備 $gain2';
-  }
-
-  @override
-  String get compareVerdictPending => '填寫資料後自動比較';
-
-  @override
-  String compareVerdictItem1(String gap) {
-    return '裝備 1 較佳$gap';
-  }
-
-  @override
-  String compareGapItem2(String gain) {
-    return '，DPS 比裝備 2 高 $gain';
-  }
-
-  @override
-  String compareVerdictItem2(String gap) {
-    return '裝備 2 較佳$gap';
-  }
-
-  @override
-  String compareGapItem1(String gain) {
-    return '，DPS 比裝備 1 高 $gain';
-  }
-
-  @override
-  String get compareVerdictTie => '兩件裝備 DPS 相同';
-
-  @override
   String get labelNoDamageLines => '（無輸出詞條）';
 
   @override
@@ -2910,24 +2834,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get emptyGuildDefaultUserHint =>
-      '目前為預設使用者，僅供體驗基本功能。\n請至「設定」頁的「使用者管理」建立自己的帳號，並填寫公會名稱。';
+      '目前為預設玩家，僅供體驗基本功能。\n請至「設定」頁的「玩家管理」建立自己的帳號，並填寫公會名稱。';
 
   @override
-  String get emptyGuildHint => '目前使用者未設定公會，請先至「使用者管理」填寫公會名稱';
+  String get emptyGuildHint => '目前玩家未設定公會，請先至「玩家管理」填寫公會名稱';
 
   @override
   String get emptyGuildMembers => '該公會尚無成員';
 
   @override
-  String get actionGoToUserManagement => '前往使用者管理';
-
-  @override
-  String get emptySelectMemberHint => '點擊左側成員檢視玩家詳情';
-
-  @override
-  String guildMemberCountAndScore(int count, String score) {
-    return '$count 人 · $score';
-  }
+  String get actionGoToUserManagement => '前往玩家管理';
 
   @override
   String get tooltipCloseDetail => '關閉詳情';
