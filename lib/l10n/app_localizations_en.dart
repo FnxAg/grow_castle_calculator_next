@@ -654,6 +654,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelIncludesAppSettings => 'Includes: app settings';
 
   @override
+  String get importUsersSection => 'User data (with game track)';
+
+  @override
+  String get importUserExistsLocally =>
+      'A local user with the same name exists; importing will overwrite it';
+
+  @override
+  String get snackImportSuccess => 'Imported selected data';
+
+  @override
+  String snackImportFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
   String get snackDefaultUserNoRename => 'The default user can\'t be renamed';
 
   @override
@@ -781,10 +796,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelGameSpeed => 'Game speed';
 
   @override
-  String get optionSpeed2x => '2x';
+  String get optionSpeed1x => '1x';
 
   @override
-  String get optionSpeed2xAds10 => '2x + 10 ads';
+  String get optionSpeed2x => '2x';
 
   @override
   String get optionSpeed3x => '3x';
@@ -815,6 +830,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get optionAutoBattleTime => 'TAB';
+
+  @override
+  String get optionAutoBattleFab => 'FAB';
+
+  @override
+  String get optionAutoBattleGab => 'GAB';
+
+  @override
+  String get optionAutoBattleTab => 'TAB';
 
   @override
   String get dialogWaveStatusDisclaimer =>

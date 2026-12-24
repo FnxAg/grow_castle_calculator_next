@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
 import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
@@ -417,11 +418,11 @@ class _HomePageState extends ConsumerState<HomePage>
     final guildTotalScore = ref.watch(guildTotalScoreProvider);
     final userdata = ref.watch(currentUserProvider);
     final dhSkip = switch (userdata.devilHornSkip) {
-      2 => 'DH1',
-      3 => 'DH2',
-      4 => 'DH3',
-      5 => 'DH4',
-      6 => 'DH5',
+      DevilHornSkip.plus1 => 'DH1',
+      DevilHornSkip.plus2 => 'DH2',
+      DevilHornSkip.plus3 => 'DH3',
+      DevilHornSkip.plus4 => 'DH4',
+      DevilHornSkip.plus5 => 'DH5',
       _ => '',
     };
 
@@ -638,7 +639,7 @@ class _HomePageState extends ConsumerState<HomePage>
         leading: const Icon(Icons.bolt),
         title: Text(l10n.waveStatus),
         subtitle: Text(
-          (userdata.gameSpeed < 2 ? '2x' : '3x') +
+          (userdata.gameSpeed == GameSpeed.x3 ? '3x' : '2x') +
               (dhSkip.isNotEmpty ? ' $dhSkip' : ''),
         ),
         trailing: const Icon(Icons.chevron_right),
@@ -647,7 +648,11 @@ class _HomePageState extends ConsumerState<HomePage>
       CardTile(
         leading: const Icon(Icons.percent),
         title: Text(l10n.wavePushIncomeCalc),
-        subtitle: Text('${userdata.gabBonus.toStringAsFixed(2)}%'),
+        subtitle: Text(
+          userdata.waveStatus == WaveStatus.fab
+              ? l10n.optionAutoBattleFab
+              : '${userdata.gabBonus.toStringAsFixed(2)}%',
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openBonusGold(),
       ),

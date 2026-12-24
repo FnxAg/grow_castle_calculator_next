@@ -219,20 +219,20 @@ class Users extends _$Users {
 
   // 当前用户跳波参数
 
-  int getCurrentUserGameSpeed() => state.currentUser.gameSpeed;
+  GameSpeed getCurrentUserGameSpeed() => state.currentUser.gameSpeed;
 
-  void setCurrentUserGameSpeed(int value) {
+  void setCurrentUserGameSpeed(GameSpeed value) {
     final u = state.currentUser;
     if (u.gameSpeed == value) return;
     _setCurrentUser(u.copyWith(gameSpeed: value), immediate: false);
   }
 
-  int getCurrentUserChronoClass() => state.currentUser.chronoClass;
+  ChronoBonus getCurrentUserChronoBonus() => state.currentUser.chronoBonus;
 
-  void setCurrentUserChronoClass(int value) {
+  void setCurrentUserChronoBonus(ChronoBonus value) {
     final u = state.currentUser;
-    if (u.chronoClass == value) return;
-    _setCurrentUser(u.copyWith(chronoClass: value), immediate: false);
+    if (u.chronoBonus == value) return;
+    _setCurrentUser(u.copyWith(chronoBonus: value), immediate: false);
   }
 
   bool getCurrentUserHorn() => state.currentUser.horn;
@@ -251,20 +251,27 @@ class Users extends _$Users {
     _setCurrentUser(u.copyWith(goldenHorn: value), immediate: false);
   }
 
-  int getCurrentUserDevilHornSkip() => state.currentUser.devilHornSkip;
+  DevilHornSkip getCurrentUserDevilHornSkip() =>
+      state.currentUser.devilHornSkip;
 
-  void setCurrentUserDevilHornSkip(int value) {
+  void setCurrentUserDevilHornSkip(DevilHornSkip value) {
     final u = state.currentUser;
     if (u.devilHornSkip == value) return;
     _setCurrentUser(u.copyWith(devilHornSkip: value), immediate: false);
   }
 
-  bool getCurrentUserIsGoldAutoBattle() => state.currentUser.isGoldAutoBattle;
+  WaveStatus getCurrentUserWaveStatus() => state.currentUser.waveStatus;
 
-  void setCurrentUserIsGoldAutoBattle(bool value) {
+  void setCurrentUserWaveStatus(WaveStatus value) {
     final u = state.currentUser;
-    if (u.isGoldAutoBattle == value) return;
-    _setCurrentUser(u.copyWith(isGoldAutoBattle: value), immediate: false);
+    if (u.waveStatus == value) return;
+    _setCurrentUser(
+      u.copyWith(
+        waveStatus: value,
+        gabBonus: value == WaveStatus.fab ? 0.0 : u.gabBonus,
+      ),
+      immediate: false,
+    );
   }
 
   // 当前用户收入参数
@@ -289,7 +296,7 @@ class Users extends _$Users {
 
   void setCurrentUserGabBonus(double value) {
     final u = state.currentUser;
-    if (u.gabBonus == value) return;
+    if (u.waveStatus == WaveStatus.fab || u.gabBonus == value) return;
     _setCurrentUser(u.copyWith(gabBonus: value), immediate: false);
   }
 
@@ -494,7 +501,7 @@ class Users extends _$Users {
 
   // ignore: riverpod_lint/avoid_public_notifier_properties
   /// 当前用户的完整数据快照
-  Map<String, dynamic> get currentUserData => state.currentUser.toMap();
+  Map<String, dynamic> get currentUserData => state.currentUser.toJson();
 
   List<String> getAllUsernames() => state.usernames;
 
@@ -544,9 +551,9 @@ class Users extends _$Users {
     }
     return getWph(
       devilHornSkip: u.devilHornSkip,
-      isGoldAutoBattle: u.isGoldAutoBattle,
+      waveStatus: u.waveStatus,
       gameSpeed: u.gameSpeed,
-      chronoBonus: u.chronoClass,
+      chronoBonus: u.chronoBonus,
       equipHorn: u.horn,
       equipGoldenHorn: u.goldenHorn,
     ).round();
@@ -560,7 +567,7 @@ class Users extends _$Users {
     }
     return getRwph(
       gameSpeed: u.gameSpeed,
-      chronoBonus: u.chronoClass,
+      chronoBonus: u.chronoBonus,
       equipHorn: u.horn,
       equipGoldenHorn: u.goldenHorn,
     ).round();
@@ -637,7 +644,7 @@ class Users extends _$Users {
     _saveDebounce = null;
     var users = state.users;
     if (!users.containsKey(0)) {
-      final defaultUser = UserData(username: 'Default User');
+      final defaultUser = UserData(username: UserData.defaultUsername);
       users = {...users, 0: defaultUser};
       ref.read(userDataRepositoryProvider).writeUser(0, defaultUser);
     }
@@ -673,6 +680,9 @@ class Users extends _$Users {
     final userId = state.findId(oldUsername);
     if (userId == -1) {
       throw ArgumentError('Old user not found');
+    }
+    if (userId == 0 && newUsername != UserData.defaultUsername) {
+      throw ArgumentError('Default user cannot be renamed');
     }
     // 大小写不敏感去重，禁止重名
     final existingId = state.findId(newUsername);
@@ -797,7 +807,7 @@ class Users extends _$Users {
     return getDailyIncomeBreakdown(
       wave: u.wave,
       gameSpeed: u.gameSpeed,
-      chronoBonus: u.chronoClass,
+      chronoBonus: u.chronoBonus,
       equipHorn: u.horn,
       equipGoldenHorn: u.goldenHorn,
       infiniteColony: u.infiniteColony,

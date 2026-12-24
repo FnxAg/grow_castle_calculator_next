@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
@@ -28,6 +29,9 @@ class _IncomePageState extends ConsumerState<IncomePage> {
     final traditional = context.isTraditionalChineseLocale;
     final englishStyle = context.compactEnglishStyle;
     final income = ref.watch(dailyIncomeProvider);
+    final isFab = ref.watch(
+      currentUserProvider.select((u) => u.waveStatus == WaveStatus.fab),
+    );
     Widget sectionHeaderTrailing(_, String text) => PillChip(text: text);
 
     final list = ListView(
@@ -47,7 +51,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
             ),
           ),
         ),
-        const IncomeEditTile(field: IncomeField.gabBonus),
+        IncomeEditTile(field: IncomeField.gabBonus, enabled: !isFab),
         SectionHeader(
           l10n.tabIncomeColony,
           trailing: sectionHeaderTrailing(

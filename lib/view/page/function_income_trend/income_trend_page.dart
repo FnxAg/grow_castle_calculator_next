@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/calc/gold_income.dart';
+import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
@@ -121,9 +122,12 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
         : _trendMinutesOptions[_selectedOptionIndex];
     final user = ref.watch(currentUserProvider);
     final startWave = user.wave;
-    final gabBonus = _customGabBonusSelected
-        ? double.tryParse(_customGabBonus) ?? 0
-        : user.gabBonus;
+    final isFab = user.waveStatus == WaveStatus.fab;
+    final gabBonus = isFab
+        ? 0.0
+        : _customGabBonusSelected
+            ? double.tryParse(_customGabBonus) ?? 0
+            : user.gabBonus;
     final gabTime = user.gabTime;
     final tabTime = user.tabTime;
     final wph = ref.watch(theoreticalWphProvider);
@@ -212,25 +216,26 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
       children: [
         ChoiceChip(
           label: Text('${user.gabBonus.format(fractionDigits: 2)}%'),
-          selected: !_customGabBonusSelected,
+          selected: isFab || !_customGabBonusSelected,
           onSelected: (selected) {
-            if (!selected) return;
+            if (isFab || !selected) return;
             setState(() {
               _customGabBonusSelected = false;
               _syncCustomFieldAnimations();
             });
           },
         ),
-        ChoiceChip(
-          label: Text(l10n.incomeTrendCustom),
-          selected: _customGabBonusSelected,
-          onSelected: (selected) {
-            setState(() {
-              _customGabBonusSelected = selected;
-              _syncCustomFieldAnimations();
-            });
-          },
-        ),
+        if (!isFab)
+          ChoiceChip(
+            label: Text(l10n.incomeTrendCustom),
+            selected: _customGabBonusSelected,
+            onSelected: (selected) {
+              setState(() {
+                _customGabBonusSelected = selected;
+                _syncCustomFieldAnimations();
+              });
+            },
+          ),
       ],
     );
 
@@ -278,34 +283,35 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
                   Column(
                     children: [
                       Center(child: gabBonusSelector),
-                      SizeTransition(
-                        axis: Axis.vertical,
-                        alignment: Alignment.topCenter,
-                        sizeFactor: _gabBonusSizeAnimation,
-                        child: FadeTransition(
-                          opacity: _gabBonusOpacityAnimation,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: CardField(
-                              title: '${l10n.incomeTrendCustom} (%)',
-                              controller: _customGabBonusController,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    signed: true,
-                                    decimal: true,
+                      if (!isFab)
+                        SizeTransition(
+                          axis: Axis.vertical,
+                          alignment: Alignment.topCenter,
+                          sizeFactor: _gabBonusSizeAnimation,
+                          child: FadeTransition(
+                            opacity: _gabBonusOpacityAnimation,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: CardField(
+                                title: '${l10n.incomeTrendCustom} (%)',
+                                controller: _customGabBonusController,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      signed: true,
+                                      decimal: true,
+                                    ),
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.allow(
+                                    RegExp(r'^-?\d*\.?\d*$'),
                                   ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^-?\d*\.?\d*$'),
-                                ),
-                              ],
-                              onChanged: (value) {
-                                setState(() => _customGabBonus = value);
-                              },
+                                ],
+                                onChanged: (value) {
+                                  setState(() => _customGabBonus = value);
+                                },
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   Column(

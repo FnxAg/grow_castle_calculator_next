@@ -1176,6 +1176,30 @@ abstract class AppLocalizations {
   /// **'包含：应用设置'**
   String get labelIncludesAppSettings;
 
+  /// No description provided for @importUsersSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'用户数据（含游戏轨迹）'**
+  String get importUsersSection;
+
+  /// No description provided for @importUserExistsLocally.
+  ///
+  /// In zh, this message translates to:
+  /// **'本地已存在同名用户，勾选导入将覆盖本地数据'**
+  String get importUserExistsLocally;
+
+  /// No description provided for @snackImportSuccess.
+  ///
+  /// In zh, this message translates to:
+  /// **'已导入所选数据'**
+  String get snackImportSuccess;
+
+  /// No description provided for @snackImportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'导入失败：{error}'**
+  String snackImportFailed(String error);
+
   /// No description provided for @snackDefaultUserNoRename.
   ///
   /// In zh, this message translates to:
@@ -1326,17 +1350,17 @@ abstract class AppLocalizations {
   /// **'游戏速度'**
   String get labelGameSpeed;
 
+  /// No description provided for @optionSpeed1x.
+  ///
+  /// In zh, this message translates to:
+  /// **'1速'**
+  String get optionSpeed1x;
+
   /// No description provided for @optionSpeed2x.
   ///
   /// In zh, this message translates to:
   /// **'2速'**
   String get optionSpeed2x;
-
-  /// No description provided for @optionSpeed2xAds10.
-  ///
-  /// In zh, this message translates to:
-  /// **'2速 + 10广'**
-  String get optionSpeed2xAds10;
 
   /// No description provided for @optionSpeed3x.
   ///
@@ -1397,6 +1421,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'时挂(TAB)'**
   String get optionAutoBattleTime;
+
+  /// No description provided for @optionAutoBattleFab.
+  ///
+  /// In zh, this message translates to:
+  /// **'破挂(FAB)'**
+  String get optionAutoBattleFab;
+
+  /// No description provided for @optionAutoBattleGab.
+  ///
+  /// In zh, this message translates to:
+  /// **'金挂(GAB)'**
+  String get optionAutoBattleGab;
+
+  /// No description provided for @optionAutoBattleTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'时挂(TAB)'**
+  String get optionAutoBattleTab;
 
   /// No description provided for @dialogWaveStatusDisclaimer.
   ///

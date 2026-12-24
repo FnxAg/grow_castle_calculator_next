@@ -12,9 +12,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// 收入参数行：卡片内直接编辑，输入合法即保存，失焦时回退非法输入
 class IncomeEditTile extends ConsumerStatefulWidget {
-  const IncomeEditTile({super.key, required this.field});
+  const IncomeEditTile({super.key, required this.field, this.enabled = true});
 
   final IncomeField field;
+  final bool enabled;
 
   @override
   ConsumerState<IncomeEditTile> createState() => _IncomeEditTileState();
@@ -49,6 +50,7 @@ class _IncomeEditTileState extends ConsumerState<IncomeEditTile> {
 
   /// 校验并保存；[revertOnError] 时非法输入回退为已保存的值
   void _commit({bool revertOnError = false}) {
+    if (!widget.enabled) return;
     final user = ref.read(currentUserProvider);
     final text = _controller.text.trim();
     if (text.isEmpty) {
@@ -95,6 +97,7 @@ class _IncomeEditTileState extends ConsumerState<IncomeEditTile> {
           (field.prefixText.isEmpty ? '' : ' (${field.prefixText})'),
       controller: _controller,
       focusNode: _focusNode,
+      enabled: widget.enabled,
       keyboardType: TextInputType.numberWithOptions(decimal: !field.digitsOnly),
       inputFormatters: field.digitsOnly
           ? [FilteringTextInputFormatter.digitsOnly]

@@ -635,6 +635,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelIncludesAppSettings => '包含：应用设置';
 
   @override
+  String get importUsersSection => '用户数据（含游戏轨迹）';
+
+  @override
+  String get importUserExistsLocally => '本地已存在同名用户，勾选导入将覆盖本地数据';
+
+  @override
+  String get snackImportSuccess => '已导入所选数据';
+
+  @override
+  String snackImportFailed(String error) {
+    return '导入失败：$error';
+  }
+
+  @override
   String get snackDefaultUserNoRename => '默认用户不可重命名';
 
   @override
@@ -726,10 +740,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelGameSpeed => '游戏速度';
 
   @override
-  String get optionSpeed2x => '2速';
+  String get optionSpeed1x => '1速';
 
   @override
-  String get optionSpeed2xAds10 => '2速 + 10广';
+  String get optionSpeed2x => '2速';
 
   @override
   String get optionSpeed3x => '3速';
@@ -760,6 +774,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get optionAutoBattleTime => '时挂(TAB)';
+
+  @override
+  String get optionAutoBattleFab => '破挂(FAB)';
+
+  @override
+  String get optionAutoBattleGab => '金挂(GAB)';
+
+  @override
+  String get optionAutoBattleTab => '时挂(TAB)';
 
   @override
   String get dialogWaveStatusDisclaimer => '数据仅供参考，实际游戏中可能会有较大偏差。';
@@ -2168,6 +2191,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelIncludesAppSettings => '包含：應用程式設定';
 
   @override
+  String get importUsersSection => '使用者資料（含遊戲軌跡）';
+
+  @override
+  String get importUserExistsLocally => '本機已存在同名使用者，勾選匯入將覆蓋本機資料';
+
+  @override
+  String get snackImportSuccess => '已匯入所選資料';
+
+  @override
+  String snackImportFailed(String error) {
+    return '匯入失敗：$error';
+  }
+
+  @override
   String get snackDefaultUserNoRename => '預設使用者不可重新命名';
 
   @override
@@ -2259,10 +2296,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelGameSpeed => '遊戲速度';
 
   @override
-  String get optionSpeed2x => '2速';
+  String get optionSpeed1x => '1速';
 
   @override
-  String get optionSpeed2xAds10 => '2速 + 10廣';
+  String get optionSpeed2x => '2速';
 
   @override
   String get optionSpeed3x => '3速';
@@ -2293,6 +2330,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get optionAutoBattleTime => '時掛(TAB)';
+
+  @override
+  String get optionAutoBattleFab => '破掛(FAB)';
+
+  @override
+  String get optionAutoBattleGab => '金掛(GAB)';
+
+  @override
+  String get optionAutoBattleTab => '時掛(TAB)';
 
   @override
   String get dialogWaveStatusDisclaimer => '資料僅供參考，實際遊戲中可能會有較大偏差。';

@@ -138,10 +138,10 @@ class _WphCell extends StatelessWidget {
 }
 
 final _maxTheoreticalWph = getWph(
-  devilHornSkip: 6,
-  isGoldAutoBattle: false,
-  gameSpeed: gameSpeedRatio.length - 1,
-  chronoBonus: chronoBonusRatio.length - 1,
+  devilHornSkip: DevilHornSkip.plus5,
+  waveStatus: WaveStatus.tab,
+  gameSpeed: GameSpeed.x3,
+  chronoBonus: ChronoBonus.blue,
   equipHorn: true,
   equipGoldenHorn: true,
 );

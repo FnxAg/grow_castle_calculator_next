@@ -10,6 +10,7 @@ import 'package:grow_castle_calculator_next/core/service/webdav_backup_client.da
 import 'package:grow_castle_calculator_next/data/res/store.dart';
 import 'package:grow_castle_calculator_next/data/store/webdav_config.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
+import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/service_error_l10n.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
@@ -526,10 +527,30 @@ class _BackupPageState extends State<BackupPage> {
       return;
     }
     if (!mounted) return;
-    await _confirmAndApply(
-      title: l10n.actionImport,
-      source: l10n.dialogPickLocalFileSource(file.name),
-      contents: contents,
+    final hasUsers = contents.users?.isNotEmpty ?? false;
+    final hasRules = contents.itemRules?.isNotEmpty ?? false;
+    final hasSettings = contents.appMeta?.isNotEmpty ?? false;
+    if (!hasUsers && !hasRules && !hasSettings) {
+      _snack(l10n.backupNoRestorableData, isError: true);
+      return;
+    }
+    final selection = await showDialog<ArchiveImportSelection>(
+      context: context,
+      builder: (dialogContext) => _ImportSelectionDialog(
+        contents: contents,
+        source: l10n.dialogPickLocalFileSource(file.name),
+        summary: _describeArchive(l10n, contents),
+        localUsernames: _service.localNormalizedUsernames,
+      ),
+    );
+    if (selection == null || !mounted) return;
+    final error = await _service.importArchive(contents, selection);
+    if (!mounted) return;
+    _snack(
+      error == null
+          ? l10n.snackImportSuccess
+          : l10n.snackImportFailed(backupFailureText(l10n, error)),
+      isError: error != null,
     );
   }
 
@@ -625,5 +646,162 @@ class _BackupPageState extends State<BackupPage> {
     final t = DateTime.fromMillisecondsSinceEpoch(epochMs).toLocal();
     String two(int v) => v.toString().padLeft(2, '0');
     return '${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}';
+  }
+}
+
+/// 手动导入：选择要导入的内容与用户
+class _ImportSelectionDialog extends StatefulWidget {
+  const _ImportSelectionDialog({
+    required this.contents,
+    required this.source,
+    required this.summary,
+    required this.localUsernames,
+  });
+
+  final ArchiveContents contents;
+  final String source;
+  final String summary;
+
+  /// 本地已有用户名（归一化）
+  final Set<String> localUsernames;
+
+  @override
+  State<_ImportSelectionDialog> createState() => _ImportSelectionDialogState();
+}
+
+class _ImportUserEntry {
+  const _ImportUserEntry({required this.user, required this.conflict});
+
+  final ArchiveUser user;
+  final bool conflict;
+}
+
+class _ImportSelectionDialogState extends State<_ImportSelectionDialog> {
+  final Set<int> _selectedUsers = {};
+  bool _includeItemRules = false;
+  bool _includeAppSettings = false;
+  late final List<_ImportUserEntry> _entries;
+
+  @override
+  void initState() {
+    super.initState();
+    final seen = <String>{};
+    final entries = <_ImportUserEntry>[];
+    final users = widget.contents.users?.values.toList() ?? [];
+    users.sort((a, b) => a.id.compareTo(b.id));
+    for (final user in users) {
+      final normalized = UsersState.normalize(user.username);
+      final conflict =
+          widget.localUsernames.contains(normalized) || seen.contains(normalized);
+      seen.add(normalized);
+      entries.add(_ImportUserEntry(user: user, conflict: conflict));
+      if (!conflict) _selectedUsers.add(user.id);
+    }
+    _entries = entries;
+  }
+
+  bool get _hasItemRules => widget.contents.itemRules?.isNotEmpty ?? false;
+  bool get _hasAppSettings => widget.contents.appMeta?.isNotEmpty ?? false;
+
+  bool get _canImport =>
+      _selectedUsers.isNotEmpty || _includeItemRules || _includeAppSettings;
+
+  ArchiveImportSelection get _selection => ArchiveImportSelection(
+        userIds: {..._selectedUsers},
+        includeItemRules: _includeItemRules,
+        includeAppSettings: _includeAppSettings,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text(l10n.actionImport),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(widget.source),
+              const SizedBox(height: 4),
+              Text(widget.summary),
+              if (_entries.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l10n.importUsersSection,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                for (final entry in _entries)
+                  CheckboxCardTile(
+                    value: _selectedUsers.contains(entry.user.id),
+                    onChanged: (checked) => setState(() {
+                      if (checked ?? false) {
+                        _selectedUsers.add(entry.user.id);
+                      } else {
+                        _selectedUsers.remove(entry.user.id);
+                      }
+                    }),
+                    title: Text(entry.user.username),
+                    subtitle:
+                        entry.user.trackRecordCount > 0 || entry.conflict
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (entry.user.trackRecordCount > 0)
+                                    Text(
+                                      l10n.labelTrackRecordCount(
+                                        entry.user.trackRecordCount,
+                                      ),
+                                    ),
+                                  if (entry.conflict)
+                                    Text(
+                                      l10n.importUserExistsLocally,
+                                      style: TextStyle(color: scheme.error),
+                                    ),
+                                ],
+                              )
+                            : null,
+                  ),
+              ],
+              if (_hasItemRules) ...[
+                const SizedBox(height: 8),
+                CheckboxCardTile(
+                  value: _includeItemRules,
+                  onChanged: (checked) =>
+                      setState(() => _includeItemRules = checked ?? false),
+                  title: Text(l10n.highlightRules),
+                ),
+              ],
+              if (_hasAppSettings) ...[
+                const SizedBox(height: 8),
+                CheckboxCardTile(
+                  value: _includeAppSettings,
+                  onChanged: (checked) =>
+                      setState(() => _includeAppSettings = checked ?? false),
+                  title: Text(l10n.dataSectionAppSettings),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.actionCancel),
+        ),
+        FilledButton(
+          onPressed: _canImport
+              ? () => Navigator.of(context).pop(_selection)
+              : null,
+          child: Text(l10n.actionImport),
+        ),
+      ],
+    );
   }
 }

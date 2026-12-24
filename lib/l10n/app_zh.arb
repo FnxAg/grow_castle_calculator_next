@@ -410,6 +410,17 @@
   },
   "labelIncludesItemRules": "包含：词条高亮规则",
   "labelIncludesAppSettings": "包含：应用设置",
+  "importUsersSection": "用户数据（含游戏轨迹）",
+  "importUserExistsLocally": "本地已存在同名用户，勾选导入将覆盖本地数据",
+  "snackImportSuccess": "已导入所选数据",
+  "snackImportFailed": "导入失败：{error}",
+  "@snackImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "snackDefaultUserNoRename": "默认用户不可重命名",
   "snackDefaultUserNoDelete": "默认用户不可删除",
   "tooltipDetails": "详细信息",
@@ -491,8 +502,8 @@
     }
   },
   "labelGameSpeed": "游戏速度",
+  "optionSpeed1x": "1速",
   "optionSpeed2x": "2速",
-  "optionSpeed2xAds10": "2速 + 10广",
   "optionSpeed3x": "3速",
   "optionChronoWhite": "白闹钟(+10%)",
   "optionChronoYellow": "黄闹钟(+14%)",
@@ -503,6 +514,9 @@
   "optionNotSelected": "未选择",
   "optionAutoBattleGoldBreak": "金挂(GAB) / 破挂(FAB)",
   "optionAutoBattleTime": "时挂(TAB)",
+  "optionAutoBattleFab": "破挂(FAB)",
+  "optionAutoBattleGab": "金挂(GAB)",
+  "optionAutoBattleTab": "时挂(TAB)",
   "dialogWaveStatusDisclaimer": "数据仅供参考，实际游戏中可能会有较大偏差。",
   "actionClose": "关闭",
   "labelChronoType": "闹钟类型",

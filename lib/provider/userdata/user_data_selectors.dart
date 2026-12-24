@@ -125,9 +125,9 @@ final theoreticalWphProvider = Provider<int>((ref) {
   final u = ref.watch(currentUserProvider);
   return getWph(
     devilHornSkip: u.devilHornSkip,
-    isGoldAutoBattle: u.isGoldAutoBattle,
+    waveStatus: u.waveStatus,
     gameSpeed: u.gameSpeed,
-    chronoBonus: u.chronoClass,
+    chronoBonus: u.chronoBonus,
     equipHorn: u.horn,
     equipGoldenHorn: u.goldenHorn,
   ).round();
@@ -138,7 +138,7 @@ final theoreticalRwphProvider = Provider<int>((ref) {
   final u = ref.watch(currentUserProvider);
   return getRwph(
     gameSpeed: u.gameSpeed,
-    chronoBonus: u.chronoClass,
+    chronoBonus: u.chronoBonus,
     equipHorn: u.horn,
     equipGoldenHorn: u.goldenHorn,
   ).round();
@@ -152,7 +152,7 @@ final dailyIncomeProvider =
     return getDailyIncomeBreakdown(
       wave: u.wave,
       gameSpeed: u.gameSpeed,
-      chronoBonus: u.chronoClass,
+      chronoBonus: u.chronoBonus,
       equipHorn: u.horn,
       equipGoldenHorn: u.goldenHorn,
       infiniteColony: u.infiniteColony,

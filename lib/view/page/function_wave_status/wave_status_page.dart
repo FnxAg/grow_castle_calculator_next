@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
@@ -8,7 +9,12 @@ import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dar
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum ExpansionCardControllerType { gameSpeed, chronoClass, devilHornSkip }
+enum ExpansionCardControllerType {
+  gameSpeed,
+  chronoBonus,
+  devilHornSkip,
+  waveStatus,
+}
 
 /// 跳波状态页
 class WaveStatusPage extends ConsumerStatefulWidget {
@@ -25,16 +31,17 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
       type: ExpansibleController(),
   };
 
-  static List<(int, String)> _gameSpeedEntries(AppLocalizations l10n) => [
-    (0, l10n.optionSpeed2x),
-    (1, l10n.optionSpeed2xAds10),
-    (2, l10n.optionSpeed3x),
+  static List<(GameSpeed, String)> _gameSpeedEntries(AppLocalizations l10n) => [
+    (GameSpeed.x1, l10n.optionSpeed1x),
+    (GameSpeed.x2, l10n.optionSpeed2x),
+    (GameSpeed.x3, l10n.optionSpeed3x),
   ];
 
-  static List<(int, String)> _chronoEntries(AppLocalizations l10n) => [
-    (0, l10n.optionChronoWhite),
-    (1, l10n.optionChronoYellow),
-    (2, l10n.optionChronoBlue),
+  static List<(ChronoBonus, String)> _chronoEntries(AppLocalizations l10n) => [
+    (ChronoBonus.none, l10n.optionNone),
+    (ChronoBonus.white, l10n.optionChronoWhite),
+    (ChronoBonus.yellow, l10n.optionChronoYellow),
+    (ChronoBonus.blue, l10n.optionChronoBlue),
   ];
 
   static List<(bool, String)> _equipEntries(AppLocalizations l10n) => [
@@ -42,18 +49,23 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
     (true, l10n.optionEquipped),
   ];
 
-  static List<(int, String)> _devilHornEntries(AppLocalizations l10n) => [
-    (1, l10n.optionNone),
-    (2, '+1'),
-    (3, '+2'),
-    (4, '+3'),
-    (5, '+4'),
-    (6, '+5'),
+  static List<(DevilHornSkip, String)> _devilHornEntries(
+    AppLocalizations l10n,
+  ) => [
+    (DevilHornSkip.none, l10n.optionNone),
+    (DevilHornSkip.plus1, '+1'),
+    (DevilHornSkip.plus2, '+2'),
+    (DevilHornSkip.plus3, '+3'),
+    (DevilHornSkip.plus4, '+4'),
+    (DevilHornSkip.plus5, '+5'),
   ];
 
-  static List<(bool, String)> _autoBattleEntries(AppLocalizations l10n) => [
-    (true, l10n.optionAutoBattleGoldBreak),
-    (false, l10n.optionAutoBattleTime),
+  static List<(WaveStatus, String)> _waveStatusEntries(
+    AppLocalizations l10n,
+  ) => [
+    (WaveStatus.fab, l10n.optionAutoBattleFab),
+    (WaveStatus.gab, l10n.optionAutoBattleGab),
+    (WaveStatus.tab, l10n.optionAutoBattleTab),
   ];
 
   @override
@@ -91,7 +103,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                     .$2,
               ),
               children: [
-                RadioGroup<int>(
+                RadioGroup<GameSpeed>(
                   groupValue: user.gameSpeed,
                   onChanged: (value) {
                     if (value != null) {
@@ -104,38 +116,44 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                   child: Column(
                     children: [
                       for (final (value, label) in _gameSpeedEntries(l10n))
-                        RadioCardTile<int>(title: Text(label), value: value),
+                        RadioCardTile<GameSpeed>(
+                          title: Text(label),
+                          value: value,
+                        ),
                     ],
                   ),
                 ),
               ],
             ),
-            // 闹钟转职：chronoClass
+            // 闹钟转职：chronoBonus
             ExpansionCardTile(
               controller:
                   _expansionCardControllers[ExpansionCardControllerType
-                      .chronoClass],
+                      .chronoBonus],
               title: Text(l10n.labelChronoType),
               subtitle: Text(
                 _chronoEntries(l10n)
-                    .firstWhere((entry) => entry.$1 == user.chronoClass)
+                    .firstWhere((entry) => entry.$1 == user.chronoBonus)
                     .$2,
               ),
               children: [
-                RadioGroup<int>(
-                  groupValue: user.chronoClass,
+                RadioGroup<ChronoBonus>(
+                  groupValue: user.chronoBonus,
                   onChanged: (value) {
                     if (value != null) {
-                      ref.users.setCurrentUserChronoClass(value);
+                      ref.users.setCurrentUserChronoBonus(value);
                       _expansionCardControllers[ExpansionCardControllerType
-                              .chronoClass]!
+                              .chronoBonus]!
                           .collapse();
                     }
                   },
                   child: Column(
                     children: [
                       for (final (value, label) in _chronoEntries(l10n))
-                        RadioCardTile<int>(title: Text(label), value: value),
+                        RadioCardTile<ChronoBonus>(
+                          title: Text(label),
+                          value: value,
+                        ),
                     ],
                   ),
                 ),
@@ -175,7 +193,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                     .$2,
               ),
               children: [
-                RadioGroup<int>(
+                RadioGroup<DevilHornSkip>(
                   groupValue: user.devilHornSkip,
                   onChanged: (value) {
                     if (value != null) {
@@ -188,23 +206,48 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                   child: Column(
                     children: [
                       for (final (value, label) in _devilHornEntries(l10n))
-                        RadioCardTile<int>(title: Text(label), value: value),
+                        RadioCardTile<DevilHornSkip>(
+                          title: Text(label),
+                          value: value,
+                        ),
                     ],
                   ),
                 ),
               ],
             ),
-            // 挂机类型：isGoldAutoBattle
-            SwitchCardTile(
+            // 挂机类型：waveStatus
+            ExpansionCardTile(
+              controller:
+                  _expansionCardControllers[ExpansionCardControllerType
+                      .waveStatus],
               title: Text(l10n.labelAutoBattleType),
               subtitle: Text(
-                _autoBattleEntries(l10n)
-                    .firstWhere((entry) => entry.$1 == user.isGoldAutoBattle)
+                _waveStatusEntries(l10n)
+                    .firstWhere((entry) => entry.$1 == user.waveStatus)
                     .$2,
               ),
-              value: !user.isGoldAutoBattle,
-              onChanged: (value) =>
-                  ref.users.setCurrentUserIsGoldAutoBattle(!value),
+              children: [
+                RadioGroup<WaveStatus>(
+                  groupValue: user.waveStatus,
+                  onChanged: (value) {
+                    if (value != null) {
+                      ref.users.setCurrentUserWaveStatus(value);
+                      _expansionCardControllers[ExpansionCardControllerType
+                              .waveStatus]!
+                          .collapse();
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      for (final (value, label) in _waveStatusEntries(l10n))
+                        RadioCardTile<WaveStatus>(
+                          title: Text(label),
+                          value: value,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             Center(

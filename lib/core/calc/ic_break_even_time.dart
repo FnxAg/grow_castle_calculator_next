@@ -15,7 +15,7 @@ IcBreakEvenResult calculateIcBreakEven({
 }) {
   final rwph = getRwph(
     gameSpeed: user.gameSpeed,
-    chronoBonus: user.chronoClass,
+    chronoBonus: user.chronoBonus,
     equipHorn: user.horn,
     equipGoldenHorn: user.goldenHorn,
   );
@@ -27,7 +27,7 @@ IcBreakEvenResult calculateIcBreakEven({
       getDailyIncomeBreakdown(
         wave: user.wave,
         gameSpeed: user.gameSpeed,
-        chronoBonus: user.chronoClass,
+        chronoBonus: user.chronoBonus,
         equipHorn: user.horn,
         equipGoldenHorn: user.goldenHorn,
         infiniteColony: infiniteColony,
