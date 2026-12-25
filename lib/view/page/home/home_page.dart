@@ -484,11 +484,12 @@ class _HomePageState extends ConsumerState<HomePage>
       selfScore: seasonWave,
       milestones: _playerMilestones,
       formatScore: (value) => value.format(),
+      seasonNotifier: RankingCache.playerSeasonNotifier,
     );
     // 公会
     final guildCard = RankBoardCard(
       icon: Icons.flag_circle,
-      title: l10n.guildTotalScore,
+      title: l10n.guild,
       previous: _guildRank != null && _guildGapPrev != null
           ? RankBoardRow(
               rank: _guildRank! - 1,
@@ -516,11 +517,12 @@ class _HomePageState extends ConsumerState<HomePage>
       selfScore: guildTotalScore,
       milestones: _guildMilestones,
       formatScore: (value) => value.format(),
+      seasonNotifier: RankingCache.guildSeasonNotifier,
     );
     // 无尽
     final hellCard = RankBoardCard(
       icon: Icons.all_inclusive,
-      title: l10n.hellModeScore,
+      title: l10n.hellMode,
       previous: _hellRank != null && _hellGapPrev != null
           ? RankBoardRow(
               rank: _hellRank! - 1,
@@ -560,6 +562,7 @@ class _HomePageState extends ConsumerState<HomePage>
         traditional: traditional,
         englishStyle: .standard,
       ),
+      seasonNotifier: RankingCache.hellSeasonNotifier,
     );
     // 奖励
     final rewardCard = SummaryCard(

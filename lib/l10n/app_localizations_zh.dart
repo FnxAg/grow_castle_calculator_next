@@ -1340,7 +1340,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get hellModeScore => '无尽分数';
+  String get hellMode => '无尽模式';
 
   @override
   String get lastOnline => '上次在线';
@@ -1390,7 +1390,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get infiniteColony => '通天塔';
 
   @override
-  String get guildTotalScore => '公会总分';
+  String get guild => '公会';
 
   @override
   String get guildWave => '公会波数';
@@ -2854,7 +2854,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get hellModeScore => '無盡分數';
+  String get hellMode => '無盡模式';
 
   @override
   String get lastOnline => '上次線上';
@@ -2904,7 +2904,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get infiniteColony => '通天塔';
 
   @override
-  String get guildTotalScore => '公會總分';
+  String get guild => '公會';
 
   @override
   String get guildWave => '公會波數';

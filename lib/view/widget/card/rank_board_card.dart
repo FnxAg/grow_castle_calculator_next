@@ -1,5 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
+import 'package:grow_castle_calculator_next/core/service/api.dart';
+import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_milestones.dart';
+import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/widget/animated_widget/animated_text_switcher.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
@@ -54,6 +60,7 @@ class RankBoardCard extends StatelessWidget {
     this.selfScore,
     this.milestones,
     this.formatScore,
+    this.seasonNotifier,
   });
 
   final IconData icon;
@@ -73,6 +80,9 @@ class RankBoardCard extends StatelessWidget {
 
   /// 分数格式，需与卡片当前数值一致；默认千分位
   final String Function(int value)? formatScore;
+
+  /// 赛季进度数据源；为空或尚无赛季信息时不显示进度圈
+  final ValueListenable<SeasonRange?>? seasonNotifier;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +110,10 @@ class RankBoardCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  if (seasonNotifier != null) ...[
+                    const SizedBox(width: 8.0),
+                    _SeasonProgressRing(notifier: seasonNotifier!),
+                  ],
                 ],
               ),
               if (previous != null)
@@ -294,6 +308,64 @@ class _GapChip extends StatelessWidget {
       text: text,
       backgroundColor: color ?? Theme.of(context).colorScheme.primary,
       textStyle: const TextStyle(fontSize: 10.0),
+    );
+  }
+}
+
+/// 标题行右侧的赛季进度圆环
+class _SeasonProgressRing extends StatefulWidget {
+  const _SeasonProgressRing({required this.notifier});
+
+  final ValueListenable<SeasonRange?> notifier;
+
+  @override
+  State<_SeasonProgressRing> createState() => _SeasonProgressRingState();
+}
+
+class _SeasonProgressRingState extends State<_SeasonProgressRing> {
+  /// 每分钟刷新一次进度
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return ValueListenableBuilder<SeasonRange?>(
+      valueListenable: widget.notifier,
+      builder: (context, season, _) {
+        final progress = RankingCache.seasonProgress(season);
+        if (progress == null) return const SizedBox.shrink();
+        final percent = (progress * 100).round();
+        return Tooltip(
+          message: '${l10n.seasonProgress} $percent%',
+          child: SizedBox(
+            width: 18.0,
+            height: 18.0,
+            child: CircularProgressIndicator(
+              value: progress,
+              strokeWidth: 2.5,
+              backgroundColor: scheme.surfaceContainerHighest,
+              color: scheme.primary,
+              semanticsLabel: l10n.seasonProgress,
+              semanticsValue: '$percent%',
+            ),
+          ),
+        );
+      },
     );
   }
 }

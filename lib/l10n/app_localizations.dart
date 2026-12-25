@@ -2430,11 +2430,11 @@ abstract class AppLocalizations {
   /// **'玩家「{name}」已被封禁'**
   String errorPlayerBanned(String name);
 
-  /// No description provided for @hellModeScore.
+  /// No description provided for @hellMode.
   ///
   /// In zh, this message translates to:
-  /// **'无尽分数'**
-  String get hellModeScore;
+  /// **'无尽模式'**
+  String get hellMode;
 
   /// No description provided for @lastOnline.
   ///
@@ -2526,11 +2526,11 @@ abstract class AppLocalizations {
   /// **'通天塔'**
   String get infiniteColony;
 
-  /// No description provided for @guildTotalScore.
+  /// No description provided for @guild.
   ///
   /// In zh, this message translates to:
-  /// **'公会总分'**
-  String get guildTotalScore;
+  /// **'公会'**
+  String get guild;
 
   /// No description provided for @guildWave.
   ///

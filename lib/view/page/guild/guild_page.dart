@@ -545,7 +545,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     final String guild = widget.guildName ?? ref.read(currentUserGuildProvider);
     return RankBoardCard(
       icon: Icons.flag_circle,
-      title: l10n.guildTotalScore,
+      title: l10n.guild,
       previous: _guildRank != null && _guildGapPrev != null
           ? RankBoardRow(
               rank: _guildRank! - 1,
@@ -571,6 +571,9 @@ class _GuildPageState extends ConsumerState<GuildPage> {
       selfScore: totalScore,
       milestones: _guildMilestones,
       formatScore: (value) => value.format(),
+      seasonNotifier: _historyDate == null
+          ? RankingCache.guildSeasonNotifier
+          : _historySeasonNotifier,
     );
   }
 }

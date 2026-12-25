@@ -324,7 +324,7 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
                       if (_hellScore != null)
                         SummaryRow(
                           leading: Icon(Icons.all_inclusive),
-                          title: Text(l10n.hellModeScore),
+                          title: Text(l10n.hellMode),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

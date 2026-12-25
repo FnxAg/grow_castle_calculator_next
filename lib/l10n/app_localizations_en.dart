@@ -1436,7 +1436,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hellModeScore => 'Hell Mode score';
+  String get hellMode => 'Hell Mode';
 
   @override
   String get lastOnline => 'Last online';
@@ -1486,7 +1486,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get infiniteColony => 'Infinite Colony';
 
   @override
-  String get guildTotalScore => 'Guild total score';
+  String get guild => 'Guild';
 
   @override
   String get guildWave => 'Guild wave';

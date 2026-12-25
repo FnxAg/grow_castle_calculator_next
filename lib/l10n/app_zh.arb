@@ -891,7 +891,7 @@
       }
     }
   },
-  "hellModeScore": "无尽分数",
+  "hellMode": "无尽模式",
   "lastOnline": "上次在线",
   "unitEnabledCount": "{enabled}/{total} 启用",
   "@unitEnabledCount": {
@@ -917,7 +917,7 @@
   "income": "收入",
   "wavePushIncome": "推波收益",
   "infiniteColony": "通天塔",
-  "guildTotalScore": "公会总分",
+  "guild": "公会",
   "guildWave": "公会波数",
   "sectionQuickAccess": "快捷入口",
   "tabCheckCurrentUserWph": "查询波速",
