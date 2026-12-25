@@ -10,7 +10,6 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_router.dart';
 import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key, this.lightDynamic, this.darkDynamic});
@@ -138,54 +137,51 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
         appSettings.languageNotifier,
       ]),
       builder: (context, _) {
-        return LiquidGlassWidgets.wrap(
-          brightnessResolver: Theme.maybeBrightnessOf,
-          child: MaterialApp.router(
-            title: 'GCC Next',
-            theme: lightTheme,
-            darkTheme: darkTheme,
-            localizationsDelegates: [
-              AppLocalizations.delegate,
-              ...GlobalMaterialLocalizations.delegates,
-            ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            localeListResolutionCallback: _resolveLocale,
-            locale: appSettings.languageNotifier.value.locale,
-            themeMode: appSettings.themeModeNotifier.value,
-            routerConfig: appRouter,
-            builder: (context, child) {
-              Widget content = GestureDetector(
-                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-                child: child!,
+        return MaterialApp.router(
+          title: 'GCC Next',
+          theme: lightTheme,
+          darkTheme: darkTheme,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          localeListResolutionCallback: _resolveLocale,
+          locale: appSettings.languageNotifier.value.locale,
+          themeMode: appSettings.themeModeNotifier.value,
+          routerConfig: appRouter,
+          builder: (context, child) {
+            Widget content = GestureDetector(
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: child!,
+            );
+            // 数字缩写单位设置变化时，让读取缩写设置的界面重建
+            content = CompactUnitScope(
+              notifier: appSettings.compactUnitEnglishNotifier,
+              child: content,
+            );
+            content = CompactEnglishStyleScope(
+              notifier: appSettings.compactEnglishStyleNotifier,
+              child: content,
+            );
+            if (isDesktopPlatform()) {
+              content = Overlay.wrap(
+                child: SelectionArea(
+                  key: ValueKey(appSettings.languageNotifier.value),
+                  child: content,
+                ),
               );
-              // 数字缩写单位设置变化时，让读取缩写设置的界面重建
-              content = CompactUnitScope(
-                notifier: appSettings.compactUnitEnglishNotifier,
-                child: content,
-              );
-              content = CompactEnglishStyleScope(
-                notifier: appSettings.compactEnglishStyleNotifier,
-                child: content,
-              );
-              if (isDesktopPlatform()) {
-                content = Overlay.wrap(
-                  child: SelectionArea(
-                    key: ValueKey(appSettings.languageNotifier.value),
-                    child: content,
-                  ),
-                );
-              }
-              if (!Platform.isAndroid) {
-                return content;
-              }
-              // Flutter 按“顶部注解管状态栏、底部注解管导航栏”合并样式，
-              // AppBar 自带的注解负责状态栏，这里只接管导航栏。
-              return AnnotatedRegion<SystemUiOverlayStyle>(
-                value: _navigationBarStyle(Theme.of(context)),
-                child: content,
-              );
-            },
-          ),
+            }
+            if (!Platform.isAndroid) {
+              return content;
+            }
+            // Flutter 按“顶部注解管状态栏、底部注解管导航栏”合并样式，
+            // AppBar 自带的注解负责状态栏，这里只接管导航栏。
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: _navigationBarStyle(Theme.of(context)),
+              child: content,
+            );
+          },
         );
       },
     );

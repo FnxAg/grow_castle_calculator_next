@@ -483,12 +483,11 @@ class _GuildPageState extends ConsumerState<GuildPage> {
 
   /// 成员区：排名卡作为共同头部，成员在卡片/列表间形变切换
   Widget _buildMemberView(bool cards) {
-    final bottomInset = context.shellBottomInset;
     return RefreshIndicator(
       onRefresh: _refresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: UIs.padding.copyWith(bottom: bottomInset),
+        padding: UIs.padding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

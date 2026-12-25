@@ -8,7 +8,6 @@ import 'package:grow_castle_calculator_next/view/shell/app_sidebar.dart';
 import 'package:grow_castle_calculator_next/view/shell/main_pages.dart';
 import 'package:grow_castle_calculator_next/view/shell/shell_animations.dart';
 import 'package:grow_castle_calculator_next/view/shell/shell_transition.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 应用外壳：侧栏/底部栏布局、滑动切 tab、快捷键
@@ -251,8 +250,6 @@ class _ShellScaffoldState extends State<ShellScaffold>
             : width >= Breakpoints.sidebarRail
             ? ShellMode.rail
             : ShellMode.compact;
-        // 悬浮底栏只在 compact 的分支根页显示
-        final barVisible = mode == ShellMode.compact && _isRootLocation;
         // 拖动会话内保持 recognizer 存活；窄屏只在分支根页允许滑动
         final swipeEnabled =
             mode.hasSidebar ||
@@ -261,63 +258,54 @@ class _ShellScaffoldState extends State<ShellScaffold>
             _isRootLocation;
 
         return Scaffold(
-          // 宽屏没有底部栏时 body 不会自动避让系统导航栏；compact 下由悬浮栏处理
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: SafeArea(
-                  top: false,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (mode.hasSidebar) ...[
-                        AppSidebar(
-                          expanded: mode == ShellMode.expanded,
-                          selectedIndex: _transition.displayIndex,
-                          pages: mainPages,
-                          onSelected: _selectPage,
-                          canToggleExpanded:
-                              width >= Breakpoints.sidebarExpanded,
-                          onToggleExpanded: () => appSettings
-                              .setSidebarExpanded(mode != ShellMode.expanded),
+          // 宽屏没有底部栏时由 SafeArea 避让系统导航栏；compact 下由 NavigationBar 自行处理
+          body: SafeArea(
+            top: false,
+            bottom: mode != ShellMode.compact,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (mode.hasSidebar) ...[
+                  AppSidebar(
+                    expanded: mode == ShellMode.expanded,
+                    selectedIndex: _transition.displayIndex,
+                    pages: mainPages,
+                    onSelected: _selectPage,
+                    canToggleExpanded: width >= Breakpoints.sidebarExpanded,
+                    onToggleExpanded: () => appSettings.setSidebarExpanded(
+                      mode != ShellMode.expanded,
+                    ),
+                  ),
+                  const VerticalDivider(width: 0.3, thickness: 1),
+                ],
+                Expanded(
+                  // 固定在 Row 末尾，侧栏出现/消失时复用同一子树（分支栈不重建）
+                  key: const ValueKey('shell_content'),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      _transition.pageWidth = constraints.maxWidth;
+                      return ShellLayout(
+                        mode: mode,
+                        contentWidth: constraints.maxWidth,
+                        child: ShellTransitionScope(
+                          transition: _transition,
+                          child: RawGestureDetector(
+                            gestures: swipeEnabled
+                                ? _buildGestures(constraints.maxWidth)
+                                : const <Type, GestureRecognizerFactory>{},
+                            child: widget.navigationShell,
+                          ),
                         ),
-                        const VerticalDivider(width: 0.3, thickness: 1),
-                      ],
-                      Expanded(
-                        // 固定在 Row 末尾，侧栏出现/消失时复用同一子树（分支栈不重建）
-                        key: const ValueKey('shell_content'),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            _transition.pageWidth = constraints.maxWidth;
-                            return ShellLayout(
-                              mode: mode,
-                              contentWidth: constraints.maxWidth,
-                              bottomOverlayInset: mode == ShellMode.compact
-                                  ? floatingBarInset
-                                  : 0.0,
-                              child: ShellTransitionScope(
-                                transition: _transition,
-                                child: RawGestureDetector(
-                                  gestures: swipeEnabled
-                                      ? _buildGestures(constraints.maxWidth)
-                                      : const <
-                                          Type,
-                                          GestureRecognizerFactory
-                                        >{},
-                                  child: widget.navigationShell,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
-              ),
-              if (mode == ShellMode.compact) _buildFloatingBar(barVisible),
-            ],
+              ],
+            ),
           ),
+          bottomNavigationBar: mode == ShellMode.compact
+              ? _buildNavigationBar()
+              : null,
         );
       },
     );
@@ -344,72 +332,21 @@ class _ShellScaffoldState extends State<ShellScaffold>
     };
   }
 
-  /// 悬浮底部导航
-  Widget _buildFloatingBar(bool visible) {
+  /// Material 3 底部导航
+  Widget _buildNavigationBar() {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Positioned(
-      left: 0,
-      right: 0,
-      bottom: 0,
-      child: SafeArea(
-        top: false,
-        child: IgnorePointer(
-          ignoring: !visible,
-          child: AnimatedSlide(
-            offset: visible ? Offset.zero : const Offset(0, 1.2),
-            duration: floatingBarAnimationDuration,
-            curve: floatingBarAnimationCurve,
-            child: AnimatedOpacity(
-              opacity: visible ? 1.0 : 0.0,
-              duration: floatingBarAnimationDuration,
-              curve: floatingBarAnimationCurve,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  floatingBarSideMargin,
-                  0.0,
-                  floatingBarSideMargin,
-                  floatingBarBottomMargin,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: floatingBarMaxWidth,
-                    ),
-                    child: MediaQuery.withClampedTextScaling(
-                      maxScaleFactor: 2.0,
-                      child: GlassTabBar.bottom(
-                        tabs: [
-                          for (final page in mainPages)
-                            GlassTab(
-                              icon: Icon(page.icon),
-                              label: page.title(l10n),
-                            ),
-                        ],
-                        selectedIndex: _transition.displayIndex,
-                        onTabSelected: _selectPage,
-                        barHeight: floatingBarHeight,
-                        horizontalPadding: 0.0,
-                        verticalPadding: 0.0,
-                        iconSize: floatingBarIconSize,
-                        labelFontSize: floatingBarLabelFontSize,
-                        iconLabelSpacing: 2.0,
-                        indicatorColor: scheme.secondaryContainer.withValues(
-                          alpha: 0.82,
-                        ),
-                        selectedIconColor: scheme.onSecondaryContainer,
-                        selectedLabelColor: scheme.onSecondaryContainer,
-                        unselectedIconColor: scheme.onSurfaceVariant,
-                        unselectedLabelColor: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+    return NavigationBar(
+      selectedIndex: _transition.displayIndex,
+      onDestinationSelected: _selectPage,
+      height: kBottomNavigationBarHeight * 1.1,
+      labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+      destinations: [
+        for (final page in mainPages)
+          NavigationDestination(
+            icon: Icon(page.icon),
+            label: page.title(l10n),
           ),
-        ),
-      ),
+      ],
     );
   }
 }

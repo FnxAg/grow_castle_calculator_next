@@ -733,11 +733,10 @@ class _HomePageState extends ConsumerState<HomePage>
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final bottomInset = context.shellBottomInset;
           // 窄屏
           if (!context.hasSidebar) {
             return ListView(
-              padding: UIs.padding.copyWith(bottom: bottomInset),
+              padding: UIs.padding,
               children: [
                 Column(children: [...cardList, ...functionEntries]),
               ],
