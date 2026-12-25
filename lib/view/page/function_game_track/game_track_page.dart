@@ -78,9 +78,12 @@ class _GameTrackPageState extends ConsumerState<GameTrackPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isDefaultUser = ref.watch(
+      currentUserProvider.select((u) => u.isDefault),
+    );
 
     final appBarActions = [
-      if (!_gameTrackEnabled && _userId != 0 && _records.isNotEmpty)
+      if (!_gameTrackEnabled && !isDefaultUser && _records.isNotEmpty)
         IconButton(
           icon: const Icon(Icons.warning, color: Colors.orange),
           tooltip: l10n.dialogWarning,
@@ -133,7 +136,7 @@ class _GameTrackPageState extends ConsumerState<GameTrackPage> {
         top: false,
         child: Column(
           children: [
-            _userId == 0
+            isDefaultUser
                 ? Expanded(
                     child: Center(child: Text(l10n.emptyTrackDefaultUser)),
                   )
@@ -198,10 +201,7 @@ class _TrackCard extends StatelessWidget {
       ),
       PillChip(
         leading: const Icon(Icons.star),
-        text: dividerText([
-          (record.gp.format(fractionDigits: 3)),
-          (record.gpCN.format(fractionDigits: 3)),
-        ]),
+        text: '${record.gp.format(fractionDigits: 3)} / ${record.gpCN.format(fractionDigits: 3)}',
         textStyle: textStyle,
       ),
     ];
@@ -236,7 +236,7 @@ class _TrackCard extends StatelessWidget {
                   for (final unit in record.units)
                     Builder(
                       builder: (context) => PillChip(
-                        text: '${unit.name} Lv.${unit.level}',
+                        text: '${unit.name} Lv.${unit.level.format()}',
                         textStyle: textStyle,
                         backgroundColor: unit.enabled
                             ? null

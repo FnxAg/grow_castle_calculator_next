@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
-import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
@@ -56,7 +55,7 @@ class _SelectUserPageState extends ConsumerState<SelectUserPage>
             final String username = userList[index];
             final user = state.findByUsername(username);
             final String guild = user?.guild ?? '';
-            final isDefaultUser = state.findId(username) == 0;
+            final isDefaultUser = user?.isDefault ?? false;
             return GestureDetector(
               onSecondaryTapUp: (_) => _showUnitSummary(username),
               child: CardTile(
@@ -130,7 +129,7 @@ class _SelectUserPageState extends ConsumerState<SelectUserPage>
                   ],
                 ),
                 onTap: () {
-                  ref.users.setCurrentUser(username);
+                  ref.read(usersProvider.notifier).switchToUser(username);
                   Navigator.pop(context);
                 },
                 onLongPress: () => _showUnitSummary(username),
@@ -223,7 +222,7 @@ class _DeleteUserDialogState extends ConsumerState<_DeleteUserDialog> {
         TextButton(
           onPressed: ready
               ? () {
-                  ref.users.deleteUser(widget.userId);
+                  ref.read(usersProvider.notifier).deleteUser(widget.userId);
                   Navigator.of(context).pop();
                 }
               : null,
@@ -259,8 +258,8 @@ class _AddUserDialogState extends ConsumerState<_AddUserDialog> {
     final username = _userController.text.trim();
     if (username.isNotEmpty) {
       try {
-        ref.users.createUser(username, guild: _guildController.text.trim());
-        ref.users.setCurrentUser(username);
+        ref.read(usersProvider.notifier).createUser(username, guild: _guildController.text.trim());
+        ref.read(usersProvider.notifier).switchToUser(username);
       } catch (e) {
         showTopNotice(
           context,
@@ -351,10 +350,10 @@ class _EditUserDialogState extends ConsumerState<_EditUserDialog> {
         newUsername.isNotEmpty && newUsername != widget.username;
     try {
       if (renamed) {
-        ref.users.renameUser(widget.username, newUsername);
+        ref.read(usersProvider.notifier).renameUser(widget.username, newUsername);
       }
       if (newGuild != oldGuild) {
-        ref.users.setUserGuild(
+        ref.read(usersProvider.notifier).setUserGuild(
           renamed ? newUsername : widget.username,
           newGuild,
         );

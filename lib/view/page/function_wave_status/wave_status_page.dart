@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
+import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/widget/animated_widget/animated_text_switcher.dart';
@@ -107,7 +108,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                   groupValue: user.gameSpeed,
                   onChanged: (value) {
                     if (value != null) {
-                      ref.users.setCurrentUserGameSpeed(value);
+                      ref.read(usersProvider.notifier).update(gameSpeed: value);
                       _expansionCardControllers[ExpansionCardControllerType
                               .gameSpeed]!
                           .collapse();
@@ -141,7 +142,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                   groupValue: user.chronoBonus,
                   onChanged: (value) {
                     if (value != null) {
-                      ref.users.setCurrentUserChronoBonus(value);
+                      ref.read(usersProvider.notifier).update(chronoBonus: value);
                       _expansionCardControllers[ExpansionCardControllerType
                               .chronoBonus]!
                           .collapse();
@@ -168,7 +169,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                     .$2,
               ),
               value: user.horn,
-              onChanged: (value) => ref.users.setCurrentUserHorn(value),
+              onChanged: (value) => ref.read(usersProvider.notifier).update(horn: value),
             ),
             // 30%角：goldenHorn
             SwitchCardTile(
@@ -179,7 +180,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                     .$2,
               ),
               value: user.goldenHorn,
-              onChanged: (value) => ref.users.setCurrentUserGoldenHorn(value),
+              onChanged: (value) => ref.read(usersProvider.notifier).update(goldenHorn: value),
             ),
             // 恶魔号角跳波数：devilHornSkip
             ExpansionCardTile(
@@ -197,7 +198,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                   groupValue: user.devilHornSkip,
                   onChanged: (value) {
                     if (value != null) {
-                      ref.users.setCurrentUserDevilHornSkip(value);
+                      ref.read(usersProvider.notifier).update(devilHornSkip: value);
                       _expansionCardControllers[ExpansionCardControllerType
                               .devilHornSkip]!
                           .collapse();
@@ -231,7 +232,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                   groupValue: user.waveStatus,
                   onChanged: (value) {
                     if (value != null) {
-                      ref.users.setCurrentUserWaveStatus(value);
+                      ref.read(usersProvider.notifier).update(waveStatus: value);
                       _expansionCardControllers[ExpansionCardControllerType
                               .waveStatus]!
                           .collapse();

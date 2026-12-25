@@ -25,7 +25,7 @@ abstract final class WidgetSnapshot {
   static Future<void> _writeQueue = Future<void>.value();
 
   /// 记录当前用户快照。参数均为展示字段：`lastOnline` 为空字符串表示未查询过；
-  /// [isDefault] 为默认用户标记（userId == 0），原生侧据此显示引导态而非联网抓取。
+  /// [isDefault] 为默认用户标记（UserData.isDefault），原生侧据此显示引导态而非联网抓取。
   static void write({
     required String username,
     required int wave,

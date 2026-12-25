@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
+import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
@@ -111,7 +112,7 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
         SwitchCardTile(
           title: Text(applied ? l10n.actionApplied : l10n.actionNotApplied),
           value: applied,
-          onChanged: (value) => ref.users.setApplyFlag(widget.id, value),
+          onChanged: (value) => ref.read(usersProvider.notifier).setApplyFlag(widget.id, value),
         ),
         if (widget.id != 1 && widget.id != 2)
           CardTile(

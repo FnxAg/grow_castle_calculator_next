@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:grow_castle_calculator_next/app.dart';
 import 'package:grow_castle_calculator_next/core/service/backup_service.dart';
 import 'package:grow_castle_calculator_next/data/store/app_settings.dart';
+import 'package:grow_castle_calculator_next/data/store/user_data_repository.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -41,11 +42,11 @@ Future<void> _initializeHive() async {
   await dir.create(recursive: true);
   Hive.init(dir.path);
   for (final name in const [
-    'user_data',
-    'user_meta',
+    UserDataRepository.usersBoxName,
+    UserDataRepository.metaBoxName,
     'app_meta',
     'item_rules',
-    'game_track',
+    UserDataRepository.gameTrackBoxName,
   ]) {
     await Hive.openBox(name);
   }

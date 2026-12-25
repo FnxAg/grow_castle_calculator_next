@@ -11,7 +11,6 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/guild/guild_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
-import 'package:grow_castle_calculator_next/utils/divider.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
@@ -119,15 +118,15 @@ class _HomePageState extends ConsumerState<HomePage>
 
   /// 按当前用户初始化页面状态，挂载时、以及切换用户后调用
   void _loadCurrentUser() {
-    final userId = ref.read(currentUserIdProvider);
+    final isDefault = ref.read(currentUserProvider).isDefault;
     final username = ref.read(currentUsernameProvider);
     final guild = ref.read(currentUserProvider).guild;
     // 榜单大多已在内存里，先同步算出新用户的数据，避免卡片收起再展开
-    if (userId == 0 || !_applyCachedRanks(username, guild)) {
+    if (isDefault || !_applyCachedRanks(username, guild)) {
       _clearRanks();
     }
     _syncAnimations(animate: false);
-    if (userId == 0) {
+    if (isDefault) {
       // 默认用户不查榜单，清理可能残留的加载态
       _loadingRanks = false;
       return;
@@ -409,7 +408,9 @@ class _HomePageState extends ConsumerState<HomePage>
     final l10n = AppLocalizations.of(context);
     final english = context.isCompactUnitEnglish;
     final traditional = context.isTraditionalChineseLocale;
-    final isDefaultUser = ref.watch(currentUserIdProvider) == 0;
+    final isDefaultUser = ref.watch(
+      currentUserProvider.select((u) => u.isDefault),
+    );
     final username = ref.read(currentUsernameProvider);
     final guild = ref.read(currentUserGuildProvider);
     final wave = ref.watch(currentUserWaveProvider);
@@ -627,10 +628,7 @@ class _HomePageState extends ConsumerState<HomePage>
         leading: const Icon(Icons.castle),
         title: Text(l10n.tabFormation),
         subtitle: Text(
-          dividerText([
-            userdata.gp.toStringAsFixed(3),
-            userdata.gpCN.toStringAsFixed(3),
-          ]),
+          '${userdata.gp.toStringAsFixed(3)} / ${userdata.gpCN.toStringAsFixed(3)}'
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openBuildCalc(),
@@ -651,7 +649,7 @@ class _HomePageState extends ConsumerState<HomePage>
         subtitle: Text(
           userdata.waveStatus == WaveStatus.fab
               ? l10n.optionAutoBattleFab
-              : '${userdata.gabBonus.toStringAsFixed(2)}%',
+              : '${userdata.gabBonus.toStringAsFixed(2)}% / ${((userdata.gabBonus / 100 + 1) * 456).toStringAsFixed(2)}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openBonusGold(),

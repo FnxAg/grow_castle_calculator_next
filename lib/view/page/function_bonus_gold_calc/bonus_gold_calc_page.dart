@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
+import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
@@ -158,7 +159,7 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
         title: Text(l10n.actionOverwriteCurrentUserData),
         content: Text(
           l10n.dialogApplyGabBonusContent(
-            ref.read(currentUserGabBonusProvider).format(fractionDigits: 2),
+            ref.read(currentUserProvider.select((u) => u.gabBonus)).format(fractionDigits: 2),
             filled.format(fractionDigits: 2),
           ),
         ),
@@ -170,7 +171,7 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              ref.users.setCurrentUserGabBonus(filled);
+              ref.read(usersProvider.notifier).update(gabBonus: filled);
               showTopNotice(
                 context,
                 message: l10n.snackAppliedGabBonus(
@@ -191,8 +192,8 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
     final english = context.isCompactUnitEnglish;
     final traditional = context.isTraditionalChineseLocale;
     final englishStyle = context.compactEnglishStyle;
-    final username = ref.watch(currentUsernameProvider);
-    final wave = ref.watch(currentUserWaveProvider);
+    final username = ref.watch(currentUserProvider.select((u) => u.username));
+    final wave = ref.watch(currentUserProvider.select((u) => u.wave));
     final isFab = ref.watch(
       currentUserProvider.select((u) => u.waveStatus == WaveStatus.fab),
     );
@@ -351,11 +352,13 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
                           ),
                         ),
                         Tooltip(
-                          message: 'GPH',
+                          message: 'GPW',
                           child: PillChip(
-                            text: ((percent / 100 + 1) * 456).format(fractionDigits: 2),
+                            text: ((percent / 100 + 1) * 456).format(
+                              fractionDigits: 2,
+                            ),
                           ),
-                        )
+                        ),
                       ],
                     ),
                     onTap: () => showTopNotice(
@@ -452,7 +455,9 @@ class _IncomeTile extends StatelessWidget {
             spacing: 2.0,
             children: [
               PillChip(text: '${rate.format(fractionDigits: 2)}%'),
-              PillChip(text: ((rate / 100 + 1) * 456).format(fractionDigits: 2)),
+              PillChip(
+                text: ((rate / 100 + 1) * 456).format(fractionDigits: 2),
+              ),
             ],
           ),
           PopupMenuButton<Action>(

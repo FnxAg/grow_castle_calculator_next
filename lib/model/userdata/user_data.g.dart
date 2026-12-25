@@ -8,6 +8,7 @@ part of 'user_data.dart';
 
 _UserData _$UserDataFromJson(Map<String, dynamic> json) => _UserData(
   username: json['username'] as String,
+  isDefault: json['isDefault'] as bool? ?? false,
   version: (json['version'] as num?)?.toInt() ?? UserData.currentVersion,
   guild: json['guild'] as String? ?? '',
   cardIds:
@@ -85,6 +86,7 @@ _UserData _$UserDataFromJson(Map<String, dynamic> json) => _UserData(
 
 Map<String, dynamic> _$UserDataToJson(_UserData instance) => <String, dynamic>{
   'username': instance.username,
+  'isDefault': instance.isDefault,
   'version': instance.version,
   'guild': instance.guild,
   'cardIds': instance.cardIds,

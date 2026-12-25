@@ -96,7 +96,7 @@ final class UsersProvider extends $NotifierProvider<Users, UsersState> {
   }
 }
 
-String _$usersHash() => r'1b77a724cdaa3c0f3aa2cabed68dd1ca39a7ea05';
+String _$usersHash() => r'5f20d61078c5fa75a73100c79e3cecbe65dbdcf3';
 
 /// 用户数据状态容器
 
@@ -211,7 +211,7 @@ final class LastOnlineByUserProvider
   }
 }
 
-String _$lastOnlineByUserHash() => r'e7658b5354753ba2064966d795847ecc020cd020';
+String _$lastOnlineByUserHash() => r'81a9e96880b418f76a431a4a13645e6ca6661938';
 
 /// 各用户「上次在线」展示串
 

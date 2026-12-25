@@ -1,3 +1,4 @@
+import 'package:grow_castle_calculator_next/data/store/user_data_repository.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 class GameTrackUnit {
@@ -76,13 +77,12 @@ class GameTrackRecord {
 }
 
 class GameTrackStore {
-  static const String boxName = 'game_track';
-  static const String _recordsPrefix = 'user_';
+  static const String boxName = UserDataRepository.gameTrackBoxName;
 
   final Box _box = Hive.box(boxName);
 
   List<GameTrackRecord> getRecords(int userId) {
-    final raw = _box.get('$_recordsPrefix$userId');
+    final raw = _box.get(UserDataRepository.gameTrackKey(userId));
     final records = raw is List
         ? raw
             .whereType<Map>()
@@ -129,13 +129,9 @@ class GameTrackStore {
     await _save(userId, records);
   }
 
-  Future<void> removeUser(int userId) async {
-    await _box.delete('$_recordsPrefix$userId');
-  }
-
   Future<void> _save(int userId, List<GameTrackRecord> records) {
     return _box.put(
-      '$_recordsPrefix$userId',
+      UserDataRepository.gameTrackKey(userId),
       records.map((record) => record.toMap()).toList(),
     );
   }

@@ -8,9 +8,9 @@ import 'package:grow_castle_calculator_next/core/service/backup_service.dart';
 import 'package:grow_castle_calculator_next/core/service/data_archive.dart';
 import 'package:grow_castle_calculator_next/core/service/webdav_backup_client.dart';
 import 'package:grow_castle_calculator_next/data/res/store.dart';
+import 'package:grow_castle_calculator_next/data/store/user_data_repository.dart';
 import 'package:grow_castle_calculator_next/data/store/webdav_config.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
-import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/service_error_l10n.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
@@ -672,12 +672,12 @@ class _ImportSelectionDialog extends StatefulWidget {
 class _ImportUserEntry {
   const _ImportUserEntry({required this.user, required this.conflict});
 
-  final ArchiveUser user;
+  final UserTransfer user;
   final bool conflict;
 }
 
 class _ImportSelectionDialogState extends State<_ImportSelectionDialog> {
-  final Set<int> _selectedUsers = {};
+  final Set<String> _selectedUsers = {};
   bool _includeItemRules = false;
   bool _includeAppSettings = false;
   late final List<_ImportUserEntry> _entries;
@@ -688,14 +688,14 @@ class _ImportSelectionDialogState extends State<_ImportSelectionDialog> {
     final seen = <String>{};
     final entries = <_ImportUserEntry>[];
     final users = widget.contents.users?.values.toList() ?? [];
-    users.sort((a, b) => a.id.compareTo(b.id));
+    users.sort((a, b) => a.normalizedUsername.compareTo(b.normalizedUsername));
     for (final user in users) {
-      final normalized = UsersState.normalize(user.username);
+      final normalized = user.normalizedUsername;
       final conflict =
           widget.localUsernames.contains(normalized) || seen.contains(normalized);
       seen.add(normalized);
       entries.add(_ImportUserEntry(user: user, conflict: conflict));
-      if (!conflict) _selectedUsers.add(user.id);
+      if (!conflict) _selectedUsers.add(normalized);
     }
     _entries = entries;
   }
@@ -707,7 +707,7 @@ class _ImportSelectionDialogState extends State<_ImportSelectionDialog> {
       _selectedUsers.isNotEmpty || _includeItemRules || _includeAppSettings;
 
   ArchiveImportSelection get _selection => ArchiveImportSelection(
-        userIds: {..._selectedUsers},
+        usernames: {..._selectedUsers},
         includeItemRules: _includeItemRules,
         includeAppSettings: _includeAppSettings,
       );
@@ -737,12 +737,12 @@ class _ImportSelectionDialogState extends State<_ImportSelectionDialog> {
                 const SizedBox(height: 4),
                 for (final entry in _entries)
                   CheckboxCardTile(
-                    value: _selectedUsers.contains(entry.user.id),
+                    value: _selectedUsers.contains(entry.user.normalizedUsername),
                     onChanged: (checked) => setState(() {
                       if (checked ?? false) {
-                        _selectedUsers.add(entry.user.id);
+                        _selectedUsers.add(entry.user.normalizedUsername);
                       } else {
-                        _selectedUsers.remove(entry.user.id);
+                        _selectedUsers.remove(entry.user.normalizedUsername);
                       }
                     }),
                     title: Text(entry.user.username),

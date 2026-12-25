@@ -12,6 +12,7 @@ part 'user_data.g.dart';
 abstract class UserData with _$UserData {
   const factory UserData({
     required String username,
+    @Default(false) bool isDefault,
     @Default(UserData.currentVersion) int version,
     @Default('') String guild,
     @Default([1, 2]) List<int> cardIds,
@@ -57,6 +58,9 @@ abstract class UserData with _$UserData {
   static const int currentVersion = 2;
   static const String defaultUsername = 'Default User';
 
+  /// 用户名 / 公会名归一化（大小写不敏感）
+  static String normalizeName(String s) => s.trim().toLowerCase();
+
   static bool isOutdated(Map<dynamic, dynamic> map) =>
       _asInt(map['version'], 1) < currentVersion;
 
@@ -79,6 +83,7 @@ abstract class UserData with _$UserData {
               : const <String, dynamic>{};
           map = <String, dynamic>{
             'username': map['username'] ?? defaultUsername,
+            'isDefault': map['isDefault'] == true,
             'guild': map['guild'] ?? '',
             'cardIds': _intList(info['cardIds']),
             'applyFlags': _boolMap(info['applyFlags']),

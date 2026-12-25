@@ -190,7 +190,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         _firstLoading = false;
         if (!hasContent) {
           _emptyGuild = true;
-          _emptyGuildIsDefaultUser = ref.read(currentUserIdProvider) == 0;
+          _emptyGuildIsDefaultUser = ref.read(currentUserProvider).isDefault;
         }
       });
       return;

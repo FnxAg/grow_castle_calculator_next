@@ -8,7 +8,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:grow_castle_calculator_next/core/calc/gold_income.dart';
 import 'package:grow_castle_calculator_next/core/calc/level_spend_gold.dart';
 import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
@@ -20,6 +20,7 @@ import 'package:grow_castle_calculator_next/data/store/widget_snapshot.dart';
 import 'package:grow_castle_calculator_next/model/userdata/user_data.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+part 'user_data_provider.freezed.dart';
 part 'user_data_provider.g.dart';
 
 /// Hive 网关
@@ -27,34 +28,26 @@ part 'user_data_provider.g.dart';
 UserDataRepository userDataRepository(Ref ref) => UserDataRepository();
 
 /// 全部用户 + 当前用户 id + 下一个可分配 id
-@immutable
-class UsersState {
-  const UsersState({
-    required this.users,
-    required this.currentUserId,
-    required this.nextUserId,
-  });
+@freezed
+abstract class UsersState with _$UsersState {
+  const UsersState._();
 
-  /// userId
-  final Map<int, UserData> users;
-  final int currentUserId;
-
-  /// 下一个可分配的用户 id
-  final int nextUserId;
+  const factory UsersState({
+    required Map<int, UserData> users,
+    required int currentUserId,
+    required int nextUserId,
+  }) = _UsersState;
 
   UserData get currentUser => users[currentUserId]!;
 
   List<String> get usernames => [for (final u in users.values) u.username];
 
-  /// 用户名/公会名归一化
-  static String normalize(String s) => s.trim().toLowerCase();
-
   /// 按归一化用户名查 id，未找到返回 -1
   int findId(String username) {
-    final key = normalize(username);
+    final key = UserData.normalizeName(username);
     var found = -1;
     for (final entry in users.entries) {
-      if (normalize(entry.value.username) == key) {
+      if (UserData.normalizeName(entry.value.username) == key) {
         found = entry.key;
       }
     }
@@ -66,46 +59,6 @@ class UsersState {
     final id = findId(username);
     return id == -1 ? null : users[id];
   }
-
-  UsersState copyWith({
-    Map<int, UserData>? users,
-    int? currentUserId,
-    int? nextUserId,
-  }) {
-    return UsersState(
-      users: users ?? this.users,
-      currentUserId: currentUserId ?? this.currentUserId,
-      nextUserId: nextUserId ?? this.nextUserId,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is UsersState &&
-        _sameUsers(other.users, users) &&
-        other.currentUserId == currentUserId &&
-        other.nextUserId == nextUserId;
-  }
-
-  @override
-  int get hashCode => Object.hash(_usersHash(users), currentUserId, nextUserId);
-
-  /// 用户表比较
-  static bool _sameUsers(Map<int, UserData> a, Map<int, UserData> b) {
-    if (identical(a, b)) return true;
-    if (a.length != b.length) return false;
-    for (final entry in a.entries) {
-      final other = b[entry.key];
-      if (other == null) return false;
-      if (!identical(entry.value, other) && entry.value != other) return false;
-    }
-    return true;
-  }
-
-  static int _usersHash(Map<int, UserData> users) => Object.hashAllUnordered(
-    users.entries.map((e) => Object.hash(e.key, e.value)),
-  );
 }
 
 /// 用户数据状态容器
@@ -183,7 +136,7 @@ class Users extends _$Users {
       seasonWave: user.seasonWave,
       lastOnline: ref.read(lastOnlineByUserProvider)[s.currentUserId] ?? '',
       // 默认用户
-      isDefault: s.currentUserId == 0,
+      isDefault: user.isDefault,
     );
   }
 
@@ -217,169 +170,65 @@ class Users extends _$Users {
   List<int> _withCard(List<int> cardIds, int id) =>
       cardIds.contains(id) ? cardIds : [...cardIds, id];
 
-  // 当前用户跳波参数
+  // 当前用户参数
 
-  GameSpeed getCurrentUserGameSpeed() => state.currentUser.gameSpeed;
-
-  void setCurrentUserGameSpeed(GameSpeed value) {
+  /// 更新当前用户的单字段参数，未传的字段保持不变
+  ///
+  /// wave / seasonWave 变化时立即落盘，其余走防抖；FAB 下金挂收益恒为 0
+  void update({
+    GameSpeed? gameSpeed,
+    ChronoBonus? chronoBonus,
+    bool? horn,
+    bool? goldenHorn,
+    DevilHornSkip? devilHornSkip,
+    WaveStatus? waveStatus,
+    int? infiniteColony,
+    double? gabTime,
+    double? gabBonus,
+    double? tabTime,
+    int? icCooldownSkill,
+    int? icGoldSkill,
+    bool? equipWheel,
+    bool? equipWhip,
+    bool? seasonColony,
+    bool? goldenTree,
+    int? wave,
+    int? seasonWave,
+  }) {
     final u = state.currentUser;
-    if (u.gameSpeed == value) return;
-    _setCurrentUser(u.copyWith(gameSpeed: value), immediate: false);
-  }
-
-  ChronoBonus getCurrentUserChronoBonus() => state.currentUser.chronoBonus;
-
-  void setCurrentUserChronoBonus(ChronoBonus value) {
-    final u = state.currentUser;
-    if (u.chronoBonus == value) return;
-    _setCurrentUser(u.copyWith(chronoBonus: value), immediate: false);
-  }
-
-  bool getCurrentUserHorn() => state.currentUser.horn;
-
-  void setCurrentUserHorn(bool value) {
-    final u = state.currentUser;
-    if (u.horn == value) return;
-    _setCurrentUser(u.copyWith(horn: value), immediate: false);
-  }
-
-  bool getCurrentUserGoldenHorn() => state.currentUser.goldenHorn;
-
-  void setCurrentUserGoldenHorn(bool value) {
-    final u = state.currentUser;
-    if (u.goldenHorn == value) return;
-    _setCurrentUser(u.copyWith(goldenHorn: value), immediate: false);
-  }
-
-  DevilHornSkip getCurrentUserDevilHornSkip() =>
-      state.currentUser.devilHornSkip;
-
-  void setCurrentUserDevilHornSkip(DevilHornSkip value) {
-    final u = state.currentUser;
-    if (u.devilHornSkip == value) return;
-    _setCurrentUser(u.copyWith(devilHornSkip: value), immediate: false);
-  }
-
-  WaveStatus getCurrentUserWaveStatus() => state.currentUser.waveStatus;
-
-  void setCurrentUserWaveStatus(WaveStatus value) {
-    final u = state.currentUser;
-    if (u.waveStatus == value) return;
-    _setCurrentUser(
+    var next = _recalc(
       u.copyWith(
-        waveStatus: value,
-        gabBonus: value == WaveStatus.fab ? 0.0 : u.gabBonus,
+        gameSpeed: gameSpeed ?? u.gameSpeed,
+        chronoBonus: chronoBonus ?? u.chronoBonus,
+        horn: horn ?? u.horn,
+        goldenHorn: goldenHorn ?? u.goldenHorn,
+        devilHornSkip: devilHornSkip ?? u.devilHornSkip,
+        waveStatus: waveStatus ?? u.waveStatus,
+        infiniteColony: infiniteColony ?? u.infiniteColony,
+        gabTime: gabTime ?? u.gabTime,
+        gabBonus: gabBonus ?? u.gabBonus,
+        tabTime: tabTime ?? u.tabTime,
+        icCooldownSkill: icCooldownSkill ?? u.icCooldownSkill,
+        icGoldSkill: icGoldSkill ?? u.icGoldSkill,
+        equipWheel: equipWheel ?? u.equipWheel,
+        equipWhip: equipWhip ?? u.equipWhip,
+        seasonColony: seasonColony ?? u.seasonColony,
+        goldenTree: goldenTree ?? u.goldenTree,
+        wave: wave ?? u.wave,
+        seasonWave: seasonWave ?? u.seasonWave,
       ),
-      immediate: false,
     );
-  }
-
-  // 当前用户收入参数
-
-  int getCurrentUserInfiniteColony() => state.currentUser.infiniteColony;
-
-  void setCurrentUserInfiniteColony(int value) {
-    final u = state.currentUser;
-    if (u.infiniteColony == value) return;
-    _setCurrentUser(u.copyWith(infiniteColony: value), immediate: false);
-  }
-
-  double getCurrentUserGabTime() => state.currentUser.gabTime;
-
-  void setCurrentUserGabTime(double value) {
-    final u = state.currentUser;
-    if (u.gabTime == value) return;
-    _setCurrentUser(u.copyWith(gabTime: value), immediate: false);
-  }
-
-  double getCurrentUserGabBonus() => state.currentUser.gabBonus;
-
-  void setCurrentUserGabBonus(double value) {
-    final u = state.currentUser;
-    if (u.waveStatus == WaveStatus.fab || u.gabBonus == value) return;
-    _setCurrentUser(u.copyWith(gabBonus: value), immediate: false);
-  }
-
-  double getCurrentUserTabTime() => state.currentUser.tabTime;
-
-  void setCurrentUserTabTime(double value) {
-    final u = state.currentUser;
-    if (u.tabTime == value) return;
-    _setCurrentUser(u.copyWith(tabTime: value), immediate: false);
-  }
-
-  int getCurrentUserIcCooldown() => state.currentUser.icCooldownSkill;
-
-  void setCurrentUserIcCooldown(int value) {
-    final u = state.currentUser;
-    if (u.icCooldownSkill == value) return;
-    _setCurrentUser(u.copyWith(icCooldownSkill: value), immediate: false);
-  }
-
-  int getCurrentUserIcGold() => state.currentUser.icGoldSkill;
-
-  void setCurrentUserIcGold(int value) {
-    final u = state.currentUser;
-    if (u.icGoldSkill == value) return;
-    _setCurrentUser(u.copyWith(icGoldSkill: value), immediate: false);
-  }
-
-  bool getCurrentUserEquipWheel() => state.currentUser.equipWheel;
-
-  void setCurrentUserEquipWheel(bool value) {
-    final u = state.currentUser;
-    if (u.equipWheel == value) return;
-    _setCurrentUser(u.copyWith(equipWheel: value), immediate: false);
-  }
-
-  bool getCurrentUserEquipWhip() => state.currentUser.equipWhip;
-
-  void setCurrentUserEquipWhip(bool value) {
-    final u = state.currentUser;
-    if (u.equipWhip == value) return;
-    _setCurrentUser(u.copyWith(equipWhip: value), immediate: false);
-  }
-
-  bool getCurrentUserSeasonColony() => state.currentUser.seasonColony;
-
-  void setCurrentUserSeasonColony(bool value) {
-    final u = state.currentUser;
-    if (u.seasonColony == value) return;
-    _setCurrentUser(u.copyWith(seasonColony: value), immediate: false);
-  }
-
-  bool getCurrentUserGoldenTree() => state.currentUser.goldenTree;
-
-  void setCurrentUserGoldenTree(bool value) {
-    final u = state.currentUser;
-    if (u.goldenTree == value) return;
-    _setCurrentUser(u.copyWith(goldenTree: value), immediate: false);
-  }
-
-  // 当前用户联网查询开关，未启用
-
-  bool getOnlineQuery() => state.currentUser.onlineQuery;
-
-  void setOnlineQuery(int id, bool value) {
-    final u = state.currentUser;
+    if (next.waveStatus == WaveStatus.fab) {
+      next = next.copyWith(gabBonus: 0.0);
+    }
+    if (next == u) return;
     _setCurrentUser(
-      u.copyWith(cardIds: _withCard(u.cardIds, id), onlineQuery: value),
-      immediate: false,
+      next,
+      immediate: next.wave != u.wave || next.seasonWave != u.seasonWave,
     );
   }
 
   // 当前用户卡片
-
-  List<int> getCardIds() => state.currentUser.cardIds;
-
-  bool getApplyFlag(int id) => state.currentUser.applyFlags[id] ?? true;
-
-  String getTextValue(int id) => state.currentUser.textValues[id] ?? '';
-
-  String getNumberValue(int id) => state.currentUser.numberValues[id] ?? '';
-
-  double getCurrentUserUnitGold(int id) =>
-      state.currentUser.unitGold[id] ?? 0.0;
 
   void setApplyFlag(int id, bool value) {
     final u = state.currentUser;
@@ -440,26 +289,6 @@ class Users extends _$Users {
     _setCurrentUser(_recalc(updated), immediate: false);
   }
 
-  // 当前用户波数
-
-  int getCurrentUserWave() => state.currentUser.wave;
-
-  void setUserWave(int wave) {
-    _setCurrentUser(
-      _recalc(state.currentUser.copyWith(wave: wave)),
-      immediate: true,
-    );
-  }
-
-  int getCurrentUserSeasonWave() => state.currentUser.seasonWave;
-
-  void setCurrentUserSeasonWave(int seasonWave) {
-    _setCurrentUser(
-      _recalc(state.currentUser.copyWith(seasonWave: seasonWave)),
-      immediate: true,
-    );
-  }
-
   /// 调整卡片顺序
   void reorderCard(int oldIndex, int newIndex) {
     final ids = [...state.currentUser.cardIds];
@@ -491,88 +320,6 @@ class Users extends _$Users {
     _writeWidgetSnapshot();
   }
 
-  // 用户身份与跨用户读取
-
-  int getCurrentUserId() => state.currentUserId;
-
-  String getCurrentUsername() => state.currentUser.username;
-
-  String getCurrentUserGuild() => state.currentUser.guild;
-
-  // ignore: riverpod_lint/avoid_public_notifier_properties
-  /// 当前用户的完整数据快照
-  Map<String, dynamic> get currentUserData => state.currentUser.toJson();
-
-  List<String> getAllUsernames() => state.usernames;
-
-  /// 获取用户 ID
-  int getUserId(String username) => state.findId(username);
-
-  /// 获取指定用户的完整数据，不存在返回 null
-  UserData? getUserData(String username) => state.findByUsername(username);
-
-  String getUserGuild(String username) {
-    final u = state.findByUsername(username);
-    if (u == null) {
-      throw ArgumentError('User not found');
-    }
-    return u.guild;
-  }
-
-  int getUserWave(String username) {
-    final u = state.findByUsername(username);
-    if (u == null) {
-      throw ArgumentError('User not found');
-    }
-    return u.wave;
-  }
-
-  int getUserSeasonWave(String username) {
-    final u = state.findByUsername(username);
-    if (u == null) {
-      throw ArgumentError('User not found');
-    }
-    return u.seasonWave;
-  }
-
-  double getUserTotalGold(String username) {
-    final u = state.findByUsername(username);
-    if (u == null) {
-      throw ArgumentError('User not found');
-    }
-    return u.totalGold;
-  }
-
-  /// 指定用户的理论 WPH
-  int getUserTheoreticalWph(String username) {
-    final u = state.findByUsername(username);
-    if (u == null) {
-      throw ArgumentError('User not found');
-    }
-    return getWph(
-      devilHornSkip: u.devilHornSkip,
-      waveStatus: u.waveStatus,
-      gameSpeed: u.gameSpeed,
-      chronoBonus: u.chronoBonus,
-      equipHorn: u.horn,
-      equipGoldenHorn: u.goldenHorn,
-    ).round();
-  }
-
-  /// 指定用户的真实 WPH / RWPH
-  int getUserRwph(String username) {
-    final u = state.findByUsername(username);
-    if (u == null) {
-      throw ArgumentError('User not found');
-    }
-    return getRwph(
-      gameSpeed: u.gameSpeed,
-      chronoBonus: u.chronoBonus,
-      equipHorn: u.horn,
-      equipGoldenHorn: u.goldenHorn,
-    ).round();
-  }
-
   // 多用户增删改切
 
   /// 设置指定用户的公会
@@ -584,7 +331,7 @@ class Users extends _$Users {
     final user = state.users[userId];
     // 公会名大小写不敏感
     if (user == null ||
-        UsersState.normalize(user.guild) == UsersState.normalize(guild)) {
+        UserData.normalizeName(user.guild) == UserData.normalizeName(guild)) {
       return;
     }
     final updated = user.copyWith(guild: guild);
@@ -616,13 +363,14 @@ class Users extends _$Users {
     _persistMeta();
   }
 
-  /// 删除用户，0 号默认用户受保护，删除当前用户时回落到默认用户
+  /// 删除用户，默认用户受保护，删除当前用户时回落到默认用户
   void deleteUser(String username) {
     final userId = state.findId(username);
     if (userId == -1) {
       throw ArgumentError('User not found');
     }
-    if (userId == 0) {
+    final isDefaultUser = state.users[userId]?.isDefault ?? true;
+    if (isDefaultUser || userId == UserDataRepository.defaultUserId) {
       throw ArgumentError('Default user cannot be deleted');
     }
     if (state.currentUserId == userId) {
@@ -633,8 +381,9 @@ class Users extends _$Users {
       _saveDebounce = null;
     }
     state = state.copyWith(users: {...state.users}..remove(userId));
-    ref.read(userDataRepositoryProvider).deleteUser(userId);
-    GameTrackStore().removeUser(userId);
+    // 用户数据、游戏轨迹与展示缓存一起清理
+    unawaited(ref.read(userDataRepositoryProvider).deleteUser(userId));
+    ref.read(lastOnlineByUserProvider.notifier).remove(userId);
     _persistMeta();
   }
 
@@ -643,18 +392,26 @@ class Users extends _$Users {
     _saveDebounce?.cancel();
     _saveDebounce = null;
     var users = state.users;
-    if (!users.containsKey(0)) {
-      final defaultUser = UserData(username: UserData.defaultUsername);
-      users = {...users, 0: defaultUser};
-      ref.read(userDataRepositoryProvider).writeUser(0, defaultUser);
+    if (!users.containsKey(UserDataRepository.defaultUserId)) {
+      final defaultUser = UserData(
+        username: UserData.defaultUsername,
+        isDefault: true,
+      );
+      users = {...users, UserDataRepository.defaultUserId: defaultUser};
+      ref
+          .read(userDataRepositoryProvider)
+          .writeUser(UserDataRepository.defaultUserId, defaultUser);
     }
-    state = state.copyWith(users: users, currentUserId: 0);
+    state = state.copyWith(
+      users: users,
+      currentUserId: UserDataRepository.defaultUserId,
+    );
     _persistMeta();
     _writeWidgetSnapshot();
   }
 
   /// 切换用户
-  void setCurrentUser(String username) {
+  void switchToUser(String username) {
     if (username.isEmpty) {
       throw ArgumentError('Username cannot be empty');
     }
@@ -681,17 +438,17 @@ class Users extends _$Users {
     if (userId == -1) {
       throw ArgumentError('Old user not found');
     }
-    if (userId == 0 && newUsername != UserData.defaultUsername) {
+    final user = state.users[userId];
+    if (user == null) {
+      throw ArgumentError('User data not found');
+    }
+    if (user.isDefault && newUsername != UserData.defaultUsername) {
       throw ArgumentError('Default user cannot be renamed');
     }
     // 大小写不敏感去重，禁止重名
     final existingId = state.findId(newUsername);
     if (existingId != -1 && existingId != userId) {
       throw ArgumentError('New username already exists (case-insensitive)');
-    }
-    final user = state.users[userId];
-    if (user == null) {
-      throw ArgumentError('User data not found');
     }
     // 重命名前先落盘
     flush();
@@ -716,6 +473,8 @@ class Users extends _$Users {
       currentUserId: snapshot.currentUserId,
       nextUserId: snapshot.nextUserId,
     );
+    // 整体替换后旧 id 的上次在线展示串已失效
+    ref.invalidate(lastOnlineByUserProvider);
     ref.read(dataVersionProvider.notifier).bump();
   }
 
@@ -797,31 +556,6 @@ class Users extends _$Users {
       ),
     );
   }
-
-  // 每日收入
-
-  /// 当前用户每日收入分项
-  ({double colony, double autoBattle, double other, double total})
-  getCurrentUserDailyIncomeBreakdown() {
-    final u = state.currentUser;
-    return getDailyIncomeBreakdown(
-      wave: u.wave,
-      gameSpeed: u.gameSpeed,
-      chronoBonus: u.chronoBonus,
-      equipHorn: u.horn,
-      equipGoldenHorn: u.goldenHorn,
-      infiniteColony: u.infiniteColony,
-      icCooldownSkill: u.icCooldownSkill,
-      icGoldSkill: u.icGoldSkill,
-      equipWheel: u.equipWheel,
-      equipWhip: u.equipWhip,
-      gabTime: u.gabTime,
-      gabBonus: u.gabBonus,
-      tabTime: u.tabTime,
-      seasonColony: u.seasonColony,
-      goldenTree: u.goldenTree,
-    );
-  }
 }
 
 /// 数据整体替换计数
@@ -841,5 +575,10 @@ class LastOnlineByUser extends _$LastOnlineByUser {
 
   void setFor(int userId, String value) {
     state = {...state, userId: value};
+  }
+
+  void remove(int userId) {
+    if (!state.containsKey(userId)) return;
+    state = {...state}..remove(userId);
   }
 }

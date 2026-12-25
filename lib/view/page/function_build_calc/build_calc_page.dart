@@ -1,6 +1,7 @@
 import 'package:grow_castle_calculator_next/core/calc/gold_income.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
+import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/page/function_build_calc/widget/formation_listtile.dart';
@@ -36,7 +37,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
       final c = TextEditingController(
         text: ref.read(currentUserProvider).numberValues[id] ?? '',
       );
-      c.addListener(() => ref.users.setNumberValue(id, c.text));
+      c.addListener(() => ref.read(usersProvider.notifier).setNumberValue(id, c.text));
       return c;
     });
   }
@@ -46,7 +47,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
       final c = TextEditingController(
         text: ref.read(currentUserProvider).textValues[id] ?? '',
       );
-      c.addListener(() => ref.users.setTextValue(id, c.text));
+      c.addListener(() => ref.read(usersProvider.notifier).setTextValue(id, c.text));
       return c;
     });
   }
@@ -91,7 +92,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
     _textFocusNodes.remove(id)?.dispose();
     _numberControllers.remove(id)?.dispose();
     _textControllers.remove(id)?.dispose();
-    ref.users.removeCard(id);
+    ref.read(usersProvider.notifier).removeCard(id);
   }
 
   /// 切换用户：先丢弃上一个用户的输入缓存，重建后按新用户取值
@@ -109,7 +110,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
       IconButton(
         icon: const Icon(Icons.add),
         tooltip: l10n.tooltipAddEntry,
-        onPressed: () => ref.users.addNewCard(),
+        onPressed: () => ref.read(usersProvider.notifier).addNewCard(),
       ),
     ];
 
@@ -146,7 +147,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
             },
             onReorderItem: (oldIndex, newIndex) {
               FocusManager.instance.primaryFocus?.unfocus();
-              ref.users.reorderCard(oldIndex, newIndex);
+              ref.read(usersProvider.notifier).reorderCard(oldIndex, newIndex);
             },
             itemBuilder: (context, index) {
               final id = cardIds[index];
