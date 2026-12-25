@@ -772,22 +772,24 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
 }
 
 /// 装备词条编辑路由（路径相对 item-comparer）
-GoRoute buildItemComparerEquipRoute() => GoRoute(
-  path: RouteSegments.itemComparerEquipIndexPattern,
-  redirect: (context, state) {
-    final index = int.tryParse(state.pathParameters['index'] ?? '');
-    return (index == null || state.extra is! List<_LineInput>)
-        ? AppRoutes.itemComparer
-        : null;
-  },
-  builder: (context, state) {
-    final index = int.parse(state.pathParameters['index']!);
-    return _EquipEditPage(
-      title: AppLocalizations.of(context).labelEquipPiece(index + 1),
-      lines: state.extra! as List<_LineInput>,
+GoRoute buildItemComparerEquipRoute(GlobalKey<NavigatorState> parentNavigatorKey) =>
+    GoRoute(
+      path: RouteSegments.itemComparerEquipIndexPattern,
+      parentNavigatorKey: parentNavigatorKey,
+      redirect: (context, state) {
+        final index = int.tryParse(state.pathParameters['index'] ?? '');
+        return (index == null || state.extra is! List<_LineInput>)
+            ? AppRoutes.itemComparer
+            : null;
+      },
+      builder: (context, state) {
+        final index = int.parse(state.pathParameters['index']!);
+        return _EquipEditPage(
+          title: AppLocalizations.of(context).labelEquipPiece(index + 1),
+          lines: state.extra! as List<_LineInput>,
+        );
+      },
     );
-  },
-);
 
 /// 编辑一件装备的词条：三组词条常驻，未选择的组不参与计算
 class _EquipEditPage extends StatefulWidget {

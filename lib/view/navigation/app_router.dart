@@ -44,6 +44,8 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
     navigatorKey: appRootNavigatorKey,
     initialLocation: initialLocation,
     routes: <RouteBase>[
+      // 分支内只保留根页；其余子路由均以 parentNavigatorKey 挂到根 Navigator
+      // 全屏展示（盖住侧栏/底栏），各分支仍保留自己的路径前缀。
       StatefulShellRoute(
         builder: (context, state, navigationShell) => ShellScaffold(
           navigationShell: navigationShell,
@@ -96,6 +98,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                 routes: <RouteBase>[
                   GoRoute(
                     path: RouteSegments.rankingKindPattern,
+                    parentNavigatorKey: appRootNavigatorKey,
                     redirect: (context, state) =>
                         _rankingKindOf(state) == null ? AppRoutes.tools : null,
                     builder: (context, state) =>
@@ -103,6 +106,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                     routes: <RouteBase>[
                       GoRoute(
                         path: RouteSegments.chart,
+                        parentNavigatorKey: appRootNavigatorKey,
                         builder: (context, state) => RankingChartPage(
                           kind: _rankingKindOf(state)!,
                           date: AppRoutes.parseDate(
@@ -114,6 +118,7 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                   ),
                   GoRoute(
                     path: RouteSegments.search,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const SearchPage(),
                   ),
                   _playerRoute(),
@@ -121,29 +126,36 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                   _guildWphRoute(),
                   GoRoute(
                     path: RouteSegments.quickCalc,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const QuickCalculationPage(),
                   ),
                   GoRoute(
                     path: RouteSegments.dragonSimulator,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const DragonSimulatorPage(),
                     routes: <RouteBase>[
                       GoRoute(
                         path: RouteSegments.itemRules,
+                        parentNavigatorKey: appRootNavigatorKey,
                         builder: (context, state) => const ItemRuleEditPage(),
                         routes: <RouteBase>[
-                          buildNewItemRuleRoute(),
-                          buildEditItemRuleRoute(),
+                          buildNewItemRuleRoute(appRootNavigatorKey),
+                          buildEditItemRuleRoute(appRootNavigatorKey),
                         ],
                       ),
                     ],
                   ),
                   GoRoute(
                     path: RouteSegments.itemComparer,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const ItemComparerPage(),
-                    routes: <RouteBase>[buildItemComparerEquipRoute()],
+                    routes: <RouteBase>[
+                      buildItemComparerEquipRoute(appRootNavigatorKey),
+                    ],
                   ),
                   GoRoute(
                     path: RouteSegments.bestLine,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const BestLineCalcPage(),
                   ),
                 ],
@@ -161,14 +173,17 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                 routes: <RouteBase>[
                   GoRoute(
                     path: RouteSegments.users,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const SelectUserPage(),
                   ),
                   GoRoute(
                     path: RouteSegments.backup,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const BackupPage(),
                   ),
                   GoRoute(
                     path: RouteSegments.about,
+                    parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const AboutPage(),
                   ),
                   _playerRoute(),
@@ -204,59 +219,70 @@ RankingKind? _rankingKindOf(GoRouterState state) =>
 List<RouteBase> _functionRoutes() => <RouteBase>[
   GoRoute(
     path: RouteSegments.buildCalc,
+    parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const BuildCalcPage(),
   ),
   GoRoute(
     path: RouteSegments.waveStatus,
+    parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const WaveStatusPage(),
   ),
   GoRoute(
     path: RouteSegments.bonusGold,
+    parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const BonusGoldCalcPage(),
   ),
   GoRoute(
     path: RouteSegments.income,
+    parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const IncomePage(),
   ),
   GoRoute(
     path: RouteSegments.icBreakEvenTime,
+    parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const IcBreakEvenTimePage(),
   ),
   GoRoute(
     path: RouteSegments.incomeTrend,
+    parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const IncomeTrendPage(),
   ),
   GoRoute(
     path: RouteSegments.gameTrack,
+    parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const GameTrackPage(),
     routes: <RouteBase>[
       GoRoute(
         path: RouteSegments.chart,
+        parentNavigatorKey: appRootNavigatorKey,
         builder: (context, state) => const GameTrackChartPage(),
       ),
     ],
   ),
 ];
 
-/// 通用详情：每个分支各注册一份，按当前位置归属
+/// 通用详情：各分支保留同名路由匹配各自路径前缀，页面在根 Navigator 全屏展示
 GoRoute _playerRoute() => GoRoute(
   path: RouteSegments.playerDetailNamePattern,
+  parentNavigatorKey: appRootNavigatorKey,
   builder: (context, state) =>
       PlayerDetailPage(playerName: state.pathParameters['name']!),
 );
 
-/// 通用详情：每个分支各注册一份，按当前位置归属
+/// 通用详情：各分支保留同名路由匹配各自路径前缀，页面在根 Navigator 全屏展示
 GoRoute _guildDetailRoute() => GoRoute(
   path: RouteSegments.guildDetailNamePattern,
+  parentNavigatorKey: appRootNavigatorKey,
   builder: (context, state) => GuildDetailPage(
     guildName: state.pathParameters['name']!,
     initialDate: AppRoutes.parseDate(state.uri.queryParameters['date']),
   ),
 );
 
-/// 公会波速：每个分支各注册一份，按当前位置归属
+/// 公会波速：各分支保留同名路由匹配各自路径前缀，页面在根 Navigator 全屏展示
 GoRoute _guildWphRoute() => GoRoute(
   path: RouteSegments.guildWphNamePattern,
+  parentNavigatorKey: appRootNavigatorKey,
   builder: (context, state) =>
       GuildWphPage(guildName: state.pathParameters['name']!),
 );

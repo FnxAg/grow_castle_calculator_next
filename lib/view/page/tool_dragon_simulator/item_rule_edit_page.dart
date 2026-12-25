@@ -53,20 +53,24 @@ UserHighlightRule? _findRule(String? id) {
 }
 
 /// 新增规则路由（路径相对 rules 页）
-GoRoute buildNewItemRuleRoute() => GoRoute(
-  path: RouteSegments.newItemRule,
-  builder: (context, state) => const _RuleFormPage(),
-);
+GoRoute buildNewItemRuleRoute(GlobalKey<NavigatorState> parentNavigatorKey) =>
+    GoRoute(
+      path: RouteSegments.newItemRule,
+      parentNavigatorKey: parentNavigatorKey,
+      builder: (context, state) => const _RuleFormPage(),
+    );
 
 /// 编辑规则路由（路径相对 rules 页）
-GoRoute buildEditItemRuleRoute() => GoRoute(
-  path: RouteSegments.editItemRuleIdPattern,
-  redirect: (context, state) => _findRule(state.pathParameters['id']) == null
-      ? AppRoutes.itemRules
-      : null,
-  builder: (context, state) =>
-      _RuleFormPage(initial: _findRule(state.pathParameters['id'])),
-);
+GoRoute buildEditItemRuleRoute(GlobalKey<NavigatorState> parentNavigatorKey) =>
+    GoRoute(
+      path: RouteSegments.editItemRuleIdPattern,
+      parentNavigatorKey: parentNavigatorKey,
+      redirect: (context, state) => _findRule(state.pathParameters['id']) == null
+          ? AppRoutes.itemRules
+          : null,
+      builder: (context, state) =>
+          _RuleFormPage(initial: _findRule(state.pathParameters['id'])),
+    );
 
 /// 高亮规则管理页：查看、新增、编辑、删除用户自定义高亮规则
 class ItemRuleEditPage extends StatelessWidget {

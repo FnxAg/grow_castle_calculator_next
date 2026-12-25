@@ -31,7 +31,7 @@ extension AppNavigator on BuildContext {
 
   void openGameTrackChart() => appRouter.push(AppRoutes.gameTrackChart);
 
-  // 通用详情：留在当前分支
+  // 通用详情：路径归属当前分支，页面在根 Navigator 全屏展示
   void openPlayerDetail(String name) =>
       appRouter.push(AppRoutes.player(currentBranchRoot, name));
 
