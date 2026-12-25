@@ -231,11 +231,37 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
                 RadioGroup<WaveStatus>(
                   groupValue: user.waveStatus,
                   onChanged: (value) {
-                    if (value != null) {
+                    void update() {
                       ref.read(usersProvider.notifier).update(waveStatus: value);
                       _expansionCardControllers[ExpansionCardControllerType
                               .waveStatus]!
                           .collapse();
+                    }
+                    if (value != null) {
+                      if (value == WaveStatus.fab) {
+                        showDialog(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(l10n.dialogWarning),
+                            content: Text('${l10n.gabBonus} -> 0%\nGPW -> 456'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: Text(l10n.actionCancel),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  update();
+                                  Navigator.of(context).pop();
+                                },
+                                child: Text(l10n.actionConfirm),
+                              ),
+                            ],
+                          ),
+                        );
+                      } else {
+                        update();
+                      }
                     }
                   },
                   child: Column(
