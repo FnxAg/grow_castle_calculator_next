@@ -959,5 +959,6 @@
   "labelIncome": "收入",
   "labelSeasonRankReward": "赛季排名奖励（红水晶）",
   "labelGuildRankReward": "公会排名奖励（宝箱）",
-  "labelHellModeRankReward": "无尽排名奖励（红水晶）"
+  "labelHellModeRankReward": "无尽排名奖励（红水晶）",
+  "toolCdCalculator": "CD 计算器"
 }

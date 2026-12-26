@@ -454,5 +454,6 @@
   "labelIncome": "Income",
   "labelSeasonRankReward": "Season rank reward (Red Crystal)",
   "labelGuildRankReward": "Guild rank reward (Item Box)",
-  "labelHellModeRankReward": "Hell mode rank reward (Red Crystal)"
+  "labelHellModeRankReward": "Hell mode rank reward (Red Crystal)",
+  "toolCdCalculator": "CD Calculator"
 }

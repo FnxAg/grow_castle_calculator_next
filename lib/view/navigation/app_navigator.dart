@@ -65,6 +65,8 @@ extension AppNavigator on BuildContext {
 
   void openBestLine() => appRouter.push(AppRoutes.bestLine);
 
+  void openCdCalculator() => appRouter.push(AppRoutes.cdCalculator);
+
   void openUserManagement() => appRouter.push(AppRoutes.users);
 
   void openBackup() => appRouter.push(AppRoutes.backup);

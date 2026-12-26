@@ -72,6 +72,15 @@ class ToolsPage extends StatelessWidget {
               context.openBestLine();
             },
           ),
+          CardTile(
+            leading: const Icon(Icons.timer_outlined),
+            title: Text(l10n.toolCdCalculator),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              context.openCdCalculator();
+            },
+          ),
         ],
       ),
     );

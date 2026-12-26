@@ -1517,6 +1517,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get labelHellModeRankReward => '无尽排名奖励（红水晶）';
+
+  @override
+  String get toolCdCalculator => 'CD 计算器';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3031,4 +3034,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get labelHellModeRankReward => '無盡排名獎勵（紅水晶）';
+
+  @override
+  String get toolCdCalculator => 'CD 計算器';
 }

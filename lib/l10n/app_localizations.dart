@@ -2783,6 +2783,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'无尽排名奖励（红水晶）'**
   String get labelHellModeRankReward;
+
+  /// No description provided for @toolCdCalculator.
+  ///
+  /// In zh, this message translates to:
+  /// **'CD 计算器'**
+  String get toolCdCalculator;
 }
 
 class _AppLocalizationsDelegate

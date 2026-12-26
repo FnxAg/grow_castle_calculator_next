@@ -33,6 +33,7 @@ abstract final class RouteSegments {
   static const itemComparerEquip = 'equip';
   static const itemComparerEquipIndexPattern = '$itemComparerEquip/:index';
   static const bestLine = 'best-line';
+  static const cdCalculator = 'cd-calculator';
 
   // 设置
   static const users = 'users';
@@ -84,6 +85,7 @@ abstract final class AppRoutes {
   static String itemComparerEquip(int index) =>
       '$itemComparer/${RouteSegments.itemComparerEquip}/$index';
   static const bestLine = '$tools/${RouteSegments.bestLine}';
+  static const cdCalculator = '$tools/${RouteSegments.cdCalculator}';
 
   // 设置
   static const users = '$settings/${RouteSegments.users}';

@@ -1616,4 +1616,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelHellModeRankReward => 'Hell mode rank reward (Red Crystal)';
+
+  @override
+  String get toolCdCalculator => 'CD Calculator';
 }

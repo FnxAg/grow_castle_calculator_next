@@ -18,6 +18,7 @@ import 'package:grow_castle_calculator_next/view/page/setting_about/about_page.d
 import 'package:grow_castle_calculator_next/view/page/setting_backup/backup_page.dart';
 import 'package:grow_castle_calculator_next/view/page/tool/tools_page.dart';
 import 'package:grow_castle_calculator_next/view/page/tool_best_line_calc/best_line_calc_page.dart';
+import 'package:grow_castle_calculator_next/view/page/tool_cd_calculator/cd_calculator_page.dart';
 import 'package:grow_castle_calculator_next/view/page/tool_dragon_simulator/dragon_simulator_page.dart';
 import 'package:grow_castle_calculator_next/view/page/tool_dragon_simulator/item_rule_edit_page.dart';
 import 'package:grow_castle_calculator_next/view/page/tool_item_comparer/item_comparer_page.dart';
@@ -157,6 +158,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.home}) {
                     path: RouteSegments.bestLine,
                     parentNavigatorKey: appRootNavigatorKey,
                     builder: (context, state) => const BestLineCalcPage(),
+                  ),
+                  GoRoute(
+                    path: RouteSegments.cdCalculator,
+                    parentNavigatorKey: appRootNavigatorKey,
+                    builder: (context, state) => const CdCalculatorPage(),
                   ),
                 ],
               ),
