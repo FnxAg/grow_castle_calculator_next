@@ -44,7 +44,7 @@ class _AboutPageState extends State<AboutPage> {
             CardTile(
               leading: const Icon(Icons.info_outline),
               title: Text(l10n.aboutAdaptedVersion),
-              subtitle: const Text('v1.51.10'),
+              subtitle: const Text('v1.51.12'),
             ),
             CardTile(
               leading: const Icon(Icons.menu_book_outlined),

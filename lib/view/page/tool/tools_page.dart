@@ -73,8 +73,8 @@ class ToolsPage extends StatelessWidget {
             },
           ),
           CardTile(
-            leading: const Icon(Icons.timer_outlined),
-            title: Text(l10n.toolCdCalculator),
+            leading: const Icon(Icons.hourglass_bottom),
+            title: Text('${l10n.toolCdCalculator} (Beta Ver.)'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
               FocusManager.instance.primaryFocus?.unfocus();
