@@ -410,13 +410,16 @@ class _CdCalculatorPageState extends State<CdCalculatorPage> {
                     _paddingHeight = size.height;
                   });
                 },
-                child: CardTile(
-                  cardType: CardType.glass,
-                  title: AnimatedTextSwitcher(
-                    child: Text(resultText, key: ValueKey(resultText)),
-                  ),
-                  subtitle: AnimatedTextSwitcher(
-                    child: Text(detailText, key: ValueKey(detailText)),
+                child: Padding(
+                  padding: UIs.padding,
+                  child: CardTile(
+                    cardType: CardType.glass,
+                    title: AnimatedTextSwitcher(
+                      child: Text(resultText, key: ValueKey(resultText)),
+                    ),
+                    subtitle: AnimatedTextSwitcher(
+                      child: Text(detailText, key: ValueKey(detailText)),
+                    ),
                   ),
                 ),
               ),

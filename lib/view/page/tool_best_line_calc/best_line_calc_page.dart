@@ -218,7 +218,7 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
       body: SafeArea(
         top: false,
         child: ListView.builder(
-          padding: UIs.padding,
+          padding: UIs.padding.copyWith(bottom: 24.0),
           itemCount: ranked.length + 2,
           itemBuilder: (context, index) {
             if (index == 0) {

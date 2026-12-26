@@ -275,7 +275,7 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
           Positioned.fill(
             child: ListView(
               controller: _scrollController,
-              padding: UIs.padding,
+              padding: UIs.padding.copyWith(bottom: 24.0),
               children: <Widget>[
                 if (dataExists) ...[
                   for (final group in _wphHistory!) ...[
@@ -292,7 +292,6 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
-                  const SizedBox(height: 32.0),
                 ],
               ],
             ),

@@ -325,7 +325,7 @@ class _RankingPageState extends ConsumerState<RankingPage> {
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView.builder(
-        padding: UIs.padding.copyWith(bottom: 8.0),
+        padding: UIs.padding.copyWith(bottom: 24.0),
         itemCount: rows.length,
         itemBuilder: (context, index) {
           final row = rows[index];

@@ -508,7 +508,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
       onRefresh: _refresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: UIs.padding,
+        padding: UIs.padding.copyWith(bottom: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -615,7 +615,7 @@ class _HomePageState extends ConsumerState<HomePage>
           // 窄屏
           if (!context.hasSidebar) {
             return ListView(
-              padding: UIs.padding,
+              padding: UIs.padding.copyWith(bottom: 24),
               children: [
                 Column(children: [...cardList, ...functionEntries]),
               ],

@@ -855,7 +855,7 @@ class _EquipEditPageState extends State<_EquipEditPage> {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: UIs.padding.copyWith(bottom: 8.0),
+          padding: UIs.padding.copyWith(bottom: 24.0),
           children: [
             for (var i = 0; i < _drafts.length; i++)
               _buildLineGroup(i, _drafts[i]),
