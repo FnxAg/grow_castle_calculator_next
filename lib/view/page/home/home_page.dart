@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
-import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
-import 'package:grow_castle_calculator_next/core/src/ranking/ranking_milestones.dart';
-import 'package:grow_castle_calculator_next/core/src/reward/reward.dart';
+import 'package:grow_castle_calculator_next/core/src/ranking/ranking_kind.dart';
 import 'package:grow_castle_calculator_next/icon/box.dart';
 import 'package:grow_castle_calculator_next/icon/crystal.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/guild/guild_provider.dart';
+import 'package:grow_castle_calculator_next/provider/ranking/home_ranking_provider.dart';
+import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
@@ -54,31 +54,6 @@ class _HomePageState extends ConsumerState<HomePage>
   static const Duration _queryCooldown = Duration(seconds: 5);
   DateTime? _lastQueryAt;
   bool _querying = false;
-  bool _loadingRanks = false;
-
-  int? _playerRank;
-  int? _hellRank;
-  int? _guildRank;
-  int? _playerGapPrev;
-  String? _playerPrevName;
-  int? _playerGapNext;
-  String? _playerNextName;
-  int? _hellGapPrev;
-  String? _hellPrevName;
-  int? _hellGapNext;
-  String? _hellNextName;
-  int? _guildGapPrev;
-  String? _guildPrevName;
-  int? _guildGapNext;
-  String? _guildNextName;
-  int? _hellScore;
-  Map<int, RankMilestone>? _playerMilestones;
-  Map<int, RankMilestone>? _hellMilestones;
-  Map<int, RankMilestone>? _guildMilestones;
-  int _redCrystalFromPlayerRank = 0;
-  int _redCrystalFromHellModeRank = 0;
-  int _crystalReward = 0;
-  int _boxReward = 0;
 
   @override
   void initState() {
@@ -100,9 +75,13 @@ class _HomePageState extends ConsumerState<HomePage>
     };
     ref.listenManual(userReloadSignalProvider, (_, _) {
       if (!mounted) return;
-      _loadCurrentUser();
+      _autoQueryCurrentUser();
     });
-    _loadCurrentUser();
+    _autoQueryCurrentUser();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _syncAnimations(ref.read(homeRankingProvider), animate: false);
+    });
   }
 
   @override
@@ -116,148 +95,29 @@ class _HomePageState extends ConsumerState<HomePage>
     super.dispose();
   }
 
-  /// 按当前用户初始化页面状态，挂载时、以及切换用户后调用
-  void _loadCurrentUser() {
+  /// 应用启动/切换用户时静默查询当前用户波数
+  void _autoQueryCurrentUser() {
     final isDefault = ref.read(currentUserProvider).isDefault;
+    if (isDefault) return;
     final username = ref.read(currentUsernameProvider);
-    final guild = ref.read(currentUserProvider).guild;
-    // 榜单大多已在内存里，先同步算出新用户的数据，避免卡片收起再展开
-    if (isDefault || !_applyCachedRanks(username, guild)) {
-      _clearRanks();
-    }
-    _syncAnimations(animate: false);
-    if (isDefault) {
-      // 默认用户不查榜单，清理可能残留的加载态
-      _loadingRanks = false;
-      return;
-    }
-    // 从榜单 TTL 缓存重新推导排名
-    _loadRanks();
-    // 应用启动时静默查询当前用户波数
     if (_autoQueriedUsers.add(username)) {
       _performQuery(silent: true);
     }
   }
 
-  /// 用内存中的榜单同步计算排名；数据不全时返回 false
-  bool _applyCachedRanks(String username, String guild) {
-    final players = RankingCache.cachedPlayerRanking;
-    final hell = RankingCache.cachedHellRanking;
-    final guilds = RankingCache.cachedGuildRanking;
-    if (players == null ||
-        hell == null ||
-        (guild.isNotEmpty && guilds == null)) {
-      return false;
-    }
-    _applyRanks(username, guild, players, hell, guilds);
-    return true;
-  }
-
-  /// 按榜单结果更新排名、名次差与奖励
-  void _applyRanks(
-    String username,
-    String guild,
-    Object? players,
-    Object? hell,
-    Object? guilds,
-  ) {
-    final lower = username.toLowerCase();
-    final guildLower = guild.toLowerCase();
-    _playerRank = null;
-    _playerGapPrev = null;
-    _playerPrevName = null;
-    _playerGapNext = null;
-    _playerNextName = null;
-    if (players is SeasonQueryResult<RankInfo>) {
-      final found = _findRank(players.items, lower);
-      _playerRank = found?.rank;
-      _playerGapPrev = found?.gapPrev;
-      _playerPrevName = found?.prevName;
-      _playerGapNext = found?.gapNext;
-      _playerNextName = found?.nextName;
-    }
-    _hellRank = null;
-    _hellGapPrev = null;
-    _hellPrevName = null;
-    _hellGapNext = null;
-    _hellNextName = null;
-    _hellScore = null;
-    if (hell is SeasonQueryResult<RankInfo>) {
-      final found = _findRank(hell.items, lower);
-      _hellRank = found?.rank;
-      _hellGapPrev = found?.gapPrev;
-      _hellPrevName = found?.prevName;
-      _hellGapNext = found?.gapNext;
-      _hellNextName = found?.nextName;
-      _hellScore = found?.score;
-    }
-    _guildRank = null;
-    _guildGapPrev = null;
-    _guildPrevName = null;
-    _guildGapNext = null;
-    _guildNextName = null;
-    if (guilds is SeasonQueryResult<RankInfo>) {
-      final found = _findRank(guilds.items, guildLower);
-      _guildRank = found?.rank;
-      _guildGapPrev = found?.gapPrev;
-      _guildPrevName = found?.prevName;
-      _guildGapNext = found?.gapNext;
-      _guildNextName = found?.nextName;
-    }
-    _redCrystalFromPlayerRank = getRedCrystalFromPlayerRank(_playerRank ?? 0);
-    _redCrystalFromHellModeRank = getRedCrystalFromHellModeRank(_hellRank ?? 0);
-    _crystalReward = _redCrystalFromPlayerRank + _redCrystalFromHellModeRank;
-    _boxReward = getItemBoxFromGuildRank(_guildRank ?? 0);
-    _playerMilestones = players is SeasonQueryResult<RankInfo>
-        ? milestonesOf(players)
-        : null;
-    _hellMilestones = hell is SeasonQueryResult<RankInfo>
-        ? milestonesOf(hell)
-        : null;
-    _guildMilestones = guilds is SeasonQueryResult<RankInfo>
-        ? milestonesOf(guilds)
-        : null;
-  }
-
-  /// 清空排名，避免展示上一个用户的数据
-  void _clearRanks() {
-    _playerRank = null;
-    _playerGapPrev = null;
-    _playerPrevName = null;
-    _playerGapNext = null;
-    _playerNextName = null;
-    _hellRank = null;
-    _hellGapPrev = null;
-    _hellPrevName = null;
-    _hellGapNext = null;
-    _hellNextName = null;
-    _guildRank = null;
-    _guildGapPrev = null;
-    _guildPrevName = null;
-    _guildGapNext = null;
-    _guildNextName = null;
-    _hellScore = null;
-    _playerMilestones = null;
-    _hellMilestones = null;
-    _guildMilestones = null;
-    _crystalReward = 0;
-    _boxReward = 0;
-    _syncAnimations(animate: false);
-  }
-
   /// 各排名内容独立跟随是否可见；[animate] 为 false 时直接到位
-  void _syncAnimations({required bool animate}) {
+  void _syncAnimations(HomeRankingSummary ranking, {required bool animate}) {
     final visible = <AnimSource, bool>{
-      AnimSource.playerPrev: _playerGapPrev != null,
-      AnimSource.playerSelf: _playerRank != null,
-      AnimSource.playerNext: _playerGapNext != null,
-      AnimSource.guildPrev: _guildGapPrev != null,
-      AnimSource.guildSelf: _guildRank != null,
-      AnimSource.guildNext: _guildGapNext != null,
-      AnimSource.hellPrev: _hellGapPrev != null,
-      AnimSource.hellSelf: _hellRank != null,
-      AnimSource.hellNext: _hellGapNext != null,
-      AnimSource.rewardCard: _crystalReward > 0 || _boxReward > 0,
+      AnimSource.playerPrev: ranking.playerGapPrev != null,
+      AnimSource.playerSelf: ranking.playerRank != null,
+      AnimSource.playerNext: ranking.playerGapNext != null,
+      AnimSource.guildPrev: ranking.guildGapPrev != null,
+      AnimSource.guildSelf: ranking.guildRank != null,
+      AnimSource.guildNext: ranking.guildGapNext != null,
+      AnimSource.hellPrev: ranking.hellGapPrev != null,
+      AnimSource.hellSelf: ranking.hellRank != null,
+      AnimSource.hellNext: ranking.hellGapNext != null,
+      AnimSource.rewardCard: ranking.crystalReward > 0 || ranking.boxReward > 0,
     };
     for (final entry in visible.entries) {
       final controller = _animCtrls[entry.key]!;
@@ -272,54 +132,62 @@ class _HomePageState extends ConsumerState<HomePage>
     }
   }
 
-  /// 获取排名
-  Future<void> _loadRanks({bool force = false}) async {
-    final userId = ref.read(currentUserIdProvider);
-    final username = ref.read(currentUsernameProvider);
-    final guild = ref.read(currentUserProvider).guild;
-    // 榜单已缓存时只是后台刷新，不显示进度条，避免切换时 AppBar 高度跳动
-    final cached =
-        RankingCache.cachedPlayerRanking != null &&
-        RankingCache.cachedHellRanking != null &&
-        (guild.isEmpty || RankingCache.cachedGuildRanking != null);
-    if ((force || !cached) && !_loadingRanks) {
-      setState(() => _loadingRanks = true);
-    }
-    final (players, hell, guilds) = await (
-      RankingCache.playerRanking(force: force),
-      RankingCache.hellRanking(force: force),
-      guild.isEmpty
-          ? Future<Object?>.value(null)
-          : RankingCache.guildRanking(force: force),
-    ).wait;
-    if (guild.isNotEmpty) {
-      // 公会详情不参与排名展示，但成员总分要回填给首页的公会卡
-      RankingCache.guildDetail(guild, force: force).then((detail) {
-        if (!mounted) return;
-        if (ref.read(currentUserIdProvider) != userId) return;
-        if (detail is SeasonQueryResult<GuildMember>) {
-          ref
-              .read(guildTotalScoreProvider.notifier)
-              .publishFromMembers(detail.items);
-        }
-      });
-    }
-    if (!mounted) return;
-    // 加载期间已切到其他用户，结果作废
-    if (ref.read(currentUserIdProvider) != userId) return;
-    setState(() {
-      _loadingRanks = false;
-      _applyRanks(username, guild, players, hell, guilds);
-    });
-    _syncAnimations(animate: true);
+  /// 主动查询后强制刷新当前赛季榜单
+  Future<void> _refreshRankings() async {
+    final guild = ref.read(currentUserProvider).guild.trim();
+    await Future.wait([
+      ref
+          .read(
+            rankingListProvider(const RankingQuery(RankingKind.player))
+                .notifier,
+          )
+          .refresh(),
+      ref
+          .read(
+            rankingListProvider(const RankingQuery(RankingKind.hell)).notifier,
+          )
+          .refresh(),
+      if (guild.isNotEmpty) ...[
+        ref
+            .read(
+              rankingListProvider(const RankingQuery(RankingKind.guild))
+                  .notifier,
+            )
+            .refresh(),
+        ref
+            .read(guildDetailProvider(GuildDetailQuery(guild)).notifier)
+            .refresh(),
+      ],
+    ]);
   }
 
-  /// 在榜单中按名字（不区分大小写）取当前用户/公会的那一条
-  RankInfo? _findRank(List<RankInfo> items, String lowerName) {
-    for (final item in items) {
-      if (item.name.toLowerCase() == lowerName) return item;
-    }
-    return null;
+  /// 当前赛季榜单过 TTL 时后台刷新
+  Future<void> _refreshRankingsIfStale() async {
+    final guild = ref.read(currentUserProvider).guild.trim();
+    await Future.wait([
+      ref
+          .read(
+            rankingListProvider(const RankingQuery(RankingKind.player))
+                .notifier,
+          )
+          .refreshIfStale(),
+      ref
+          .read(
+            rankingListProvider(const RankingQuery(RankingKind.hell)).notifier,
+          )
+          .refreshIfStale(),
+      if (guild.isNotEmpty) ...[
+        ref
+            .read(
+              rankingListProvider(const RankingQuery(RankingKind.guild))
+                  .notifier,
+            )
+            .refreshIfStale(),
+        ref
+            .read(guildDetailProvider(GuildDetailQuery(guild)).notifier)
+            .refreshIfStale(),
+      ],
+    ]);
   }
 
   /// 联网查询
@@ -359,7 +227,11 @@ class _HomePageState extends ConsumerState<HomePage>
           }
           return;
         }
-        await _loadRanks(force: !silent);
+        if (!silent) {
+          await _refreshRankings();
+        } else {
+          await _refreshRankingsIfStale();
+        }
         if (!mounted) return;
         if (!silent) {
           final l10n = AppLocalizations.of(context);
@@ -411,6 +283,10 @@ class _HomePageState extends ConsumerState<HomePage>
     final isDefaultUser = ref.watch(
       currentUserProvider.select((u) => u.isDefault),
     );
+    final ranking = ref.watch(homeRankingProvider);
+    ref.listen(homeRankingProvider, (_, next) {
+      _syncAnimations(next, animate: true);
+    });
     final username = ref.read(currentUsernameProvider);
     final guild = ref.read(currentUserGuildProvider);
     final wave = ref.watch(currentUserWaveProvider);
@@ -457,86 +333,86 @@ class _HomePageState extends ConsumerState<HomePage>
     final seasonWaveCard = RankBoardCard(
       icon: Icons.eco,
       title: l10n.seasonWave,
-      previous: _playerRank != null && _playerGapPrev != null
+      previous: ranking.playerRank != null && ranking.playerGapPrev != null
           ? RankBoardRow(
-              rank: _playerRank! - 1,
-              name: _playerPrevName ?? '',
-              gapText: '+${_playerGapPrev!.format()}',
+              rank: ranking.playerRank! - 1,
+              name: ranking.playerPrevName ?? '',
+              gapText: '+${ranking.playerGapPrev!.format()}',
               gapColor: Colors.red,
             )
           : null,
       current: RankBoardRow(
-        rank: _playerRank,
+        rank: ranking.playerRank,
         name: username,
         value: seasonWave.format(),
         highlight: true,
       ),
-      next: _playerRank != null && _playerGapNext != null
+      next: ranking.playerRank != null && ranking.playerGapNext != null
           ? RankBoardRow(
-              rank: _playerRank! + 1,
-              name: _playerNextName ?? '',
-              gapText: '-${_playerGapNext!.format()}',
+              rank: ranking.playerRank! + 1,
+              name: ranking.playerNextName ?? '',
+              gapText: '-${ranking.playerGapNext!.format()}',
               gapColor: Colors.green,
             )
           : null,
       previousAnimation: _anims[AnimSource.playerPrev],
       nextAnimation: _anims[AnimSource.playerNext],
       selfScore: seasonWave,
-      milestones: _playerMilestones,
+      milestones: ranking.playerMilestones,
       formatScore: (value) => value.format(),
-      seasonNotifier: RankingCache.playerSeasonNotifier,
+      season: ranking.playerSeason,
     );
     // 公会
     final guildCard = RankBoardCard(
       icon: Icons.flag_circle,
       title: l10n.guild,
-      previous: _guildRank != null && _guildGapPrev != null
+      previous: ranking.guildRank != null && ranking.guildGapPrev != null
           ? RankBoardRow(
-              rank: _guildRank! - 1,
-              name: _guildPrevName ?? '',
-              gapText: '+${_guildGapPrev!.format()}',
+              rank: ranking.guildRank! - 1,
+              name: ranking.guildPrevName ?? '',
+              gapText: '+${ranking.guildGapPrev!.format()}',
               gapColor: Colors.red,
             )
           : null,
       current: RankBoardRow(
-        rank: _guildRank,
+        rank: ranking.guildRank,
         name: guild,
         value: guildTotalScore?.format() ?? '—',
         highlight: true,
       ),
-      next: _guildRank != null && _guildGapNext != null
+      next: ranking.guildRank != null && ranking.guildGapNext != null
           ? RankBoardRow(
-              rank: _guildRank! + 1,
-              name: _guildNextName ?? '',
-              gapText: '-${_guildGapNext!.format()}',
+              rank: ranking.guildRank! + 1,
+              name: ranking.guildNextName ?? '',
+              gapText: '-${ranking.guildGapNext!.format()}',
               gapColor: Colors.green,
             )
           : null,
       previousAnimation: _anims[AnimSource.guildPrev],
       nextAnimation: _anims[AnimSource.guildNext],
       selfScore: guildTotalScore,
-      milestones: _guildMilestones,
+      milestones: ranking.guildMilestones,
       formatScore: (value) => value.format(),
-      seasonNotifier: RankingCache.guildSeasonNotifier,
+      season: ranking.guildSeason,
     );
     // 无尽
     final hellCard = RankBoardCard(
       icon: Icons.all_inclusive,
       title: l10n.hellMode,
-      previous: _hellRank != null && _hellGapPrev != null
+      previous: ranking.hellRank != null && ranking.hellGapPrev != null
           ? RankBoardRow(
-              rank: _hellRank! - 1,
-              name: _hellPrevName ?? '',
+              rank: ranking.hellRank! - 1,
+              name: ranking.hellPrevName ?? '',
               gapText:
-                  '+${_hellGapPrev!.formatCompact(english: english, traditional: traditional, englishStyle: .standard)}',
+                  '+${ranking.hellGapPrev!.formatCompact(english: english, traditional: traditional, englishStyle: .standard)}',
               gapColor: Colors.red,
             )
           : null,
       current: RankBoardRow(
-        rank: _hellRank,
+        rank: ranking.hellRank,
         name: username,
         value:
-            _hellScore?.formatCompact(
+            ranking.hellScore?.formatCompact(
               english: english,
               traditional: traditional,
               englishStyle: .standard,
@@ -544,25 +420,25 @@ class _HomePageState extends ConsumerState<HomePage>
             '—',
         highlight: true,
       ),
-      next: _hellRank != null && _hellGapNext != null
+      next: ranking.hellRank != null && ranking.hellGapNext != null
           ? RankBoardRow(
-              rank: _hellRank! + 1,
-              name: _hellNextName ?? '',
+              rank: ranking.hellRank! + 1,
+              name: ranking.hellNextName ?? '',
               gapText:
-                  '-${_hellGapNext!.formatCompact(english: english, traditional: traditional, englishStyle: .standard)}',
+                  '-${ranking.hellGapNext!.formatCompact(english: english, traditional: traditional, englishStyle: .standard)}',
               gapColor: Colors.green,
             )
           : null,
       previousAnimation: _anims[AnimSource.hellPrev],
       nextAnimation: _anims[AnimSource.hellNext],
-      selfScore: _hellScore,
-      milestones: _hellMilestones,
+      selfScore: ranking.hellScore,
+      milestones: ranking.hellMilestones,
       formatScore: (value) => value.formatCompact(
         english: english,
         traditional: traditional,
         englishStyle: .standard,
       ),
-      seasonNotifier: RankingCache.hellSeasonNotifier,
+      season: ranking.hellSeason,
     );
     // 奖励
     final rewardCard = SummaryCard(
@@ -576,10 +452,13 @@ class _HomePageState extends ConsumerState<HomePage>
           trailing: Wrap(
             spacing: 2,
             children: [
-              if (_boxReward > 0)
-                PillChip(text: '$_boxReward', leading: boxIcon),
-              if (_crystalReward > 0)
-                PillChip(text: '$_crystalReward', leading: crystalIcon),
+              if (ranking.boxReward > 0)
+                PillChip(text: '${ranking.boxReward}', leading: boxIcon),
+              if (ranking.crystalReward > 0)
+                PillChip(
+                  text: '${ranking.crystalReward}',
+                  leading: crystalIcon,
+                ),
             ],
           ),
         ),
@@ -593,21 +472,23 @@ class _HomePageState extends ConsumerState<HomePage>
                 l10n.labelSeasonRankReward,
                 overflow: TextOverflow.ellipsis,
               ),
-              trailing: SummaryRow.text('$_redCrystalFromPlayerRank'),
+              trailing: SummaryRow.text('${ranking.redCrystalFromPlayerRank}'),
             ),
             SummaryRow(
               title: Text(
                 l10n.labelHellModeRankReward,
                 overflow: TextOverflow.ellipsis,
               ),
-              trailing: SummaryRow.text('$_redCrystalFromHellModeRank'),
+              trailing: SummaryRow.text(
+                '${ranking.redCrystalFromHellModeRank}',
+              ),
             ),
             SummaryRow(
               title: Text(
                 l10n.labelGuildRankReward,
                 overflow: TextOverflow.ellipsis,
               ),
-              trailing: SummaryRow.text('$_boxReward'),
+              trailing: SummaryRow.text('${ranking.boxReward}'),
             ),
           ],
         ),
@@ -631,7 +512,9 @@ class _HomePageState extends ConsumerState<HomePage>
         leading: const Icon(Icons.castle),
         title: Text(l10n.tabFormation),
         subtitle: Text(
-          '${userdata.gp.toStringAsFixed(3)} / ${userdata.gpCN.toStringAsFixed(3)}'
+          '${userdata.gp.toStringAsFixed(3)}'
+          ' / '
+          '${userdata.gpCN.toStringAsFixed(3)}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openBuildCalc(),
@@ -652,7 +535,9 @@ class _HomePageState extends ConsumerState<HomePage>
         subtitle: Text(
           userdata.waveStatus == WaveStatus.fab
               ? l10n.optionAutoBattleFab
-              : '${userdata.gabBonus.toStringAsFixed(2)}% / ${((userdata.gabBonus / 100 + 1) * 456).toStringAsFixed(2)}',
+              : '${userdata.gabBonus.toStringAsFixed(2)}%'
+                    ' / '
+                    '${((userdata.gabBonus / 100 + 1) * 456).toStringAsFixed(2)}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openBonusGold(),

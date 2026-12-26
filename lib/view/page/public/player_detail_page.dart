@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
-import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
+import 'package:grow_castle_calculator_next/core/src/ranking/ranking_kind.dart';
 import 'package:grow_castle_calculator_next/core/src/reward/reward.dart';
 import 'package:grow_castle_calculator_next/data/res/store.dart';
 import 'package:grow_castle_calculator_next/icon/box.dart';
 import 'package:grow_castle_calculator_next/icon/crystal.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
+import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
@@ -40,9 +43,6 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
   late final CurvedAnimation _cardAnimation;
 
   List<SeasonWphGroup>? _wphHistory;
-  int? _playerRank;
-  int? _hellScore;
-  int? _hellRank;
 
   @override
   void initState() {
@@ -100,7 +100,15 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
 
     final thirdPartyEnabled =
         Stores.appSettingsStore.thirdPartyApiEnabledNotifier.value;
-    final (result, history, players, hell) = thirdPartyEnabled
+    // 榜单数据由 Riverpod 管理，失焦重进时按 TTL 刷新
+    for (final kind in const [RankingKind.player, RankingKind.hell]) {
+      unawaited(
+        ref
+            .read(rankingListProvider(RankingQuery(kind)).notifier)
+            .refreshIfStale(),
+      );
+    }
+    final (result, history) = thirdPartyEnabled
         ? await (
             PlayerApiService.query(widget.playerName),
             PlayerApiService.queryPlayerWphHistory(
@@ -109,23 +117,16 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
               username: ref.read(currentUsernameProvider),
               guild: ref.read(currentUserGuildProvider),
             ),
-            RankingCache.playerRanking(),
-            RankingCache.hellRanking(),
           ).wait
         : await (
             PlayerApiService.query(widget.playerName),
             Future<Object?>.value(null),
-            RankingCache.playerRanking(),
-            RankingCache.hellRanking(),
           ).wait;
 
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     setState(() {
       _loading = false;
-      _playerRank = null;
-      _hellScore = null;
-      _hellRank = null;
       if (result is PlayerQueryResult) {
         _result = result;
         if (history is List<SeasonWphGroup>) {
@@ -133,24 +134,6 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
         }
       } else if (result is QueryError) {
         _error = _errorMessage(l10n, result);
-      }
-      final lowerName = widget.playerName.toLowerCase();
-      if (players is SeasonQueryResult<RankInfo>) {
-        for (final player in players.items) {
-          if (player.name.toLowerCase() == lowerName) {
-            _playerRank = player.rank;
-            break;
-          }
-        }
-      }
-      if (hell is SeasonQueryResult<RankInfo>) {
-        for (final player in hell.items) {
-          if (player.name.toLowerCase() == lowerName) {
-            _hellScore = player.score;
-            _hellRank = player.rank;
-            break;
-          }
-        }
       }
     });
   }
@@ -245,9 +228,40 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
     final scheme = Theme.of(context).colorScheme;
     final wph = ref.watch(theoreticalWphProvider);
     final dataExists = _wphHistory != null && _wphHistory!.isNotEmpty;
+    final players =
+        ref
+            .watch(
+              rankingListProvider(const RankingQuery(RankingKind.player)),
+            )
+            .value;
+    final hell =
+        ref
+            .watch(rankingListProvider(const RankingQuery(RankingKind.hell)))
+            .value;
+    final lowerName = widget.playerName.toLowerCase();
+    int? playerRank;
+    int? hellScore;
+    int? hellRank;
+    if (players is SeasonQueryResult<RankInfo>) {
+      for (final player in players.items) {
+        if (player.name.toLowerCase() == lowerName) {
+          playerRank = player.rank;
+          break;
+        }
+      }
+    }
+    if (hell is SeasonQueryResult<RankInfo>) {
+      for (final player in hell.items) {
+        if (player.name.toLowerCase() == lowerName) {
+          hellScore = player.score;
+          hellRank = player.rank;
+          break;
+        }
+      }
+    }
     final reward =
-        getRedCrystalFromPlayerRank(_playerRank ?? 0) +
-        getRedCrystalFromHellModeRank(_hellRank ?? 0);
+        getRedCrystalFromPlayerRank(playerRank ?? 0) +
+        getRedCrystalFromHellModeRank(hellRank ?? 0);
     final isCurrentUser =
         widget.playerName.toLowerCase() ==
         ref.watch(currentUsernameProvider).toLowerCase();
@@ -310,9 +324,9 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (_playerRank != null) ...[
+                            if (playerRank != null) ...[
                               PillChip(
-                                text: '#$_playerRank',
+                                text: '#$playerRank',
                                 leading: const Icon(Icons.eco),
                               ),
                               const SizedBox(width: 8.0),
@@ -321,22 +335,22 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
                           ],
                         ),
                       ),
-                      if (_hellScore != null)
+                      if (hellScore != null)
                         SummaryRow(
                           leading: Icon(Icons.all_inclusive),
                           title: Text(l10n.hellMode),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              if (_hellRank != null) ...[
+                              if (hellRank != null) ...[
                                 PillChip(
-                                  text: '#$_hellRank',
+                                  text: '#$hellRank',
                                   leading: const Icon(Icons.all_inclusive),
                                 ),
                                 const SizedBox(width: 8.0),
                               ],
                               SummaryRow.text(
-                                _hellScore!.formatCompact(
+                                hellScore.formatCompact(
                                   english: english,
                                   traditional: traditional,
                                   englishStyle: .standard,

@@ -1,13 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
 import 'package:grow_castle_calculator_next/core/service/last_online_cache.dart';
-import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
+import 'package:grow_castle_calculator_next/core/src/ranking/ranking_kind.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_milestones.dart';
 import 'package:grow_castle_calculator_next/core/src/reward/reward.dart';
 import 'package:grow_castle_calculator_next/data/res/store.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
-import 'package:grow_castle_calculator_next/provider/guild/guild_provider.dart';
+import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/date.dart';
@@ -18,7 +20,6 @@ import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_info.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/history_date_actions.dart';
-import 'package:grow_castle_calculator_next/view/widget/app_bar/season_indicator.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,36 +95,13 @@ class _GuildDetailPageState extends State<GuildDetailPage> {
 }
 
 class _GuildPageState extends ConsumerState<GuildPage> {
-  bool _firstLoading = true;
-  bool _loading = true;
-  String? _error;
-
-  bool _emptyGuild = false;
-  bool _emptyGuildIsDefaultUser = false;
-
-  int? _guildRank;
-  int? _guildGapPrev;
-  String? _guildPrevName;
-  int? _guildGapNext;
-  String? _guildNextName;
-  Map<int, RankMilestone>? _guildMilestones;
-  List<GuildMember> _members = const [];
+  bool _refreshing = false;
 
   /// 历史模式所选日期；null 表示当前赛季
   DateTime? _historyDate;
 
-  /// 历史数据返回的赛季
-  final ValueNotifier<SeasonRange?> _historySeasonNotifier =
-      ValueNotifier<SeasonRange?>(null);
-
-  /// 丢弃过期请求的结果（快速切换日期时）
-  int _loadToken = 0;
-
-  Map<String, int> _playerRankByName = {};
-  Map<String, int> _hellRankByName = {};
-  Map<String, int> _seasonScoreByLower = {};
-  Map<String, CachedPlayerInfo> _playerInfoByLower = {};
   final Set<String> _lastOnlineAttempted = {};
+  String? _lastMembersKey;
 
   @override
   void initState() {
@@ -131,219 +109,141 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     _historyDate = widget.initialDate;
     ref.listenManual(userReloadSignalProvider, (_, _) {
       if (!mounted) return;
-      reloadForCurrentUser();
+      setState(() => _lastMembersKey = null);
+      _refreshIfStale();
     });
-    _load();
+    _refreshIfStale();
   }
 
-  @override
-  void dispose() {
-    _historySeasonNotifier.dispose();
-    super.dispose();
+  /// 榜单/公会数据过 TTL 时后台刷新（共享 provider 更新后各页面同步）
+  void _refreshIfStale() {
+    final String rawGuild =
+        widget.guildName ?? ref.read(currentUserGuildProvider);
+    final guild = rawGuild.trim();
+    if (guild.isEmpty) return;
+    final date = _historyDate;
+    unawaited(
+      ref
+          .read(guildDetailProvider(GuildDetailQuery(guild, date: date)).notifier)
+          .refreshIfStale(),
+    );
+    for (final kind in const [
+      RankingKind.guild,
+      RankingKind.player,
+      RankingKind.hell,
+    ]) {
+      unawaited(
+        ref
+            .read(rankingListProvider(RankingQuery(kind, date: date)).notifier)
+            .refreshIfStale(),
+      );
+    }
   }
 
   /// 切换历史日期（null 回到当前赛季）
   void _onHistoryChanged(DateTime? date) {
     setState(() {
       _historyDate = date;
-      _members = const [];
-      _playerRankByName = {};
-      _hellRankByName = {};
-      _seasonScoreByLower = {};
-      _playerInfoByLower = {};
-      _guildRank = null;
-      _guildGapPrev = null;
-      _guildPrevName = null;
-      _guildGapNext = null;
-      _guildNextName = null;
-      _guildMilestones = null;
-      _historySeasonNotifier.value = null;
+      _lastMembersKey = null;
     });
-    _load();
+    _refreshIfStale();
   }
 
-  /// 切换用户
-  void reloadForCurrentUser() {
-    setState(() {
-      _members = const [];
-    });
-    _load();
+  List<GuildMember> _sortedMembers(List<GuildMember> items) {
+    final members = List<GuildMember>.from(items);
+    members.sort((a, b) => b.score.compareTo(a.score));
+    return members;
   }
 
-  /// 加载公会数据
-  Future<void> _load({bool force = false}) async {
-    final String rawGuild =
-        widget.guildName ?? ref.read(currentUserGuildProvider);
-    final guild = rawGuild.trim();
-    final date = _historyDate;
-    final token = ++_loadToken;
-    final hasContent = _members.isNotEmpty;
-    setState(() {
-      _loading = true;
-      _firstLoading = !hasContent;
-      _error = null;
-      _emptyGuild = false;
-    });
-    if (guild.isEmpty) {
-      setState(() {
-        _loading = false;
-        _firstLoading = false;
-        if (!hasContent) {
-          _emptyGuild = true;
-          _emptyGuildIsDefaultUser = ref.read(currentUserProvider).isDefault;
-        }
-      });
-      return;
-    }
-
-    final (detail, guilds, players, hell) = await (
-      date == null
-          ? RankingCache.guildDetail(guild, force: hasContent || force)
-          : RankingCache.guildDetailAt(guild, date, force: force),
-      date == null
-          ? RankingCache.guildRanking(force: force)
-          : RankingCache.guildRankingAt(date, force: force),
-      date == null
-          ? RankingCache.playerRanking(force: force)
-          : RankingCache.playerRankingAt(date, force: force),
-      date == null
-          ? RankingCache.hellRanking(force: force)
-          : RankingCache.hellRankingAt(date, force: force),
-    ).wait;
-
-    if (!mounted || token != _loadToken) return;
-    final l10n = AppLocalizations.of(context);
-    // 历史模式没有"上次在线"
-    final lastOnlineEnabled =
-        date == null &&
-        Stores.appSettingsStore.autoLastOnlineEnabledNotifier.value;
-
-    String? refreshFailure;
-    var membersLoaded = false;
-    setState(() {
-      if (!lastOnlineEnabled) {
-        _loading = false;
-      }
-      _firstLoading = false;
-
-      _playerRankByName = {};
-      _seasonScoreByLower = {};
-      if (players is SeasonQueryResult<RankInfo>) {
-        for (final p in players.items) {
-          final key = p.name.toLowerCase();
-          _playerRankByName[key] = p.rank;
-          _seasonScoreByLower[key] = p.score;
-        }
-      }
-      _hellRankByName = {};
-      if (hell is SeasonQueryResult<RankInfo>) {
-        for (final h in hell.items) {
-          _hellRankByName[h.name.toLowerCase()] = h.rank;
-        }
-      }
-
-      if (detail is SeasonQueryResult<GuildMember>) {
-        final members = List<GuildMember>.from(detail.items);
-        members.sort((a, b) => b.score.compareTo(a.score));
-        _members = members;
-        _error = null;
-        if (date != null) {
-          _historySeasonNotifier.value = detail.season;
-        }
-        _playerInfoByLower = {};
-        if (lastOnlineEnabled) {
-          for (final m in members) {
-            final info = LastOnlineCache.cached(m.name);
-            if (info != null) _playerInfoByLower[m.name.toLowerCase()] = info;
-          }
-        }
-        membersLoaded = true;
-      } else if (detail is QueryError) {
-        if (hasContent) {
-          refreshFailure = _errorMessage(l10n, guild, detail);
-        } else {
-          _error = _errorMessage(l10n, guild, detail);
-        }
-      }
-
-      _guildRank = null;
-      _guildGapPrev = null;
-      _guildGapNext = null;
-      if (guilds is SeasonQueryResult<RankInfo>) {
-        for (final g in guilds.items) {
-          if (g.name.toLowerCase() == guild.toLowerCase()) {
-            _guildRank = g.rank;
-            // 上一名/下一名分差（解析榜单时已算好）
-            _guildGapPrev = g.gapPrev;
-            _guildPrevName = g.prevName;
-            _guildGapNext = g.gapNext;
-            _guildNextName = g.nextName;
-            break;
-          }
-        }
-      }
-      _guildMilestones = guilds is SeasonQueryResult<RankInfo>
-          ? milestonesOf(guilds)
-          : null;
-    });
-
-    // 历史数据不写入当前用户的总分统计
-    if (membersLoaded && widget.guildName == null && date == null) {
-      ref.read(guildTotalScoreProvider.notifier).publishFromMembers(_members);
-    }
-
-    // 本地副本
-    final failure = refreshFailure;
-    if (failure != null) {
-      showTopNotice(
-        context,
-        message: l10n.snackRefreshFailed(failure),
-        noticeType: NoticeType.error,
-      );
-    }
-
-    // 成员列表加载成功且开关开启才发起各成员"上次在线"查询
-    final loadLastOnline = membersLoaded && lastOnlineEnabled;
-    if (loadLastOnline) {
-      await Future.wait([
-        for (final m in _members)
-          if (force || _lastOnlineAttempted.add(m.name.toLowerCase()))
-            LastOnlineCache.fetch(m.name, force: force).then<void>((value) {
-              if (!mounted || token != _loadToken || value == null) return;
-              final key = m.name.toLowerCase();
-              setState(() {
-                _playerInfoByLower[key] = value;
-              });
-            }, onError: (_, _) {}),
-      ]);
-    }
-    if (mounted && token == _loadToken) {
-      setState(() {
-        _loading = false;
-      });
-    }
+  /// 加载成员「上次在线」，结果写回 LastOnlineCache 后触发重建
+  Future<void> _loadLastOnline(
+    List<GuildMember> members, {
+    required bool force,
+  }) async {
+    if (_historyDate != null) return;
+    if (!Stores.appSettingsStore.autoLastOnlineEnabledNotifier.value) return;
+    await Future.wait([
+      for (final m in members)
+        if (force || _lastOnlineAttempted.add(m.name.toLowerCase()))
+          LastOnlineCache.fetch(m.name, force: force).then<void>(
+            (_) {
+              if (!mounted || _historyDate != null) return;
+              setState(() {});
+            },
+            onError: (_, _) {},
+          ),
+    ]);
   }
 
   /// 下拉刷新
   Future<void> _refresh() async {
+    if (_refreshing) return;
     final String rawGuild =
         widget.guildName ?? ref.read(currentUserGuildProvider);
     final guild = rawGuild.trim();
-    // 历史模式只刷新历史数据，不同步当前用户
-    if (_historyDate == null) {
-      final result = await ref.read(usersProvider.notifier).syncCurrentUser();
+    if (guild.isEmpty) return;
+    final date = _historyDate;
+    setState(() => _refreshing = true);
+    try {
+      // 历史模式只刷新历史数据，不同步当前用户
+      if (date == null) {
+        final syncResult = await ref
+            .read(usersProvider.notifier)
+            .syncCurrentUser();
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        if (syncResult is QueryError) {
+          showTopNotice(
+            context,
+            message: l10n.snackSyncFailed(
+              _errorMessage(l10n, guild, syncResult),
+            ),
+            noticeType: NoticeType.error,
+          );
+        }
+      }
+      final detailProvider = guildDetailProvider(
+        GuildDetailQuery(guild, date: date),
+      );
+      final results = await Future.wait<Object>([
+        ref.read(detailProvider.notifier).refresh(),
+        ref
+            .read(
+              rankingListProvider(
+                RankingQuery(RankingKind.guild, date: date),
+              ).notifier,
+            )
+            .refresh(),
+        ref
+            .read(
+              rankingListProvider(
+                RankingQuery(RankingKind.player, date: date),
+              ).notifier,
+            )
+            .refresh(),
+        ref
+            .read(
+              rankingListProvider(
+                RankingQuery(RankingKind.hell, date: date),
+              ).notifier,
+            )
+            .refresh(),
+      ]);
       if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      if (result is QueryError) {
+      final detail = results.first;
+      if (detail is SeasonQueryResult<GuildMember>) {
+        await _loadLastOnline(_sortedMembers(detail.items), force: true);
+      } else if (detail is QueryError) {
+        final l10n = AppLocalizations.of(context);
         showTopNotice(
           context,
-          message: l10n.snackSyncFailed(_errorMessage(l10n, guild, result)),
+          message: l10n.snackRefreshFailed(_errorMessage(l10n, guild, detail)),
           noticeType: NoticeType.error,
         );
       }
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
     }
-    // 强制刷新公会成员与三榜单
-    await _load(force: true);
   }
 
   String _errorMessage(AppLocalizations l10n, String guild, QueryError error) {
@@ -362,6 +262,56 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     final String rawGuild =
         widget.guildName ?? ref.watch(currentUserGuildProvider);
     final guildName = rawGuild.trim();
+    final isDefaultUser = ref.watch(
+      currentUserProvider.select((u) => u.isDefault),
+    );
+
+    AsyncValue<Object>? detailAsync;
+    AsyncValue<Object>? guildRankAsync;
+    AsyncValue<Object>? playerRankAsync;
+    AsyncValue<Object>? hellRankAsync;
+    if (guildName.isNotEmpty) {
+      detailAsync = ref.watch(
+        guildDetailProvider(GuildDetailQuery(guildName, date: date)),
+      );
+      guildRankAsync = ref.watch(
+        rankingListProvider(RankingQuery(RankingKind.guild, date: date)),
+      );
+      playerRankAsync = ref.watch(
+        rankingListProvider(RankingQuery(RankingKind.player, date: date)),
+      );
+      hellRankAsync = ref.watch(
+        rankingListProvider(RankingQuery(RankingKind.hell, date: date)),
+      );
+    }
+    final waitingInitial =
+        guildName.isNotEmpty &&
+        [detailAsync, guildRankAsync, playerRankAsync, hellRankAsync].any(
+          (a) => a != null && a.isLoading && a.value == null,
+        );
+    final detail = detailAsync?.value;
+    final error = detail is QueryError
+        ? _errorMessage(l10n, guildName, detail)
+        : null;
+    final derived = _derive(
+      guildName,
+      detail,
+      guildRankAsync?.value,
+      playerRankAsync?.value,
+      hellRankAsync?.value,
+    );
+
+    if (date == null && derived.members.isNotEmpty) {
+      final key = derived.members
+          .map((m) => m.name.toLowerCase())
+          .join('|');
+      if (key != _lastMembersKey) {
+        _lastMembersKey = key;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _loadLastOnline(derived.members, force: false);
+        });
+      }
+    }
 
     final appBarInfo = AppBarInfo(
       children: <Widget>[
@@ -369,26 +319,22 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         AppBarItem.currentUserGuild(),
         if (date != null)
           Text(formatHistoryDate(date), style: const TextStyle(fontSize: 12.0)),
-        SeasonIndicator(
-          notifier: date == null
-              ? RankingCache.guildSeasonNotifier
-              : _historySeasonNotifier,
-        ),
       ],
     );
 
     final Widget body;
-    if (_firstLoading) {
+    if (guildName.isEmpty) {
+      body = _buildEmptyGuild(l10n, isDefaultUser);
+    } else if (waitingInitial) {
       body = const Center(child: CircularProgressIndicator());
-      // 公会未配置
-    } else if (_error != null || _emptyGuild) {
-      body = _buildError();
-    } else if (_members.isEmpty) {
+    } else if (error != null && derived.members.isEmpty) {
+      body = _buildError(error);
+    } else if (derived.members.isEmpty) {
       body = Center(child: Text(l10n.emptyGuildMembers));
     } else {
       body = ValueListenableBuilder<bool>(
         valueListenable: Stores.appSettingsStore.guildMemberCardsNotifier,
-        builder: (context, cards, _) => _buildMemberView(cards),
+        builder: (context, cards, _) => _buildMemberView(cards, derived),
       );
     }
     // 作为公会榜详情页嵌入外层 Scaffold 时，不带用户页外壳
@@ -406,7 +352,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
             IconButton(
               onPressed: _refresh,
               tooltip: l10n.tooltipFetchData,
-              icon: !_loading
+              icon: !(_refreshing || waitingInitial)
                   ? Icon(Icons.cloud_sync)
                   : SizedBox(
                       width: 20,
@@ -431,15 +377,70 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     );
   }
 
-  /// 查询失败提示 + 操作按钮，公会未配置时跳转用户管理，网络类错误重试
-  Widget _buildError() {
-    final l10n = AppLocalizations.of(context);
+  _GuildDerived _derive(
+    String guildName,
+    Object? detail,
+    Object? guilds,
+    Object? players,
+    Object? hell,
+  ) {
+    final members = detail is SeasonQueryResult<GuildMember>
+        ? _sortedMembers(detail.items)
+        : const <GuildMember>[];
+    final playerRankByName = <String, int>{};
+    final seasonScoreByLower = <String, int>{};
+    if (players is SeasonQueryResult<RankInfo>) {
+      for (final p in players.items) {
+        final key = p.name.toLowerCase();
+        playerRankByName[key] = p.rank;
+        seasonScoreByLower[key] = p.score;
+      }
+    }
+    final hellRankByName = <String, int>{};
+    if (hell is SeasonQueryResult<RankInfo>) {
+      for (final h in hell.items) {
+        hellRankByName[h.name.toLowerCase()] = h.rank;
+      }
+    }
+    RankInfo? guildEntry;
+    final guildMilestones = guilds is SeasonQueryResult<RankInfo>
+        ? milestonesOf(guilds)
+        : null;
+    if (guilds is SeasonQueryResult<RankInfo>) {
+      final lower = guildName.toLowerCase();
+      for (final g in guilds.items) {
+        if (g.name.toLowerCase() == lower) {
+          guildEntry = g;
+          break;
+        }
+      }
+    }
+    final SeasonRange? season = guilds is SeasonQueryResult<RankInfo>
+        ? guilds.season
+        : detail is SeasonQueryResult<GuildMember>
+        ? detail.season
+        : null;
+    return _GuildDerived(
+      members: members,
+      playerRankByName: playerRankByName,
+      hellRankByName: hellRankByName,
+      seasonScoreByLower: seasonScoreByLower,
+      guildRank: guildEntry?.rank,
+      guildGapPrev: guildEntry?.gapPrev,
+      guildPrevName: guildEntry?.prevName,
+      guildGapNext: guildEntry?.gapNext,
+      guildNextName: guildEntry?.nextName,
+      guildMilestones: guildMilestones,
+      season: season,
+    );
+  }
+
+  /// 公会未配置提示
+  Widget _buildEmptyGuild(AppLocalizations l10n, bool isDefaultUser) {
     final scheme = Theme.of(context).colorScheme;
-    final message = _emptyGuild
-        ? (_emptyGuildIsDefaultUser
-              ? l10n.emptyGuildDefaultUserHint
-              : l10n.emptyGuildHint)
-        : _error!;
+    final message = isDefaultUser
+        ? l10n.emptyGuildDefaultUserHint
+        : l10n.emptyGuildHint;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
@@ -454,22 +455,42 @@ class _GuildPageState extends ConsumerState<GuildPage> {
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16.0),
-            // 公会未配置
-            if (_emptyGuild)
-              FilledButton.icon(
-                onPressed: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  context.openUserManagement();
-                },
-                icon: const Icon(Icons.group),
-                label: Text(l10n.actionGoToUserManagement),
-              )
-            else
-              FilledButton.icon(
-                onPressed: _load,
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.actionRetry),
-              ),
+            FilledButton.icon(
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                context.openUserManagement();
+              },
+              icon: const Icon(Icons.group),
+              label: Text(l10n.actionGoToUserManagement),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 查询失败提示 + 重试
+  Widget _buildError(String error) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, size: 36.0, color: scheme.error),
+            const SizedBox(height: 12.0),
+            Text(
+              error,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 16.0),
+            FilledButton.icon(
+              onPressed: _refresh,
+              icon: const Icon(Icons.refresh),
+              label: Text(AppLocalizations.of(context).actionRetry),
+            ),
           ],
         ),
       ),
@@ -482,7 +503,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   }
 
   /// 成员区：排名卡作为共同头部，成员在卡片/列表间形变切换
-  Widget _buildMemberView(bool cards) {
+  Widget _buildMemberView(bool cards, _GuildDerived derived) {
     return RefreshIndicator(
       onRefresh: _refresh,
       child: SingleChildScrollView(
@@ -491,19 +512,22 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildRankBoard(),
-            GuildMemberMorphView(cards: cards, items: _buildMorphItems()),
+            _buildRankBoard(derived),
+            GuildMemberMorphView(
+              cards: cards,
+              items: _buildMorphItems(derived),
+            ),
           ],
         ),
       ),
     );
   }
 
-  List<GuildMemberMorphItem> _buildMorphItems() {
+  List<GuildMemberMorphItem> _buildMorphItems(_GuildDerived derived) {
     final currentUser = ref.read(currentUsernameProvider);
     return [
-      for (var index = 0; index < _members.length; index++)
-        _buildMorphItem(index, _members[index], currentUser),
+      for (var index = 0; index < derived.members.length; index++)
+        _buildMorphItem(index, derived.members[index], currentUser, derived),
     ];
   }
 
@@ -511,14 +535,15 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     int index,
     GuildMember member,
     String currentUser,
+    _GuildDerived derived,
   ) {
     final lower = member.name.toLowerCase();
     final isSelf = lower == currentUser.toLowerCase();
-    final info = _playerInfoByLower[lower];
-    final seasonScore = info?.seasonalScore ?? _seasonScoreByLower[lower];
+    final info = LastOnlineCache.cached(member.name);
+    final seasonScore = info?.seasonalScore ?? derived.seasonScoreByLower[lower];
     final lastOnline = info?.lastOnline ?? '';
-    final seasonRank = _playerRankByName[lower];
-    final hellRank = _hellRankByName[lower];
+    final seasonRank = derived.playerRankByName[lower];
+    final hellRank = derived.hellRankByName[lower];
     final reward =
         getRedCrystalFromPlayerRank(seasonRank ?? 0) +
         getRedCrystalFromHellModeRank(hellRank ?? 0);
@@ -539,43 +564,73 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   }
 
   /// 公会排名卡
-  Widget _buildRankBoard() {
+  Widget _buildRankBoard(_GuildDerived derived) {
     final l10n = AppLocalizations.of(context);
-    final totalScore = _members.fold<int>(0, (sum, m) => sum + m.score);
+    final totalScore = derived.members.fold<int>(
+      0,
+      (sum, m) => sum + m.score,
+    );
     final String guild = widget.guildName ?? ref.read(currentUserGuildProvider);
+    final guildRank = derived.guildRank;
     return RankBoardCard(
       icon: Icons.flag_circle,
       title: l10n.guild,
-      previous: _guildRank != null && _guildGapPrev != null
+      previous: guildRank != null && derived.guildGapPrev != null
           ? RankBoardRow(
-              rank: _guildRank! - 1,
-              name: _guildPrevName ?? '',
-              gapText: '+${_guildGapPrev!.format()}',
+              rank: guildRank - 1,
+              name: derived.guildPrevName ?? '',
+              gapText: '+${derived.guildGapPrev!.format()}',
               gapColor: Colors.red,
             )
           : null,
       current: RankBoardRow(
-        rank: _guildRank,
+        rank: guildRank,
         name: guild,
         value: totalScore.format(),
         highlight: true,
       ),
-      next: _guildRank != null && _guildGapNext != null
+      next: guildRank != null && derived.guildGapNext != null
           ? RankBoardRow(
-              rank: _guildRank! + 1,
-              name: _guildNextName ?? '',
-              gapText: '-${_guildGapNext!.format()}',
+              rank: guildRank + 1,
+              name: derived.guildNextName ?? '',
+              gapText: '-${derived.guildGapNext!.format()}',
               gapColor: Colors.green,
             )
           : null,
       selfScore: totalScore,
-      milestones: _guildMilestones,
+      milestones: derived.guildMilestones,
       formatScore: (value) => value.format(),
-      seasonNotifier: _historyDate == null
-          ? RankingCache.guildSeasonNotifier
-          : _historySeasonNotifier,
+      season: derived.season,
     );
   }
+}
+
+class _GuildDerived {
+  const _GuildDerived({
+    required this.members,
+    required this.playerRankByName,
+    required this.hellRankByName,
+    required this.seasonScoreByLower,
+    required this.guildRank,
+    required this.guildGapPrev,
+    required this.guildPrevName,
+    required this.guildGapNext,
+    required this.guildNextName,
+    required this.guildMilestones,
+    required this.season,
+  });
+
+  final List<GuildMember> members;
+  final Map<String, int> playerRankByName;
+  final Map<String, int> hellRankByName;
+  final Map<String, int> seasonScoreByLower;
+  final int? guildRank;
+  final int? guildGapPrev;
+  final String? guildPrevName;
+  final int? guildGapNext;
+  final String? guildNextName;
+  final Map<int, RankMilestone>? guildMilestones;
+  final SeasonRange? season;
 }
 
 /// 成员展示模式切换：卡片 / 列表

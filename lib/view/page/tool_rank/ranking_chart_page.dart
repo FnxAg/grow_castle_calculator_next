@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
-import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
+import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
 import 'package:grow_castle_calculator_next/utils/date.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/page/tool_rank/models.dart';
@@ -11,7 +14,7 @@ import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dar
 import 'package:material_ui/material_ui.dart';
 
 /// 排行榜分数趋势图
-class RankingChartPage extends StatefulWidget {
+class RankingChartPage extends ConsumerStatefulWidget {
   const RankingChartPage({super.key, required this.kind, this.date});
 
   final RankingKind kind;
@@ -20,65 +23,18 @@ class RankingChartPage extends StatefulWidget {
   final DateTime? date;
 
   @override
-  State<RankingChartPage> createState() => _RankingChartPageState();
+  ConsumerState<RankingChartPage> createState() => _RankingChartPageState();
 }
 
-class _RankingChartPageState extends State<RankingChartPage> {
+class _RankingChartPageState extends ConsumerState<RankingChartPage> {
   int _selectedRange = 50;
-  bool _loading = true;
-  String? _error;
-  List<RankRow> _rows = const [];
+
+  RankingQuery get _query => RankingQuery(widget.kind, date: widget.date);
 
   @override
   void initState() {
     super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    final date = widget.date;
-    final result = await switch (widget.kind) {
-      RankingKind.player =>
-        date == null
-            ? RankingCache.playerRanking()
-            : RankingCache.playerRankingAt(date),
-      RankingKind.guild =>
-        date == null
-            ? RankingCache.guildRanking()
-            : RankingCache.guildRankingAt(date),
-      RankingKind.hell =>
-        date == null
-            ? RankingCache.hellRanking()
-            : RankingCache.hellRankingAt(date),
-    };
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    setState(() {
-      _loading = false;
-      if (result is QueryError) {
-        _error = _errorMessage(l10n, result);
-        return;
-      }
-      _rows = switch (widget.kind) {
-        RankingKind.player when result is SeasonQueryResult<RankInfo> =>
-          result.items
-              .map((e) => RankRow(rank: e.rank, name: e.name, score: e.score))
-              .toList(),
-        RankingKind.guild when result is SeasonQueryResult<RankInfo> =>
-          result.items
-              .map((e) => RankRow(rank: e.rank, name: e.name, score: e.score))
-              .toList(),
-        RankingKind.hell when result is SeasonQueryResult<RankInfo> =>
-          result.items
-              .map((e) => RankRow(rank: e.rank, name: e.name, score: e.score))
-              .toList(),
-        _ => const <RankRow>[],
-      };
-    });
+    unawaited(ref.read(rankingListProvider(_query).notifier).refreshIfStale());
   }
 
   String _errorMessage(AppLocalizations l10n, QueryError error) {
@@ -97,6 +53,7 @@ class _RankingChartPageState extends State<RankingChartPage> {
       rankingKindLabel(l10n, widget.kind),
     );
     final date = widget.date;
+    final result = ref.watch(rankingListProvider(_query)).value;
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -107,26 +64,35 @@ class _RankingChartPageState extends State<RankingChartPage> {
           ],
         ),
       ),
-      body: SafeArea(top: false, child: _buildBody()),
+      body: SafeArea(top: false, child: _buildBody(result)),
     );
   }
 
-  Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) {
+  Widget _buildBody(Object? result) {
+    if (result == null) return const Center(child: CircularProgressIndicator());
+    if (result is QueryError) {
       return Center(
         child: FilledButton.icon(
-          onPressed: _load,
+          onPressed: () =>
+              ref.read(rankingListProvider(_query).notifier).refresh(),
           icon: const Icon(Icons.refresh),
-          label: Text(_error!),
+          label: Text(_errorMessage(AppLocalizations.of(context), result)),
         ),
       );
     }
-    if (_rows.isEmpty) {
+    final rows =
+        result is SeasonQueryResult<RankInfo>
+            ? result.items
+                  .map(
+                    (e) => RankRow(rank: e.rank, name: e.name, score: e.score),
+                  )
+                  .toList()
+            : const <RankRow>[];
+    if (rows.isEmpty) {
       return Center(child: Text(AppLocalizations.of(context).emptyData));
     }
 
-    final visibleRows = _rows.take(_selectedRange).toList();
+    final visibleRows = rows.take(_selectedRange).toList();
     final maxScore = visibleRows.fold<int>(
       0,
       (max, row) => row.score > max ? row.score : max,

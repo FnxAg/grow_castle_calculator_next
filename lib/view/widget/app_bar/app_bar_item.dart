@@ -1,12 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
-import 'package:grow_castle_calculator_next/core/service/api.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/widget/animated_widget/animated_text_switcher.dart';
-import 'package:grow_castle_calculator_next/view/widget/app_bar/season_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class AppBarItem extends ConsumerWidget {
@@ -145,7 +142,4 @@ abstract class AppBarItem extends ConsumerWidget {
       );
     },
   );
-
-  static Widget seasonIndicator(ValueListenable<SeasonRange?> notifier) =>
-      SeasonIndicator(notifier: notifier);
 }

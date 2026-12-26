@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:grow_castle_calculator_next/core/calc/season_time.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
-import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_milestones.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
@@ -60,7 +59,7 @@ class RankBoardCard extends StatelessWidget {
     this.selfScore,
     this.milestones,
     this.formatScore,
-    this.seasonNotifier,
+    this.season,
   });
 
   final IconData icon;
@@ -81,8 +80,8 @@ class RankBoardCard extends StatelessWidget {
   /// 分数格式，需与卡片当前数值一致；默认千分位
   final String Function(int value)? formatScore;
 
-  /// 赛季进度数据源；为空或尚无赛季信息时不显示进度圈
-  final ValueListenable<SeasonRange?>? seasonNotifier;
+  /// 赛季区间；为空或尚无赛季起止时间时不显示进度圈
+  final SeasonRange? season;
 
   @override
   Widget build(BuildContext context) {
@@ -110,9 +109,9 @@ class RankBoardCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (seasonNotifier != null) ...[
+                  if (season != null) ...[
                     const SizedBox(width: 8.0),
-                    _SeasonProgressRing(notifier: seasonNotifier!),
+                    _SeasonProgressRing(season: season!),
                   ],
                 ],
               ),
@@ -314,9 +313,9 @@ class _GapChip extends StatelessWidget {
 
 /// 标题行右侧的赛季进度圆环
 class _SeasonProgressRing extends StatefulWidget {
-  const _SeasonProgressRing({required this.notifier});
+  const _SeasonProgressRing({required this.season});
 
-  final ValueListenable<SeasonRange?> notifier;
+  final SeasonRange? season;
 
   @override
   State<_SeasonProgressRing> createState() => _SeasonProgressRingState();
@@ -344,28 +343,95 @@ class _SeasonProgressRingState extends State<_SeasonProgressRing> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return ValueListenableBuilder<SeasonRange?>(
-      valueListenable: widget.notifier,
-      builder: (context, season, _) {
-        final progress = RankingCache.seasonProgress(season);
-        if (progress == null) return const SizedBox.shrink();
-        final percent = (progress * 100).round();
-        return Tooltip(
-          message: '${l10n.seasonProgress} $percent%',
-          child: SizedBox(
-            width: 18.0,
-            height: 18.0,
-            child: CircularProgressIndicator(
-              value: progress,
-              strokeWidth: 2.5,
-              backgroundColor: scheme.surfaceContainerHighest,
-              color: scheme.primary,
-              semanticsLabel: l10n.seasonProgress,
-              semanticsValue: '$percent%',
-            ),
+    final season = widget.season;
+    final progress = seasonProgress(season);
+    if (progress == null) return const SizedBox.shrink();
+    final percent = (progress * 100).round();
+    return Tooltip(
+      message: '${l10n.seasonProgress} $percent%',
+      child: SizedBox(
+        width: 18.0,
+        height: 18.0,
+        child: GestureDetector(
+          onTap: () {
+            if (season?.start != null && season?.end != null) {
+              _showDetail(season!, season.end!);
+            }
+          },
+          child: CircularProgressIndicator(
+            value: progress,
+            strokeWidth: 2.5,
+            backgroundColor: scheme.surfaceContainerHighest,
+            color: scheme.primary,
+            semanticsLabel: l10n.seasonProgress,
+            semanticsValue: '$percent%',
           ),
+        ),
+      ),
+    );
+  }
+
+  void _showDetail(SeasonRange season, DateTime end) {
+    final now = DateTime.now();
+    final start = season.start;
+    final l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (context) {
+        final scheme = Theme.of(context).colorScheme;
+        return AlertDialog(
+          title: Text(l10n.seasonProgress),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (start != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4.0),
+                  child: LinearProgressIndicator(
+                    value: seasonProgress(season, now: now) ?? 0.0,
+                    minHeight: 8.0,
+                  ),
+                ),
+                _detailRow(l10n.labelStart, _fmt(start), scheme),
+              ],
+              _detailRow(l10n.labelEnd, _fmt(end), scheme),
+              _detailRow(
+                l10n.labelRemaining,
+                PlayerApiService.formatSeasonRemaining(end, now) ??
+                    l10n.seasonEnded,
+                scheme,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.actionGotIt),
+            ),
+          ],
         );
       },
     );
+  }
+
+  Widget _detailRow(String label, String value, ColorScheme scheme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: TextStyle(color: scheme.onSurfaceVariant)),
+          const SizedBox(width: 16.0),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  static String _fmt(DateTime t) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${t.year}-${two(t.month)}-${two(t.day)} '
+        '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
   }
 }

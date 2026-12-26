@@ -1,12 +1,15 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grow_castle_calculator_next/core/calc/season_time.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
-import 'package:grow_castle_calculator_next/core/service/ranking_cache.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_milestones.dart';
 import 'package:grow_castle_calculator_next/core/src/reward/reward.dart';
 import 'package:grow_castle_calculator_next/icon/box.dart';
 import 'package:grow_castle_calculator_next/icon/crystal.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
+import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
 import 'package:grow_castle_calculator_next/utils/date.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
@@ -17,7 +20,6 @@ import 'package:grow_castle_calculator_next/view/widget/animated_widget/animated
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_info.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/history_date_actions.dart';
-import 'package:grow_castle_calculator_next/view/widget/app_bar/season_indicator.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
@@ -26,177 +28,64 @@ import 'package:material_ui/material_ui.dart';
 enum _RankingMenuAction { chart, milestones }
 
 /// 榜单页
-class RankingPage extends StatefulWidget {
+class RankingPage extends ConsumerStatefulWidget {
   const RankingPage({super.key, required this.kind});
 
   final RankingKind kind;
 
   @override
-  State<RankingPage> createState() => _RankingPageState();
+  ConsumerState<RankingPage> createState() => _RankingPageState();
 }
 
-class _RankingPageState extends State<RankingPage> {
-  bool _firstLoading = true;
-  bool _loading = false;
-  bool get _isLoading => _firstLoading || _loading;
-  String? _error;
-  List<RankRow> _rows = const [];
-
+class _RankingPageState extends ConsumerState<RankingPage> {
   bool _viewWPHMode = false;
-
-  Map<String, int> _crossRanks = {};
+  bool _refreshing = false;
 
   /// 历史模式所选日期；null 表示当前赛季
   DateTime? _historyDate;
 
-  /// 历史榜单返回的赛季
-  final ValueNotifier<SeasonRange?> _historySeasonNotifier =
-      ValueNotifier<SeasonRange?>(null);
+  RankingQuery get _query => RankingQuery(widget.kind, date: _historyDate);
+
+  RankingQuery? get _crossQuery => switch (widget.kind) {
+    RankingKind.player => RankingQuery(RankingKind.hell, date: _historyDate),
+    RankingKind.hell => RankingQuery(RankingKind.player, date: _historyDate),
+    RankingKind.guild => null,
+  };
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _refreshIfStale();
   }
 
-  @override
-  void dispose() {
-    _historySeasonNotifier.dispose();
-    super.dispose();
+  void _refreshIfStale() {
+    unawaited(ref.read(rankingListProvider(_query).notifier).refreshIfStale());
+    final cross = _crossQuery;
+    if (cross != null) {
+      unawaited(ref.read(rankingListProvider(cross).notifier).refreshIfStale());
+    }
   }
 
-  /// 当前展示榜单的赛季来源
-  ValueListenable<SeasonRange?> get _activeSeasonNotifier =>
-      _historyDate == null
-      ? switch (widget.kind) {
-          RankingKind.player => RankingCache.playerSeasonNotifier,
-          RankingKind.guild => RankingCache.guildSeasonNotifier,
-          RankingKind.hell => RankingCache.hellSeasonNotifier,
-        }
-      : _historySeasonNotifier;
-
-  /// 丢弃过期请求的结果（快速切换日期时）
-  int _loadToken = 0;
-
-  Future<void> _load({bool force = false}) async {
-    final token = ++_loadToken;
-    final hasContent = _rows.isNotEmpty;
-    setState(() {
-      _firstLoading = !hasContent;
-      _loading = true;
-      _error = null;
-    });
-
-    final date = _historyDate;
-    final (result, cross) = await (
-      switch (widget.kind) {
-        RankingKind.player =>
-          date == null
-              ? RankingCache.playerRanking(force: force)
-              : RankingCache.playerRankingAt(date, force: force),
-        RankingKind.guild =>
-          date == null
-              ? RankingCache.guildRanking(force: force)
-              : RankingCache.guildRankingAt(date, force: force),
-        RankingKind.hell =>
-          date == null
-              ? RankingCache.hellRanking(force: force)
-              : RankingCache.hellRankingAt(date, force: force),
-      },
-      switch (widget.kind) {
-        RankingKind.player =>
-          date == null
-              ? RankingCache.hellRanking(force: force)
-              : RankingCache.hellRankingAt(date, force: force),
-        RankingKind.hell =>
-          date == null
-              ? RankingCache.playerRanking(force: force)
-              : RankingCache.playerRankingAt(date, force: force),
-        RankingKind.guild => Future<Object?>.value(null),
-      },
-    ).wait;
-
-    if (!mounted || token != _loadToken) return;
-    final l10n = AppLocalizations.of(context);
-
-    String? refreshFailure;
-    setState(() {
-      _firstLoading = false;
-      _loading = false;
-      _error = null;
-
-      final rows = switch (widget.kind) {
-        RankingKind.player when result is SeasonQueryResult<RankInfo> =>
-          result.items
-              .map(
-                (e) => RankRow(
-                  rank: e.rank,
-                  name: e.name,
-                  score: e.score,
-                  gapPrev: e.gapPrev,
-                  gapNext: e.gapNext,
-                ),
-              )
-              .toList(),
-        RankingKind.guild when result is SeasonQueryResult<RankInfo> =>
-          result.items
-              .map(
-                (e) => RankRow(
-                  rank: e.rank,
-                  name: e.name,
-                  score: e.score,
-                  gapPrev: e.gapPrev,
-                  gapNext: e.gapNext,
-                ),
-              )
-              .toList(),
-        RankingKind.hell when result is SeasonQueryResult<RankInfo> =>
-          result.items
-              .map(
-                (e) => RankRow(
-                  rank: e.rank,
-                  name: e.name,
-                  score: e.score,
-                  gapPrev: e.gapPrev,
-                  gapNext: e.gapNext,
-                ),
-              )
-              .toList(),
-        _ => const <RankRow>[],
-      };
-
-      if (result is! QueryError) {
-        // 成功获取
-        _rows = rows;
-        if (date != null && result is SeasonQueryResult<RankInfo>) {
-          _historySeasonNotifier.value = result.season;
-        }
-      } else if (hasContent) {
-        // 已有内容
-        refreshFailure = _errorMessage(l10n, result);
-      } else {
-        _error = _errorMessage(l10n, result);
-      }
-
-      // 交叉榜单索引
-      final crossRanks = switch (widget.kind) {
-        RankingKind.player when cross is SeasonQueryResult<RankInfo> => {
-          for (final e in cross.items) e.name.toLowerCase(): e.rank,
-        },
-        RankingKind.hell when cross is SeasonQueryResult<RankInfo> => {
-          for (final e in cross.items) e.name.toLowerCase(): e.rank,
-        },
-        _ => null,
-      };
-      if (crossRanks != null) {
-        _crossRanks = crossRanks;
-      }
-    });
-
-    if (refreshFailure != null) {
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    final mainProvider = rankingListProvider(_query);
+    final previous = ref.read(mainProvider).value;
+    final hadContent = previous is SeasonQueryResult<RankInfo>;
+    setState(() => _refreshing = true);
+    final cross = _crossQuery;
+    final results = await Future.wait<Object?>([
+      ref.read(mainProvider.notifier).refresh(),
+      if (cross != null)
+        ref.read(rankingListProvider(cross).notifier).refresh(),
+    ]);
+    if (!mounted) return;
+    setState(() => _refreshing = false);
+    final result = results.first;
+    if (result is QueryError && hadContent) {
+      final l10n = AppLocalizations.of(context);
       showTopNotice(
         context,
-        message: l10n.snackRefreshFailed(refreshFailure!),
+        message: l10n.snackRefreshFailed(_errorMessage(l10n, result)),
         noticeType: NoticeType.error,
       );
     }
@@ -213,16 +102,11 @@ class _RankingPageState extends State<RankingPage> {
 
   /// 切换历史日期（null 回到当前赛季）
   void _onHistoryChanged(DateTime? date) {
-    setState(() {
-      _historyDate = date;
-      _rows = const [];
-      _crossRanks = {};
-      _historySeasonNotifier.value = null;
-    });
-    _load();
+    setState(() => _historyDate = date);
+    _refreshIfStale();
   }
 
-  void _showMilestoneRanks() {
+  void _showMilestoneRanks(List<RankRow> rows) {
     final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
@@ -238,7 +122,7 @@ class _RankingPageState extends State<RankingPage> {
               itemCount: rankMilestoneRanks.length,
               itemBuilder: (context, index) {
                 final rank = rankMilestoneRanks[index];
-                final row = _rows.cast<RankRow?>().firstWhere(
+                final row = rows.cast<RankRow?>().firstWhere(
                   (item) => item?.rank == rank,
                   orElse: () => null,
                 );
@@ -274,13 +158,39 @@ class _RankingPageState extends State<RankingPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-
     final date = _historyDate;
+    final result = ref.watch(rankingListProvider(_query)).value;
+    final crossQuery = _crossQuery;
+    final crossResult = crossQuery == null
+        ? null
+        : ref.watch(rankingListProvider(crossQuery)).value;
+    final rows = result is SeasonQueryResult<RankInfo>
+        ? result.items
+              .map(
+                (e) => RankRow(
+                  rank: e.rank,
+                  name: e.name,
+                  score: e.score,
+                  gapPrev: e.gapPrev,
+                  gapNext: e.gapNext,
+                ),
+              )
+              .toList()
+        : const <RankRow>[];
+    final crossRanks = crossResult is SeasonQueryResult<RankInfo>
+        ? {
+            for (final e in crossResult.items) e.name.toLowerCase(): e.rank,
+          }
+        : const <String, int>{};
+    final season = result is SeasonQueryResult<RankInfo>
+        ? result.season
+        : null;
+    final isLoading = result == null || _refreshing;
 
     final List<Widget> appBarActions = <Widget>[
       if (isDesktopPlatform() && date == null)
         IconButton(
-          icon: _isLoading
+          icon: isLoading
               ? const SizedBox(
                   width: 20.0,
                   height: 20.0,
@@ -288,7 +198,7 @@ class _RankingPageState extends State<RankingPage> {
                 )
               : const Icon(Icons.cloud_sync),
           tooltip: l10n.tooltipFetchData,
-          onPressed: () => _load(force: true),
+          onPressed: _refresh,
         ),
       if (widget.kind != RankingKind.hell)
         IconButton(
@@ -305,7 +215,7 @@ class _RankingPageState extends State<RankingPage> {
             case _RankingMenuAction.chart:
               context.openRankingChart(widget.kind, date: date);
             case _RankingMenuAction.milestones:
-              _showMilestoneRanks();
+              _showMilestoneRanks(rows);
           }
         },
         itemBuilder: (context) => [
@@ -315,7 +225,7 @@ class _RankingPageState extends State<RankingPage> {
           ),
           PopupMenuItem(
             value: _RankingMenuAction.milestones,
-            enabled: _rows.isNotEmpty,
+            enabled: rows.isNotEmpty,
             child: Text(l10n.tooltipViewMilestoneRanks),
           ),
         ],
@@ -331,28 +241,35 @@ class _RankingPageState extends State<RankingPage> {
             AppBarInfo(
               children: [
                 if (date != null) AppBarItem.text(formatHistoryDate(date)),
-                SeasonIndicator(notifier: _activeSeasonNotifier),
               ],
             ),
           ],
         ),
         actions: appBarActions,
       ),
-      body: SafeArea(top: false, child: _buildBody()),
+      body: SafeArea(
+        top: false,
+        child: _buildBody(result, rows, crossRanks, season),
+      ),
     );
   }
 
-  Widget _buildBody() {
-    if (_firstLoading) {
+  Widget _buildBody(
+    Object? result,
+    List<RankRow> rows,
+    Map<String, int> crossRanks,
+    SeasonRange? season,
+  ) {
+    if (result == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_error != null) {
-      return _buildError();
+    if (result is QueryError) {
+      return _buildError(_errorMessage(AppLocalizations.of(context), result));
     }
-    if (_rows.isEmpty) {
+    if (rows.isEmpty) {
       return Center(child: Text(AppLocalizations.of(context).emptyData));
     }
-    return _buildList();
+    return _buildList(rows, crossRanks, season);
   }
 
   void _openRow(RankRow row) {
@@ -367,7 +284,7 @@ class _RankingPageState extends State<RankingPage> {
   }
 
   /// 查询失败提示 + 重试
-  Widget _buildError() {
+  Widget _buildError(String error) {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
@@ -378,13 +295,13 @@ class _RankingPageState extends State<RankingPage> {
             Icon(Icons.error_outline, size: 36.0, color: scheme.error),
             const SizedBox(height: 12.0),
             Text(
-              _error!,
+              error,
               textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 16.0),
             FilledButton.icon(
-              onPressed: () => _load(force: true),
+              onPressed: _refresh,
               icon: const Icon(Icons.refresh),
               label: Text(AppLocalizations.of(context).actionRetry),
             ),
@@ -395,24 +312,27 @@ class _RankingPageState extends State<RankingPage> {
   }
 
   /// 榜单列表
-  Widget _buildList() {
+  Widget _buildList(
+    List<RankRow> rows,
+    Map<String, int> crossRanks,
+    SeasonRange? season,
+  ) {
     final scheme = Theme.of(context).colorScheme;
     final english = context.isCompactUnitEnglish;
     final traditional = context.isTraditionalChineseLocale;
-    final season = _activeSeasonNotifier.value;
     // 赛季信息缺失时退回分数显示
-    final progress = RankingCache.seasonProgress(season) ?? 1.0;
-    final duration = RankingCache.seasonDuration(season) ?? 1;
+    final progress = seasonProgress(season) ?? 1.0;
+    final duration = seasonDuration(season) ?? 1;
     return RefreshIndicator(
-      onRefresh: () => _load(force: true),
+      onRefresh: _refresh,
       child: ListView.builder(
         padding: UIs.padding.copyWith(bottom: 8.0),
-        itemCount: _rows.length,
+        itemCount: rows.length,
         itemBuilder: (context, index) {
-          final row = _rows[index];
+          final row = rows[index];
           final crossRank = widget.kind.crossIcon == null
               ? null
-              : _crossRanks[row.name.toLowerCase()];
+              : crossRanks[row.name.toLowerCase()];
           final reward = switch (widget.kind) {
             RankingKind.player => getRedCrystalFromPlayerRank(row.rank),
             RankingKind.hell => getRedCrystalFromHellModeRank(row.rank),
