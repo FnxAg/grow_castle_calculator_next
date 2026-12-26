@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/calc/season_time.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
+import 'package:grow_castle_calculator_next/core/format/compact_number.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_milestones.dart';
 import 'package:grow_castle_calculator_next/core/src/reward/reward.dart';
@@ -318,8 +319,6 @@ class _RankingPageState extends ConsumerState<RankingPage> {
     SeasonRange? season,
   ) {
     final scheme = Theme.of(context).colorScheme;
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
     // 赛季信息缺失时退回分数显示
     final progress = seasonProgress(season) ?? 1.0;
     final duration = seasonDuration(season) ?? 1;
@@ -386,10 +385,10 @@ class _RankingPageState extends ConsumerState<RankingPage> {
                 if (row.gapPrev != null) ...[
                   PillChip(
                     text: switch (widget.kind) {
-                      RankingKind.hell => row.gapPrev!.formatCompact(
-                        english: english,
-                        traditional: traditional,
-                        englishStyle: .standard,
+                      RankingKind.hell => context.formatCompact(
+                        row.gapPrev!,
+                        trimTrailingZeros: false,
+                        englishStyle: CompactEnglishStyle.standard,
                       ),
                       RankingKind.player =>
                         !_viewWPHMode
@@ -407,10 +406,10 @@ class _RankingPageState extends ConsumerState<RankingPage> {
                 AnimatedTextSwitcher(
                   child: Text(
                     switch (widget.kind) {
-                      RankingKind.hell => row.score.formatCompact(
-                        english: english,
-                        traditional: traditional,
-                        englishStyle: .standard,
+                      RankingKind.hell => context.formatCompact(
+                        row.score,
+                        trimTrailingZeros: false,
+                        englishStyle: CompactEnglishStyle.standard,
                       ),
                       RankingKind.player =>
                         !_viewWPHMode ? row.score.format() : wph.format(),

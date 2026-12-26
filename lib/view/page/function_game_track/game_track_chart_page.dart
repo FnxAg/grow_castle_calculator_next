@@ -161,11 +161,7 @@ class _GameTrackChartPageState extends ConsumerState<GameTrackChartPage> {
         (
           l10n.totalEconomy,
           (GameTrackRecord r) => r.totalGold,
-          (double value) => value.formatCompact(
-            english: context.isCompactUnitEnglish,
-            traditional: context.isTraditionalChineseLocale,
-            englishStyle: context.compactEnglishStyle,
-          ),
+          (double value) => context.formatCompact(value),
         ),
         (
           'GP',

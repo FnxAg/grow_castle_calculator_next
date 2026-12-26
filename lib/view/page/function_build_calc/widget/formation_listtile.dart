@@ -138,11 +138,7 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
                     backgroundColor: applied ? null : theme.disabledColor,
                   ),
                   PillChip(
-                    text: gold.formatCompact(
-                      english: context.isCompactUnitEnglish,
-                      traditional: context.isTraditionalChineseLocale,
-                      englishStyle: context.compactEnglishStyle,
-                    ),
+                    text: context.formatCompact(gold),
                     backgroundColor: applied ? null : theme.disabledColor,
                   ),
                 ],

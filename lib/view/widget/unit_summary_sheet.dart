@@ -234,11 +234,7 @@ class _OverviewPanel extends StatelessWidget {
               Expanded(
                 child: _OverviewValue(
                   label: l10n.totalGold,
-                  value: data.totalGold.formatCompact(
-                    english: context.isCompactUnitEnglish,
-                    traditional: context.isTraditionalChineseLocale,
-                    englishStyle: context.compactEnglishStyle,
-                  ),
+                  value: context.formatCompact(data.totalGold),
                 ),
               ),
             ],
@@ -359,11 +355,7 @@ class _UnitSummaryRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 12.0),
                 Text(
-                  gold.formatCompact(
-                    english: context.isCompactUnitEnglish,
-                    traditional: context.isTraditionalChineseLocale,
-                    englishStyle: context.compactEnglishStyle,
-                  ),
+                  context.formatCompact(gold),
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colors.primary,
                     fontWeight: FontWeight.bold,

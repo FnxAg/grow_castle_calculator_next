@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:grow_castle_calculator_next/core/calc/item_dps.dart';
-import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/backup_service.dart';
 import 'package:grow_castle_calculator_next/core/src/item/item_lines.dart';
 import 'package:grow_castle_calculator_next/data/res/store.dart';
@@ -398,9 +397,6 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
-    final englishStyle = context.compactEnglishStyle;
     final baseResult = _computeItemResult(const []);
     final item1Result = _computeItemResult(_equip1);
     final item2Result = _computeItemResult(_equip2);
@@ -416,11 +412,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
         SectionHeader(
           l10n.labelNoItemPanel,
           trailing: PillChip(
-            text: baseResult.dps.formatCompact(
-              english: english,
-              traditional: traditional,
-              englishStyle: englishStyle,
-            ),
+            text: context.formatCompact(baseResult.dps),
           ),
         ),
         ..._buildPanelCard(),

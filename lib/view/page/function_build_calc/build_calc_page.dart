@@ -1,6 +1,5 @@
 import 'package:grow_castle_calculator_next/core/calc/gold_income.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
-import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
@@ -172,18 +171,8 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
     final gpCn = ref.watch(currentUserGpCnProvider);
     final username = ref.watch(currentUsernameProvider);
     final wave = ref.watch(currentUserWaveProvider);
-    final tgStr = totalGold.formatCompact(
-      fractionDigits: 2,
-      english: context.isCompactUnitEnglish,
-      traditional: context.isTraditionalChineseLocale,
-      englishStyle: context.compactEnglishStyle,
-    );
-    final rtgStr = rTotalGold.formatCompact(
-      fractionDigits: 2,
-      english: context.isCompactUnitEnglish,
-      traditional: context.isTraditionalChineseLocale,
-      englishStyle: context.compactEnglishStyle,
-    );
+    final tgStr = context.formatCompact(totalGold);
+    final rtgStr = context.formatCompact(rTotalGold);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tabFormation), actions: appBarActions),
       body: SafeArea(
@@ -210,12 +199,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
                         Tooltip(
                           message: l10n.totalGold,
                           child: PillChip(
-                            text: totalGold.formatCompact(
-                              fractionDigits: 2,
-                              english: context.isCompactUnitEnglish,
-                              traditional: context.isTraditionalChineseLocale,
-                              englishStyle: context.compactEnglishStyle,
-                            ),
+                            text: context.formatCompact(totalGold),
                           ),
                         ),
                         Tooltip(

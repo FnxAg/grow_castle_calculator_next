@@ -189,9 +189,6 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
-    final englishStyle = context.compactEnglishStyle;
     final username = ref.watch(currentUserProvider.select((u) => u.username));
     final wave = ref.watch(currentUserProvider.select((u) => u.wave));
     final isFab = ref.watch(
@@ -328,21 +325,13 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
                         Tooltip(
                           message: l10n.labelGabCost,
                           child: PillChip(
-                            text: gabCost.formatCompact(
-                              english: english,
-                              traditional: traditional,
-                              englishStyle: englishStyle,
-                            ),
+                            text: context.formatCompact(gabCost),
                           ),
                         ),
                         Tooltip(
                           message: l10n.labelAverageIncome,
                           child: PillChip(
-                            text: avgIncome.formatCompact(
-                              english: english,
-                              traditional: traditional,
-                              englishStyle: englishStyle,
-                            ),
+                            text: context.formatCompact(avgIncome),
                           ),
                         ),
                         Tooltip(
@@ -369,21 +358,13 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
                           SummaryRow(
                             title: Text(l10n.labelGabCost),
                             trailing: SummaryRow.text(
-                              gabCost.formatCompact(
-                                english: english,
-                                traditional: traditional,
-                                englishStyle: englishStyle,
-                              ),
+                              context.formatCompact(gabCost),
                             ),
                           ),
                           SummaryRow(
                             title: Text(l10n.labelAverageIncome),
                             trailing: SummaryRow.text(
-                              avgIncome.formatCompact(
-                                english: english,
-                                traditional: traditional,
-                                englishStyle: englishStyle,
-                              ),
+                              context.formatCompact(avgIncome),
                             ),
                           ),
                           SummaryRow(

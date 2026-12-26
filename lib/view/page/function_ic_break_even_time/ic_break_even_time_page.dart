@@ -63,23 +63,14 @@ class _IcBreakEvenTimePageState extends ConsumerState<IcBreakEvenTimePage> {
             costTimeMinutes: costTimeMinutes,
           )
         : null;
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
-    final englishStyle = context.compactEnglishStyle;
     final icOpportunityCost =
-        calculation?.tabOpportunityCost.formatCompact(
-          english: english,
-          traditional: traditional,
-          englishStyle: englishStyle,
-        ) ??
-        '—';
+        calculation == null
+        ? '—'
+        : context.formatCompact(calculation.tabOpportunityCost);
     final icDailyGain =
-        calculation?.dailyColonyGain.formatCompact(
-          english: english,
-          traditional: traditional,
-          englishStyle: englishStyle,
-        ) ??
-        '—';
+        calculation == null
+        ? '—'
+        : context.formatCompact(calculation.dailyColonyGain);
     final icBreakEvenResult = calculation == null
         ? '—'
         : calculation.breakEvenDays == null

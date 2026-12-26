@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
@@ -56,12 +55,7 @@ abstract class AppBarItem extends ConsumerWidget {
         message: l10n.totalGold,
         child: AnimatedTextSwitcher(
           child: Text(
-            totalGold.formatCompact(
-              fractionDigits: 2,
-              english: context.isCompactUnitEnglish,
-              traditional: context.isTraditionalChineseLocale,
-              englishStyle: context.compactEnglishStyle,
-            ),
+            context.formatCompact(totalGold),
             style: textStyle,
             key: ValueKey(totalGold),
           ),
@@ -95,12 +89,7 @@ abstract class AppBarItem extends ConsumerWidget {
         message: l10n.dailyIncome,
         child: AnimatedTextSwitcher(
           child: Text(
-            dailyIncome.formatCompact(
-              fractionDigits: 2,
-              english: context.isCompactUnitEnglish,
-              traditional: context.isTraditionalChineseLocale,
-              englishStyle: context.compactEnglishStyle,
-            ),
+            context.formatCompact(dailyIncome),
             style: textStyle,
             key: ValueKey(dailyIncome),
           ),

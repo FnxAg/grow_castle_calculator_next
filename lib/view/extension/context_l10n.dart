@@ -1,4 +1,4 @@
-import 'package:grow_castle_calculator_next/core/extension/num.dart';
+import 'package:grow_castle_calculator_next/core/format/compact_number.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 当前 locale 的读取扩展。
@@ -13,21 +13,39 @@ extension L10nLocale on BuildContext {
   bool get isChineseLocale => Localizations.localeOf(this).languageCode == 'zh';
 
   /// 界面语言是否为繁体中文（`zh_Hant`）。
-  ///
-  /// 只影响中文字形本身有简繁之分的场合，如 `formatCompact` 的 `traditional`
-  /// 参数（繁体用「億」而非「亿」）。
   bool get isTraditionalChineseLocale =>
       Localizations.localeOf(this).scriptCode == 'Hant';
 
-  /// `formatCompact` 是否使用英文缩写单位（K/M/B）。
+  /// 是否使用英文缩写单位（K/M/B）。
   ///
   /// 非中文界面固定英文；中文界面由设置项决定，默认中文（万/亿）。
   bool get isCompactUnitEnglish =>
       !isChineseLocale || CompactUnitScope.of(this);
 
-  /// `formatCompact` 英文缩写单位的显示风格
+  /// 英文缩写单位的显示风格
   CompactEnglishStyle get compactEnglishStyle =>
       CompactEnglishStyleScope.of(this);
+
+  /// 当前界面对应的缩写单位体系
+  CompactUnitSystem get compactUnitSystem => isCompactUnitEnglish
+      ? CompactUnitSystem.english
+      : isTraditionalChineseLocale
+      ? CompactUnitSystem.traditionalChinese
+      : CompactUnitSystem.simplifiedChinese;
+
+  /// 按当前语言与设置格式化紧凑数字
+  String formatCompact(
+    num value, {
+    int fractionDigits = 2,
+    bool trimTrailingZeros = true,
+    CompactEnglishStyle? englishStyle,
+  }) => CompactNumberFormat(
+    compactUnitSystem,
+    locale: Localizations.localeOf(this).toString(),
+    fractionDigits: fractionDigits,
+    trimTrailingZeros: trimTrailingZeros,
+    englishStyle: englishStyle ?? compactEnglishStyle,
+  ).format(value);
 }
 
 /// 把"中文界面下用英文缩写单位"的设置下发给 [L10nLocale.isCompactUnitEnglish]

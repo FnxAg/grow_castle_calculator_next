@@ -114,9 +114,6 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
-    final englishStyle = context.compactEnglishStyle;
     final afterTime = _selectedOptionIndex == _customOptionIndex
         ? (int.tryParse(_customTime) ?? 0) * 1440.0
         : _trendMinutesOptions[_selectedOptionIndex];
@@ -327,21 +324,13 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
                           SummaryRow(
                             title: Text(l10n.labelGabCost),
                             trailing: SummaryRow.text(
-                              startWaveGabCost.formatCompact(
-                                english: english,
-                                traditional: traditional,
-                                englishStyle: englishStyle,
-                              ),
+                              context.formatCompact(startWaveGabCost),
                             ),
                           ),
                           SummaryRow(
                             title: Text(l10n.totalGold),
                             trailing: SummaryRow.text(
-                              startWaveTotalGold.formatCompact(
-                                english: english,
-                                traditional: traditional,
-                                englishStyle: englishStyle,
-                              ),
+                              context.formatCompact(startWaveTotalGold),
                             ),
                           ),
                           SummaryRow(
@@ -388,20 +377,13 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
                                     Icons.arrow_upward,
                                     size: PillChip.leadingIconSize,
                                   ),
-                                  text: (endWaveGabCost - startWaveGabCost)
-                                      .formatCompact(
-                                        english: english,
-                                        traditional: traditional,
-                                        englishStyle: englishStyle,
-                                      ),
+                                  text: context.formatCompact(
+                                    endWaveGabCost - startWaveGabCost,
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 SummaryRow.text(
-                                  endWaveGabCost.formatCompact(
-                                    english: english,
-                                    traditional: traditional,
-                                    englishStyle: englishStyle,
-                                  ),
+                                  context.formatCompact(endWaveGabCost),
                                 ),
                               ],
                             ),
@@ -417,22 +399,14 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
                                         : Icons.arrow_upward,
                                     size: PillChip.leadingIconSize,
                                   ),
-                                  text: totalIncome.formatCompact(
-                                    english: english,
-                                    traditional: traditional,
-                                    englishStyle: englishStyle,
-                                  ),
+                                  text: context.formatCompact(totalIncome),
                                   backgroundColor: totalIncome < 0
                                       ? badColor
                                       : goodColor,
                                 ),
                                 const SizedBox(width: 8),
                                 SummaryRow.text(
-                                  endWaveTotalGold.formatCompact(
-                                    english: english,
-                                    traditional: traditional,
-                                    englishStyle: englishStyle,
-                                  ),
+                                  context.formatCompact(endWaveTotalGold),
                                 ),
                               ],
                             ),

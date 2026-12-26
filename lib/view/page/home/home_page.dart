@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
+import 'package:grow_castle_calculator_next/core/format/compact_number.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_kind.dart';
 import 'package:grow_castle_calculator_next/icon/box.dart';
@@ -278,8 +279,6 @@ class _HomePageState extends ConsumerState<HomePage>
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
     final isDefaultUser = ref.watch(
       currentUserProvider.select((u) => u.isDefault),
     );
@@ -404,20 +403,20 @@ class _HomePageState extends ConsumerState<HomePage>
               rank: ranking.hellRank! - 1,
               name: ranking.hellPrevName ?? '',
               gapText:
-                  '+${ranking.hellGapPrev!.formatCompact(english: english, traditional: traditional, englishStyle: .standard)}',
+                  '+${context.formatCompact(ranking.hellGapPrev!, trimTrailingZeros: false, englishStyle: CompactEnglishStyle.standard)}',
               gapColor: Colors.red,
             )
           : null,
       current: RankBoardRow(
         rank: ranking.hellRank,
         name: username,
-        value:
-            ranking.hellScore?.formatCompact(
-              english: english,
-              traditional: traditional,
-              englishStyle: .standard,
-            ) ??
-            '—',
+        value: ranking.hellScore == null
+            ? '—'
+            : context.formatCompact(
+                ranking.hellScore!,
+                trimTrailingZeros: false,
+                englishStyle: CompactEnglishStyle.standard,
+              ),
         highlight: true,
       ),
       next: ranking.hellRank != null && ranking.hellGapNext != null
@@ -425,7 +424,7 @@ class _HomePageState extends ConsumerState<HomePage>
               rank: ranking.hellRank! + 1,
               name: ranking.hellNextName ?? '',
               gapText:
-                  '-${ranking.hellGapNext!.formatCompact(english: english, traditional: traditional, englishStyle: .standard)}',
+                  '-${context.formatCompact(ranking.hellGapNext!, trimTrailingZeros: false, englishStyle: CompactEnglishStyle.standard)}',
               gapColor: Colors.green,
             )
           : null,
@@ -433,10 +432,10 @@ class _HomePageState extends ConsumerState<HomePage>
       nextAnimation: _anims[AnimSource.hellNext],
       selfScore: ranking.hellScore,
       milestones: ranking.hellMilestones,
-      formatScore: (value) => value.formatCompact(
-        english: english,
-        traditional: traditional,
-        englishStyle: .standard,
+      formatScore: (value) => context.formatCompact(
+        value,
+        trimTrailingZeros: false,
+        englishStyle: CompactEnglishStyle.standard,
       ),
       season: ranking.hellSeason,
     );
@@ -535,9 +534,9 @@ class _HomePageState extends ConsumerState<HomePage>
         subtitle: Text(
           userdata.waveStatus == WaveStatus.fab
               ? l10n.optionAutoBattleFab
-              : '${userdata.gabBonus.toStringAsFixed(2)}%'
+              : '${userdata.gabBonus.format()}%'
                     ' / '
-                    '${((userdata.gabBonus / 100 + 1) * 456).toStringAsFixed(2)}',
+                    '${((userdata.gabBonus / 100 + 1) * 456).format()}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openBonusGold(),
@@ -550,15 +549,7 @@ class _HomePageState extends ConsumerState<HomePage>
           overflow: TextOverflow.ellipsis,
         ),
         subtitle: Text(
-          ref
-              .watch(dailyIncomeProvider)
-              .total
-              .formatCompact(
-                fractionDigits: 2,
-                english: english,
-                traditional: traditional,
-                englishStyle: context.compactEnglishStyle,
-              ),
+          context.formatCompact(ref.watch(dailyIncomeProvider).total),
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openIncome(),

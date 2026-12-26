@@ -159,9 +159,6 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
 
   LineChartData _chartData(List<RankRow> rows, int minScore, int maxScore) {
     final scheme = Theme.of(context).colorScheme;
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
-    final englishStyle = context.compactEnglishStyle;
     final scoreRange = (maxScore - minScore).abs();
     final chartMinY = (minScore - scoreRange * 0.08).clamp(0, double.infinity);
     final chartMaxY = maxScore + (scoreRange == 0 ? 1 : scoreRange * 0.08);
@@ -191,12 +188,7 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
                 return const SizedBox.shrink();
               }
               return Text(
-                _formatAxisValue(
-                  value,
-                  english: english,
-                  traditional: traditional,
-                  englishStyle: englishStyle,
-                ),
+                _formatAxisValue(value),
                 style: const TextStyle(fontSize: 10.0),
                 textAlign: .right,
               );
@@ -254,19 +246,9 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
   }
 
   /// 轴标签
-  String _formatAxisValue(
-    double value, {
-    required bool english,
-    required bool traditional,
-    required CompactEnglishStyle englishStyle,
-  }) {
+  String _formatAxisValue(double value) {
     if (widget.kind != RankingKind.hell) return value.round().format();
     if (value.abs() < 10000) return value.round().format();
-    return value.formatCompact(
-      fractionDigits: 1,
-      english: english,
-      traditional: traditional,
-      englishStyle: englishStyle,
-    );
+    return context.formatCompact(value, fractionDigits: 1);
   }
 }

@@ -192,11 +192,7 @@ class _TrackCard extends StatelessWidget {
       ),
       PillChip(
         leading: const Icon(Icons.monetization_on),
-        text: record.totalGold.formatCompact(
-          english: context.isCompactUnitEnglish,
-          traditional: context.isTraditionalChineseLocale,
-          englishStyle: context.compactEnglishStyle,
-        ),
+        text: context.formatCompact(record.totalGold),
         textStyle: textStyle,
       ),
       PillChip(

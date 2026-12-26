@@ -76,12 +76,7 @@ class _SelectUserPageState extends ConsumerState<SelectUserPage>
                       leading: Icon(Icons.emoji_events),
                     ),
                     PillChip(
-                      text: (user?.totalGold ?? 0.0).formatCompact(
-                        fractionDigits: 2,
-                        english: context.isCompactUnitEnglish,
-                        traditional: context.isTraditionalChineseLocale,
-                        englishStyle: context.compactEnglishStyle,
-                      ),
+                      text: context.formatCompact(user?.totalGold ?? 0.0),
                       leading: Icon(Icons.monetization_on),
                     ),
                   ],

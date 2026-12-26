@@ -70,7 +70,7 @@ enum _IncomeField {
     icCooldown => '${user.icCooldownSkill}',
     icGold => '${user.icGoldSkill}',
     gabBonus => _doubleText(user.gabBonus),
-    gpw => ((user.gabBonus / 100 + 1) * 456).toStringAsFixed(2),
+    gpw => ((user.gabBonus / 100 + 1) * 456).format(),
     gabTime => _doubleText(user.gabTime),
     tabTime => _doubleText(user.tabTime),
   };
@@ -85,7 +85,10 @@ class IncomePage extends ConsumerStatefulWidget {
 }
 
 class _IncomePageState extends ConsumerState<IncomePage> {
-  late final Map<_IncomeField, TextEditingController> _controllers;
+  late final Map<_IncomeField, TextEditingController> _controllers = {
+    for (final field in _IncomeField.values)
+      field: TextEditingController(),
+  };
   late final Map<_IncomeField, FocusNode> _focusNodes;
   final Map<_IncomeField, String?> _errors = {};
 
@@ -93,10 +96,9 @@ class _IncomePageState extends ConsumerState<IncomePage> {
   void initState() {
     super.initState();
     final user = ref.read(currentUserProvider);
-    _controllers = {
-      for (final field in _IncomeField.values)
-        field: TextEditingController(text: field.inputText(user)),
-    };
+    for (final field in _IncomeField.values) {
+      _controllers[field]!.text = field.inputText(user);
+    }
     _focusNodes = {
       for (final field in _IncomeField.values)
         field: FocusNode()..addListener(() => _onFocusChanged(field)),
@@ -238,9 +240,6 @@ class _IncomePageState extends ConsumerState<IncomePage> {
   }
 
   Widget _buildList({required bool wide, required AppLocalizations l10n}) {
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
-    final englishStyle = context.compactEnglishStyle;
     final income = ref.watch(dailyIncomeProvider);
     final user = ref.watch(currentUserProvider);
     final isFab = user.waveStatus == WaveStatus.fab;
@@ -256,11 +255,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
           l10n.tabIncomeWave,
           trailing: sectionHeaderTrailing(
             Icons.bolt,
-            income.autoBattle.formatCompact(
-              english: english,
-              traditional: traditional,
-              englishStyle: englishStyle,
-            ),
+            context.formatCompact(income.autoBattle),
           ),
         ),
         Row(
@@ -284,11 +279,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
           l10n.tabIncomeColony,
           trailing: sectionHeaderTrailing(
             Icons.terrain,
-            income.colony.formatCompact(
-              english: english,
-              traditional: traditional,
-              englishStyle: englishStyle,
-            ),
+            context.formatCompact(income.colony),
           ),
         ),
         _field(_IncomeField.infiniteColony, l10n, user),
@@ -308,11 +299,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
           l10n.tabIncomeOther,
           trailing: sectionHeaderTrailing(
             Icons.park,
-            income.other.formatCompact(
-              english: english,
-              traditional: traditional,
-              englishStyle: englishStyle,
-            ),
+            context.formatCompact(income.other),
           ),
         ),
         SwitchCardTile(

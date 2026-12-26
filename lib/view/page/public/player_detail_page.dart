@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
+import 'package:grow_castle_calculator_next/core/format/compact_number.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
 import 'package:grow_castle_calculator_next/core/src/ranking/ranking_kind.dart';
 import 'package:grow_castle_calculator_next/core/src/reward/reward.dart';
@@ -223,8 +224,6 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
 
   Widget _buildResult(PlayerQueryResult r) {
     final l10n = AppLocalizations.of(context);
-    final english = context.isCompactUnitEnglish;
-    final traditional = context.isTraditionalChineseLocale;
     final scheme = Theme.of(context).colorScheme;
     final wph = ref.watch(theoreticalWphProvider);
     final dataExists = _wphHistory != null && _wphHistory!.isNotEmpty;
@@ -350,10 +349,9 @@ class _PlayerDetailPageState extends ConsumerState<PlayerDetailPage>
                                 const SizedBox(width: 8.0),
                               ],
                               SummaryRow.text(
-                                hellScore.formatCompact(
-                                  english: english,
-                                  traditional: traditional,
-                                  englishStyle: .standard,
+                                context.formatCompact(
+                                  hellScore,
+                                  englishStyle: CompactEnglishStyle.standard,
                                 ),
                               ),
                             ],
