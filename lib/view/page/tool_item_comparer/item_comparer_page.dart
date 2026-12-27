@@ -617,7 +617,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
     final hasGain = baseDps > 0;
     final gainText = hasGain
         ? '${((itemDps / baseDps - 1) * 100).toStringAsFixed(2)}%'
-        : '—';
+        : '-';
 
     return Column(
       children: [
@@ -678,7 +678,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
         ),
       ),
       title: Text(
-        summary.isEmpty ? '—' : summary,
+        summary.isEmpty ? '-' : summary,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodyMedium?.copyWith(
           color: summary.isEmpty ? scheme.onSurfaceVariant : null,

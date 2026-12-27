@@ -103,6 +103,8 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   final Set<String> _lastOnlineAttempted = {};
   String? _lastMembersKey;
 
+  final Map<String, CachedPlayerInfo> _lastOnlineInfoByLower = {};
+
   @override
   void initState() {
     super.initState();
@@ -155,7 +157,19 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     return members;
   }
 
-  /// 加载成员「上次在线」，结果写回 LastOnlineCache 后触发重建
+  /// 成员列表变化时同步展示快照
+  void _syncLastOnlineSnapshot(List<GuildMember> members) {
+    final names = {for (final m in members) m.name.toLowerCase()};
+    _lastOnlineInfoByLower.removeWhere((name, _) => !names.contains(name));
+    for (final m in members) {
+      final lower = m.name.toLowerCase();
+      if (_lastOnlineInfoByLower.containsKey(lower)) continue;
+      final info = LastOnlineCache.cached(m.name);
+      if (info != null) _lastOnlineInfoByLower[lower] = info;
+    }
+  }
+
+  /// 加载成员「上次在线」，拿到新结果后更新展示快照并触发重建
   Future<void> _loadLastOnline(
     List<GuildMember> members, {
     required bool force,
@@ -166,8 +180,10 @@ class _GuildPageState extends ConsumerState<GuildPage> {
       for (final m in members)
         if (force || _lastOnlineAttempted.add(m.name.toLowerCase()))
           LastOnlineCache.fetch(m.name, force: force).then<void>(
-            (_) {
+            (value) {
               if (!mounted || _historyDate != null) return;
+              if (value == null) return;
+              _lastOnlineInfoByLower[m.name.toLowerCase()] = value;
               setState(() {});
             },
             onError: (_, _) {},
@@ -307,6 +323,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
           .join('|');
       if (key != _lastMembersKey) {
         _lastMembersKey = key;
+        _syncLastOnlineSnapshot(derived.members);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _loadLastOnline(derived.members, force: false);
         });
@@ -539,7 +556,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   ) {
     final lower = member.name.toLowerCase();
     final isSelf = lower == currentUser.toLowerCase();
-    final info = LastOnlineCache.cached(member.name);
+    final info = _lastOnlineInfoByLower[lower];
     final seasonScore = info?.seasonalScore ?? derived.seasonScoreByLower[lower];
     final lastOnline = info?.lastOnline ?? '';
     final seasonRank = derived.playerRankByName[lower];
@@ -551,13 +568,13 @@ class _GuildPageState extends ConsumerState<GuildPage> {
       rankText: '${index + 1}',
       name: member.name,
       isSelf: isSelf,
-      lastOnline: lastOnline.isEmpty ? '—' : lastOnline,
+      lastOnline: lastOnline.isEmpty ? '-' : lastOnline,
       reward: reward,
       seasonRank: seasonRank,
       hellRank: hellRank,
-      waveText: info == null ? '—' : info.wave.format(),
+      waveText: info == null ? '-' : info.wave.format(),
       seasonScoreText:
-          '${seasonScore == null ? '—' : seasonScore.format()} (${member.score.format()})',
+          '${seasonScore == null ? '-' : seasonScore.format()} (${member.score.format()})',
       scoreText: member.score.format(),
       onTap: () => _openMember(member),
     );

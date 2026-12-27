@@ -376,7 +376,7 @@ class _HomePageState extends ConsumerState<HomePage>
       current: RankBoardRow(
         rank: ranking.guildRank,
         name: guild,
-        value: guildTotalScore?.format() ?? '—',
+        value: guildTotalScore?.format() ?? '-',
         highlight: true,
       ),
       next: ranking.guildRank != null && ranking.guildGapNext != null
@@ -411,7 +411,7 @@ class _HomePageState extends ConsumerState<HomePage>
         rank: ranking.hellRank,
         name: username,
         value: ranking.hellScore == null
-            ? '—'
+            ? '-'
             : context.formatCompact(
                 ranking.hellScore!,
                 trimTrailingZeros: false,

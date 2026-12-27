@@ -159,7 +159,7 @@ class RankBoardCard extends StatelessWidget {
             rank: rank,
             name: current?.name ?? '',
             value: selfScore == null
-                ? current?.value ?? '—'
+                ? current?.value ?? '-'
                 : _format(selfScore!),
             highlight: true,
           ),
@@ -185,8 +185,8 @@ class RankBoardCard extends StatelessWidget {
     return _RankRow(
       row: RankBoardRow(
         rank: milestone,
-        name: entry?.name ?? '—',
-        value: gapText == null ? '—' : null,
+        name: entry?.name ?? '-',
+        value: gapText == null ? '-' : null,
         gapText: gapText,
         gapColor: isPrevious ? Colors.red : Colors.green,
       ),
@@ -220,7 +220,7 @@ class _RankRow extends StatelessWidget {
               child: AnimatedTextSwitcher(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  row.rank == null ? '—' : '#${row.rank}',
+                  row.rank == null ? '-' : '#${row.rank}',
                   textAlign: TextAlign.right,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -231,7 +231,7 @@ class _RankRow extends StatelessWidget {
                         ? scheme.onPrimaryContainer
                         : scheme.onSurfaceVariant,
                   ),
-                  key: ValueKey(row.rank == null ? '—' : '#${row.rank}'),
+                  key: ValueKey(row.rank == null ? '-' : '#${row.rank}'),
                 ),
               ),
             ),

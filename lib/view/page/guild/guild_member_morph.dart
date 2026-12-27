@@ -250,7 +250,7 @@ class _GuildMemberMorphViewState extends State<GuildMemberMorphView>
   Widget _rankChip(int? rank, IconData icon, ColorScheme scheme) {
     final hasRank = rank != null;
     return PillChip(
-      text: hasRank ? '#$rank' : '—',
+      text: hasRank ? '#$rank' : '-',
       leading: Icon(
         icon,
         color: hasRank ? scheme.primary : scheme.onSurfaceVariant,

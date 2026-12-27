@@ -65,14 +65,14 @@ class _IcBreakEvenTimePageState extends ConsumerState<IcBreakEvenTimePage> {
         : null;
     final icOpportunityCost =
         calculation == null
-        ? '—'
+        ? '-'
         : context.formatCompact(calculation.tabOpportunityCost);
     final icDailyGain =
         calculation == null
-        ? '—'
+        ? '-'
         : context.formatCompact(calculation.dailyColonyGain);
     final icBreakEvenResult = calculation == null
-        ? '—'
+        ? '-'
         : calculation.breakEvenDays == null
         ? l10n.icBreakEvenNoDailyGain
         : l10n.icBreakEvenDays(

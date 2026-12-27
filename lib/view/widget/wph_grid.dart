@@ -119,7 +119,7 @@ class _WphCell extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
-            value?.toString() ?? '—',
+            value?.toString() ?? '-',
             style: TextStyle(
               fontSize: 13.0,
               fontWeight: FontWeight.w700,
