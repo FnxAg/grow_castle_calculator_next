@@ -12,6 +12,7 @@ import 'package:grow_castle_calculator_next/provider/ranking/home_ranking_provid
 import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
+import 'package:grow_castle_calculator_next/utils/holiday_emoji.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
@@ -601,12 +602,27 @@ class _HomePageState extends ConsumerState<HomePage>
         child: rewardCard,
       ),
     ];
+    final holidayEmoji = holidayEmojiForDate(DateTime.now());
 
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(l10n.tabHome), appBarInfo],
+          children: [
+            Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(text: 'GCC Next'),
+                  if (holidayEmoji != null)
+                    TextSpan(
+                      text: ' $holidayEmoji',
+                      style: const TextStyle(fontSize: 18.0),
+                    ),
+                ],
+              ),
+            ),
+            appBarInfo,
+          ],
         ),
         actions: appBarActions,
       ),

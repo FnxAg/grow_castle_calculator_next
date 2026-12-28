@@ -775,6 +775,12 @@ abstract class AppLocalizations {
   /// **'开发者邮箱'**
   String get aboutDeveloperEmail;
 
+  /// No description provided for @aboutOurGuild.
+  ///
+  /// In zh, this message translates to:
+  /// **'我们的公会'**
+  String get aboutOurGuild;
+
   /// No description provided for @aboutOpenSourceLicenses.
   ///
   /// In zh, this message translates to:

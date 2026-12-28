@@ -5,8 +5,8 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
+import 'package:grow_castle_calculator_next/view/widget/animated_widget/animated_text_switcher.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
-import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 编辑面板的关闭动作
@@ -62,14 +62,104 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final scheme = Theme.of(context).colorScheme;
     final bool applied = ref.watch(applyFlagProvider(widget.id));
+    final wave = ref.watch(currentUserWaveProvider);
+    final name = ref.watch(textValueProvider(widget.id));
+    final level = int.tryParse(ref.watch(numberValueProvider(widget.id))) ?? 0;
+    final gold = ref.watch(unitGoldProvider(widget.id));
+    final oneOverRatio = level / wave;
+    final ratio = 1 / oneOverRatio;
+    final totalGold = ref.watch(currentUserTotalGoldProvider);
+    final share = applied && totalGold > 0 ? gold / totalGold * 100 : 0.0;
+
+    final title = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          name.isNotEmpty
+              ? name
+              : widget.id == 1
+              ? l10n.unitNameCastle
+              : widget.id == 2
+              ? l10n.unitNameTownArcher
+              : l10n.unitNameGeneric(widget.id),
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            decoration: applied ? null : TextDecoration.lineThrough,
+            color: applied ? null : theme.disabledColor,
+          ),
+        ),
+      ],
+    );
+
+    final subtitle = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AnimatedTextSwitcher(
+          child: Text(
+            level.format(),
+            style: theme.listTileTheme.subtitleTextStyle?.copyWith(
+              color: theme.listTileTheme.titleTextStyle?.color,
+            ),
+            overflow: TextOverflow.ellipsis,
+            key: ValueKey(level),
+          ),
+        ),
+        AnimatedTextSwitcher(
+          child: Text(
+            context.formatCompact(gold),
+            style: theme.listTileTheme.subtitleTextStyle,
+            overflow: TextOverflow.ellipsis,
+            key: ValueKey(level),
+          ),
+        ),
+      ],
+    );
+
+    final trailing = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Tooltip(
+          message: l10n.metricShare,
+          child: AnimatedTextSwitcher(
+            child: Text(
+              '${widget.id == 1 ? '${l10n.metricShare}: ' : ''}${share.format(fractionDigits: 2)}%',
+              style: theme.listTileTheme.subtitleTextStyle,
+              key: ValueKey(level),
+            ),
+          ),
+        ),
+        Tooltip(
+          message: l10n.metricOneOverRatio,
+          child: AnimatedTextSwitcher(
+            child: Text(
+              '${widget.id == 1 ? '${l10n.metricOneOverRatio}: ' : ''}${oneOverRatio.format(fractionDigits: 3)}',
+              style: theme.listTileTheme.subtitleTextStyle,
+              key: ValueKey(level),
+            ),
+          ),
+        ),
+        Tooltip(
+          message: l10n.metricRatio,
+          child: AnimatedTextSwitcher(
+            child: Text(
+              '${widget.id == 1 ? '${l10n.metricRatio}: ' : ''}${ratio.format(fractionDigits: 2)}',
+              style: theme.listTileTheme.subtitleTextStyle,
+              key: ValueKey(level),
+            ),
+          ),
+        ),
+      ],
+    );
+
     return CardTile(
-      // 显式拖拽句柄，避免在 TextField 区域长按触发重排
       leading: Listener(
         onPointerDown: (_) {
-          // 拖拽时条目会暂时移入 Overlay，先释放输入框焦点避免 Debug
-          // 模式下 EditableText 的焦点与 RenderObject 状态不一致。
           FocusManager.instance.primaryFocus?.unfocus();
         },
         child: ReorderableDragStartListener(
@@ -89,94 +179,10 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
           ),
         ),
       ),
-      title: _summaryView(applied),
+      title: title,
+      subtitle: subtitle,
+      trailing: trailing,
       onTap: _openEditSheet,
-    );
-  }
-
-  Widget _summaryView(bool applied) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-    final name = ref.watch(textValueProvider(widget.id));
-    final level = int.tryParse(ref.watch(numberValueProvider(widget.id))) ?? 0;
-    final gold = ref.watch(unitGoldProvider(widget.id));
-    final totalGold = ref.watch(currentUserTotalGoldProvider);
-    final wave = ref.watch(currentUserWaveProvider);
-    final share = applied && totalGold > 0 ? gold / totalGold * 100 : 0.0;
-    final oneOverRatio = level / wave;
-    final ratio = 1 / oneOverRatio;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  name.isNotEmpty
-                      ? name
-                      : widget.id == 1
-                      ? l10n.unitNameCastle
-                      : widget.id == 2
-                      ? l10n.unitNameTownArcher
-                      : l10n.unitNameGeneric(widget.id),
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    decoration: applied ? null : TextDecoration.lineThrough,
-                    color: applied ? null : theme.disabledColor,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8.0),
-              Wrap(
-                spacing: 2.0,
-                children: [
-                  PillChip(
-                    text: 'Lv. ${level.format()}',
-                    backgroundColor: applied ? null : theme.disabledColor,
-                  ),
-                  PillChip(
-                    text: context.formatCompact(gold),
-                    backgroundColor: applied ? null : theme.disabledColor,
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 2.0),
-          Wrap(
-            spacing: 2.0,
-            runSpacing: 1.0,
-            children: [
-              Tooltip(
-                message: l10n.metricShare,
-                child: PillChip(
-                  text: '${share.format(fractionDigits: 2)}%',
-                  backgroundColor: applied ? null : theme.disabledColor,
-                ),
-              ),
-              Tooltip(
-                message: l10n.metricOneOverRatio,
-                child: PillChip(
-                  text: oneOverRatio.format(fractionDigits: 3),
-                  backgroundColor: applied ? Colors.green : theme.disabledColor,
-                ),
-              ),
-              Tooltip(
-                message: l10n.metricRatio,
-                child: PillChip(
-                  text: ratio.format(fractionDigits: 2),
-                  backgroundColor: applied
-                      ? Colors.orange
-                      : theme.disabledColor,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
@@ -231,16 +237,18 @@ class _FormationEditSheet extends ConsumerWidget {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 trailing: TextButton(
-                  onPressed: () => numberController.text = '${numberController.text}000',
+                  onPressed: () =>
+                      numberController.text = '${numberController.text}000',
                   child: const Text('+000'),
                 ),
               ),
               SwitchCardTile(
-                title: Text(applied ? l10n.actionApplied : l10n.actionNotApplied),
+                title: Text(
+                  applied ? l10n.actionApplied : l10n.actionNotApplied,
+                ),
                 value: applied,
-                onChanged: (value) => ref
-                    .read(usersProvider.notifier)
-                    .setApplyFlag(id, value),
+                onChanged: (value) =>
+                    ref.read(usersProvider.notifier).setApplyFlag(id, value),
               ),
               if (id != 1 && id != 2)
                 CardTile(

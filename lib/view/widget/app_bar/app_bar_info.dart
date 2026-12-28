@@ -1,4 +1,3 @@
-import 'package:grow_castle_calculator_next/utils/divider.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppBarInfo extends StatelessWidget {
@@ -16,7 +15,7 @@ class AppBarInfo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Text(divider, style: const TextStyle(fontSize: 12.0)),
+            if (i > 0) Text(' / ', style: const TextStyle(fontSize: 12.0)),
             children[i],
           ],
         ],

@@ -46,14 +46,14 @@ class _AboutPageState extends State<AboutPage> {
               title: Text(l10n.aboutAdaptedVersion),
               subtitle: const Text('v1.51.12'),
             ),
-            CardTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: Text(l10n.aboutGuide),
-              subtitle: const Text('https://ariyara.cc/posts/gcc-next-guide/'),
-              trailing: const Icon(Icons.open_in_new),
-              onTap: () =>
-                  _launchUrl('https://ariyara.cc/posts/gcc-next-guide/'),
-            ),
+            // CardTile(
+            //   leading: const Icon(Icons.menu_book_outlined),
+            //   title: Text(l10n.aboutGuide),
+            //   subtitle: const Text('https://ariyara.cc/posts/gcc-next-guide/'),
+            //   trailing: const Icon(Icons.open_in_new),
+            //   onTap: () =>
+            //       _launchUrl('https://ariyara.cc/posts/gcc-next-guide/'),
+            // ),
             CardTile(
               leading: const Icon(Icons.api),
               title: Text(l10n.aboutThirdPartyApiInfo),
@@ -97,11 +97,23 @@ class _AboutPageState extends State<AboutPage> {
               onTap: () => _launchUrl('https://qm.qq.com/q/FMLqiMRbai'),
             ),
             CardTile(
+              leading: const Icon(Icons.discord),
+              title: Text('Discord'),
+              subtitle: const Text('https://discord.gg/QDTbxeHQGX'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _launchUrl('https://discord.gg/QDTbxeHQGX'),
+            ),
+            CardTile(
               leading: const Icon(Icons.email),
               title: Text(l10n.aboutDeveloperEmail),
               subtitle: const Text('fnxag@qq.com'),
               trailing: const Icon(Icons.open_in_new),
               onTap: () => _launchUrl('mailto:fnxag@qq.com'),
+            ),
+            CardTile(
+              leading: const Icon(Icons.flag_circle),
+              title: Text(l10n.aboutOurGuild),
+              subtitle: const Text('POC / POC 2'),
             ),
             CardTile(
               leading: const Icon(Icons.verified_outlined),
@@ -168,7 +180,7 @@ class _AboutPageState extends State<AboutPage> {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 32),
+      padding: const EdgeInsets.only(top: 8, bottom: 24),
       child: Column(
         children: [
           GestureDetector(
@@ -176,7 +188,7 @@ class _AboutPageState extends State<AboutPage> {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: dividerText(['GCC Next', 'by '])),
+                  TextSpan(text: 'GCC Next developed by '),
                   TextSpan(
                     text: 'FnxAg',
                     style: TextStyle(color: scheme.primary),

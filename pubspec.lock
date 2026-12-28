@@ -653,6 +653,14 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "1.3.0"
+  lunar:
+    dependency: "direct main"
+    description:
+      name: lunar
+      sha256: d09b0ffb59be38257737646e7048861c833d0175f556dcc7f3d6ecc3c7534e1f
+      url: "https://pub.flutter-io.cn"
+    source: hosted
+    version: "1.8.2"
   markdown:
     dependency: transitive
     description:

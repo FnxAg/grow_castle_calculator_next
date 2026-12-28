@@ -377,6 +377,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutDeveloperEmail => '开发者邮箱';
 
   @override
+  String get aboutOurGuild => '我们的公会';
+
+  @override
   String get aboutOpenSourceLicenses => '开源许可';
 
   @override
@@ -1750,6 +1753,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get aboutDeveloperEmail => '開發者電子郵件';
+
+  @override
+  String get aboutOurGuild => '我們的公會';
 
   @override
   String get aboutOpenSourceLicenses => '開源授權';

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:grow_castle_calculator_next/core/calc/gold_income.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
@@ -94,6 +95,26 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
     ref.read(usersProvider.notifier).removeCard(id);
   }
 
+  Future<void> _addCard() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final draft = await showModalBottomSheet<_NewCardDraft>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      constraints: const BoxConstraints(maxWidth: 640),
+      builder: (context) => const _NewCardSheet(),
+    );
+    if (!mounted || draft == null) return;
+    ref
+        .read(usersProvider.notifier)
+        .addNewCard(
+          textValue: draft.name,
+          numberValue: draft.level,
+          applyFlag: draft.applied,
+        );
+  }
+
   /// 切换用户：先丢弃上一个用户的输入缓存，重建后按新用户取值
   void reloadForCurrentUser() {
     _discardCardCaches();
@@ -109,7 +130,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
       IconButton(
         icon: const Icon(Icons.add),
         tooltip: l10n.tooltipAddEntry,
-        onPressed: () => ref.read(usersProvider.notifier).addNewCard(),
+        onPressed: _addCard,
       ),
     ];
 
@@ -242,6 +263,111 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NewCardDraft {
+  const _NewCardDraft({
+    required this.name,
+    required this.level,
+    required this.applied,
+  });
+
+  final String name;
+  final String level;
+  final bool applied;
+}
+
+class _NewCardSheet extends StatefulWidget {
+  const _NewCardSheet();
+
+  @override
+  State<_NewCardSheet> createState() => _NewCardSheetState();
+}
+
+class _NewCardSheetState extends State<_NewCardSheet> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _levelController = TextEditingController();
+  final FocusNode _nameFocusNode = FocusNode();
+  final FocusNode _levelFocusNode = FocusNode();
+  bool _applied = true;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _levelController.dispose();
+    _nameFocusNode.dispose();
+    _levelFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final viewInsets = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: viewInsets),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(8.0, 0.0, 8.0, 16.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CardField(
+                title: l10n.nameLabelGeneric,
+                controller: _nameController,
+                focusNode: _nameFocusNode,
+                keyboardType: TextInputType.text,
+              ),
+              CardField(
+                title: l10n.labelLevel,
+                controller: _levelController,
+                focusNode: _levelFocusNode,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                trailing: TextButton(
+                  onPressed: () =>
+                      _levelController.text = '${_levelController.text}000',
+                  child: const Text('+000'),
+                ),
+              ),
+              SwitchCardTile(
+                title: Text(
+                  _applied ? l10n.actionApplied : l10n.actionNotApplied,
+                ),
+                value: _applied,
+                onChanged: (value) => setState(() => _applied = value),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8.0, left: 8.0, right: 8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.actionCancel),
+                    ),
+                    const SizedBox(width: 8.0),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).pop(
+                        _NewCardDraft(
+                          name: _nameController.text,
+                          level: _levelController.text,
+                          applied: _applied,
+                        ),
+                      ),
+                      child: Text(l10n.actionSave),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -387,6 +387,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutDeveloperEmail => 'Developer email';
 
   @override
+  String get aboutOurGuild => 'Our guild';
+
+  @override
   String get aboutOpenSourceLicenses => 'Open-source licenses';
 
   @override

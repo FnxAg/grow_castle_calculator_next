@@ -277,14 +277,22 @@ class Users extends _$Users {
   }
 
   /// 添加新条目（id 自动取当前最大 id + 1）
-  void addNewCard() {
+  void addNewCard({
+    String textValue = '',
+    String numberValue = '',
+    bool applyFlag = true,
+  }) {
     final u = state.currentUser;
     final newId = u.cardIds.isEmpty
         ? 1
         : u.cardIds.reduce((a, b) => a > b ? a : b) + 1;
+    final level = int.tryParse(numberValue) ?? 0;
     final updated = u.copyWith(
       cardIds: [...u.cardIds, newId],
-      applyFlags: {...u.applyFlags, newId: true},
+      applyFlags: {...u.applyFlags, newId: applyFlag},
+      textValues: {...u.textValues, newId: textValue},
+      numberValues: {...u.numberValues, newId: numberValue},
+      unitGold: {...u.unitGold, newId: unitLevelSpendGold(level, newId)},
     );
     _setCurrentUser(_recalc(updated), immediate: false);
   }
