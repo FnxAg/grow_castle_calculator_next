@@ -19,16 +19,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tooltipAddEntry => 'Add entry';
 
   @override
-  String get tooltipInputMode => 'Input mode';
-
-  @override
   String get tooltipViewMode => 'View mode';
-
-  @override
-  String get tooltipShowActions => 'Show actions';
-
-  @override
-  String get tooltipHideActions => 'Hide actions';
 
   @override
   String get tooltipFetchData => 'Fetch data';
@@ -70,28 +61,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalGold => 'Total Gold';
 
   @override
-  String get goldPower => 'GP · (CN. Ver)';
-
-  @override
   String get gp => 'GP';
 
   @override
-  String get gpCN => 'GP (CN. Ver)';
+  String get gpCN => 'GP (CN Ver)';
 
   @override
   String get ranking => 'Ranking';
-
-  @override
-  String get tooltipEditTotalWave => 'Edit total wave';
-
-  @override
-  String get tooltipEditSeasonWave => 'Edit season wave';
-
-  @override
-  String get dialogSetTotalWave => 'Set Total Wave';
-
-  @override
-  String get dialogSetSeasonWave => 'Set Season Wave';
 
   @override
   String get metricShare => 'Share';
@@ -124,9 +100,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelLevel => 'Level';
-
-  @override
-  String get tooltipActions => 'Actions';
 
   @override
   String get actionApplied => 'Applied';
@@ -361,10 +334,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
-
-  @override
-  String get settingsThirdPartyApiSubtitle =>
-      'Fetches wave speed data on the player detail page';
 
   @override
   String get settingsAutoLastOnline => 'Auto-query last online';
@@ -669,12 +638,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get snackDefaultUserNoRename => 'The default user can\'t be renamed';
-
-  @override
-  String get snackDefaultUserNoDelete => 'The default user can\'t be deleted';
-
-  @override
   String get tooltipDetails => 'Details';
 
   @override
@@ -721,75 +684,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabIncome => 'Income';
 
   @override
-  String get noRecord => 'No record';
-
-  @override
-  String timeSecondsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count seconds ago',
-      one: '1 second ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeMinutesAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count minutes ago',
-      one: '1 minute ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeHoursAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count hours ago',
-      one: '1 hour ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeDaysAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days ago',
-      one: '1 day ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeMonthsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count months ago',
-      one: '1 month ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String timeYearsAgo(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count years ago',
-      one: '1 year ago',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get labelGameSpeed => 'Game speed';
 
   @override
@@ -823,12 +717,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optionNotSelected => 'Not selected';
 
   @override
-  String get optionAutoBattleGoldBreak => 'GAB / FAB';
-
-  @override
-  String get optionAutoBattleTime => 'TAB';
-
-  @override
   String get optionAutoBattleFab => 'FAB';
 
   @override
@@ -836,10 +724,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get optionAutoBattleTab => 'TAB';
-
-  @override
-  String get dialogWaveStatusDisclaimer =>
-      'For reference only. Actual in-game wave status may differ significantly.';
 
   @override
   String get actionClose => 'Close';
@@ -858,10 +742,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get labelAutoBattleType => 'Auto battle type';
-
-  @override
-  String get infoAutoBattleTab =>
-      'The TAB option assumes BAND SKILL is released and both the Orc Horn and the Band(F) are equipped.';
 
   @override
   String get snackTrackDeleted => 'Track record deleted';
@@ -969,9 +849,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dialogInputWaveIncome => 'Enter per-wave gold income';
-
-  @override
-  String get labelWaveGoldIncome => 'Gold income per wave';
 
   @override
   String get tooltipInfo => 'Info';
@@ -1113,10 +990,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyDateHelp => 'Select date';
 
   @override
-  String get hintSelectPlayerDetail =>
-      'Select a player on the left to view details';
-
-  @override
   String get actionRetry => 'Retry';
 
   @override
@@ -1238,17 +1111,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelHintText => 'Hint text';
 
   @override
-  String get hintRuleHintExample => 'e.g. Red + white boost (optional)';
-
-  @override
   String get labelPinToTop => 'Pin to top when matched';
 
   @override
   String get labelSelectItemTypes => 'Restrict item types';
-
-  @override
-  String get helpRuleForm =>
-      'Tip: at most 1 red and 1 gold line each; a red line cannot be picked once white lines total 3.\nValue ranges are checked against the line\'s raw value (before boosting) — leave blank for no limit.\n\nThe lower bound must be below the upper bound, and entered values must stay within the line\'s allowed range.';
 
   @override
   String labelLineCount(int count) {
@@ -1272,11 +1138,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineColorPurple => 'Purple line';
-
-  @override
-  String labelItemLines(int index) {
-    return 'Item $index lines';
-  }
 
   @override
   String get dialogItemCompareHelpIntro =>
@@ -1323,28 +1184,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Orb and treasure lines can also be used — just mind the line type.';
 
   @override
-  String get dialogResetConfirm => 'Clear all inputs?';
-
-  @override
   String get labelNoItemPanel => 'No-Item Panel';
 
   @override
-  String get actionAddLine => 'Add line';
-
-  @override
-  String get hintSelectLineType => 'Select line type';
-
-  @override
   String get hintValue => 'Value';
-
-  @override
-  String get tooltipDeleteLine => 'Delete line';
-
-  @override
-  String get labelNoCrit => 'No crit';
-
-  @override
-  String get labelWithCrit => 'With crit';
 
   @override
   String get labelNoItem => 'No item';
@@ -1428,9 +1271,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionGoToUserManagement => 'Go to user management';
 
   @override
-  String get tooltipCloseDetail => 'Close details';
-
-  @override
   String errorPlayerBanned(String name) {
     return 'Player \"$name\" is banned';
   }
@@ -1468,12 +1308,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelRemaining => 'Remaining';
 
   @override
-  String get incomeTotal => 'Total income';
-
-  @override
-  String get tooltipInfiniteColonyRatio => 'IC ratio';
-
-  @override
   String get tabHome => 'Home';
 
   @override
@@ -1487,12 +1321,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guild => 'Guild';
-
-  @override
-  String get guildWave => 'Guild wave';
-
-  @override
-  String get sectionQuickAccess => 'Quick Access';
 
   @override
   String get tabCheckCurrentUserWph => 'Check WPH';
@@ -1556,9 +1384,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incomeTrendCustom => 'Custom';
 
   @override
-  String get incomeTrendDaysInvalid => 'Enter a positive whole number';
-
-  @override
   String get dataDisclaimer => 'Data is for reference only';
 
   @override
@@ -1569,17 +1394,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fromDev => 'Welcome to join POC!';
 
   @override
-  String get labelGabBonusNote =>
-      'If you are FAB player, click the \"FAB\" button and save it, and the GAB bonus will be considered 0%';
-
-  @override
   String get dailyIncome => 'Daily income';
 
   @override
   String get gabBonus => 'GAB bonus';
-
-  @override
-  String get tabBonus => 'TAB bonus';
 
   @override
   String get actionRemove => 'Remove';

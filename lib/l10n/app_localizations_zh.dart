@@ -19,16 +19,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tooltipAddEntry => '新增条目';
 
   @override
-  String get tooltipInputMode => '输入模式';
-
-  @override
   String get tooltipViewMode => '查看模式';
-
-  @override
-  String get tooltipShowActions => '展开操作';
-
-  @override
-  String get tooltipHideActions => '隐藏操作';
 
   @override
   String get tooltipFetchData => '拉取数据';
@@ -69,9 +60,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get totalGold => '总金币';
 
   @override
-  String get goldPower => 'GP · 指数';
-
-  @override
   String get gp => 'GP';
 
   @override
@@ -79,18 +67,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ranking => '排名';
-
-  @override
-  String get tooltipEditTotalWave => '修改总波数';
-
-  @override
-  String get tooltipEditSeasonWave => '修改赛季波数';
-
-  @override
-  String get dialogSetTotalWave => '设置总波数';
-
-  @override
-  String get dialogSetSeasonWave => '设置赛季波数';
 
   @override
   String get metricShare => '占比';
@@ -123,9 +99,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get labelLevel => '等级';
-
-  @override
-  String get tooltipActions => '操作';
 
   @override
   String get actionApplied => '已应用';
@@ -351,9 +324,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get themeDark => '暗色';
-
-  @override
-  String get settingsThirdPartyApiSubtitle => '玩家详情页获取波速信息';
 
   @override
   String get settingsAutoLastOnline => '自动查询上次在线';
@@ -649,12 +619,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get snackDefaultUserNoRename => '默认玩家不可重命名';
-
-  @override
-  String get snackDefaultUserNoDelete => '默认玩家不可删除';
-
-  @override
   String get tooltipDetails => '详细信息';
 
   @override
@@ -701,39 +665,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabIncome => '收入';
 
   @override
-  String get noRecord => '无记录';
-
-  @override
-  String timeSecondsAgo(int count) {
-    return '$count 秒前';
-  }
-
-  @override
-  String timeMinutesAgo(int count) {
-    return '$count 分钟前';
-  }
-
-  @override
-  String timeHoursAgo(int count) {
-    return '$count 小时前';
-  }
-
-  @override
-  String timeDaysAgo(int count) {
-    return '$count 天前';
-  }
-
-  @override
-  String timeMonthsAgo(int count) {
-    return '$count 月前';
-  }
-
-  @override
-  String timeYearsAgo(int count) {
-    return '$count 年前';
-  }
-
-  @override
   String get labelGameSpeed => '游戏速度';
 
   @override
@@ -767,12 +698,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get optionNotSelected => '未选择';
 
   @override
-  String get optionAutoBattleGoldBreak => '金挂(GAB) / 破挂(FAB)';
-
-  @override
-  String get optionAutoBattleTime => '时挂(TAB)';
-
-  @override
   String get optionAutoBattleFab => '破挂(FAB)';
 
   @override
@@ -780,9 +705,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get optionAutoBattleTab => '时挂(TAB)';
-
-  @override
-  String get dialogWaveStatusDisclaimer => '数据仅供参考，实际游戏中可能会有较大偏差。';
 
   @override
   String get actionClose => '关闭';
@@ -801,10 +723,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get labelAutoBattleType => '挂机类型';
-
-  @override
-  String get infoAutoBattleTab =>
-      '时挂 (TAB) 选项默认启用释放乐队技能 (BAND SKILL) ，且兽人号角和经验号角同时上场。';
 
   @override
   String get snackTrackDeleted => '已删除轨迹记录';
@@ -902,9 +820,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dialogInputWaveIncome => '输入单波金币收入';
-
-  @override
-  String get labelWaveGoldIncome => '每波金币收入';
 
   @override
   String get tooltipInfo => '提示';
@@ -1045,9 +960,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyDateHelp => '选择日期';
 
   @override
-  String get hintSelectPlayerDetail => '点击左侧条目查看玩家详情';
-
-  @override
   String get actionRetry => '重试';
 
   @override
@@ -1165,17 +1077,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelHintText => '提示文本';
 
   @override
-  String get hintRuleHintExample => '如：红白加强（可留空）';
-
-  @override
   String get labelPinToTop => '命中后置顶显示';
 
   @override
   String get labelSelectItemTypes => '指定装备类型';
-
-  @override
-  String get helpRuleForm =>
-      '提示：红/金词条各最多选 1 条；白色词条合计 3 条时不能选红色词条；\n输入数值范围时，判断的是词条原始值（加强前的值），留空表示不限。\n\n大于下限必须小于上限；输入值还需在词条的允许范围内。';
 
   @override
   String labelLineCount(int count) {
@@ -1193,11 +1098,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lineColorPurple => '紫词条';
-
-  @override
-  String labelItemLines(int index) {
-    return '装备 $index 词条';
-  }
 
   @override
   String get dialogItemCompareHelpIntro => '该工具用于对比两件装备的期望。\n\n';
@@ -1240,28 +1140,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dialogItemCompareHelpNoteDesc => '宝珠、宝物等词条也可用于计算，但需要注意词条类型。';
 
   @override
-  String get dialogResetConfirm => '是否清空所有输入？';
-
-  @override
   String get labelNoItemPanel => '无装备面板';
 
   @override
-  String get actionAddLine => '添加词条';
-
-  @override
-  String get hintSelectLineType => '选择词条类型';
-
-  @override
   String get hintValue => '数值';
-
-  @override
-  String get tooltipDeleteLine => '删除词条';
-
-  @override
-  String get labelNoCrit => '无暴击';
-
-  @override
-  String get labelWithCrit => '有暴击';
 
   @override
   String get labelNoItem => '无装备';
@@ -1332,9 +1214,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionGoToUserManagement => '前往玩家管理';
 
   @override
-  String get tooltipCloseDetail => '关闭详情';
-
-  @override
   String errorPlayerBanned(String name) {
     return '玩家「$name」已被封禁';
   }
@@ -1372,12 +1251,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelRemaining => '剩余';
 
   @override
-  String get incomeTotal => '总收入';
-
-  @override
-  String get tooltipInfiniteColonyRatio => '殖波比';
-
-  @override
   String get tabHome => '首页';
 
   @override
@@ -1391,12 +1264,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guild => '公会';
-
-  @override
-  String get guildWave => '公会波数';
-
-  @override
-  String get sectionQuickAccess => '快捷入口';
 
   @override
   String get tabCheckCurrentUserWph => '查询波速';
@@ -1459,9 +1326,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get incomeTrendCustom => '自定义';
 
   @override
-  String get incomeTrendDaysInvalid => '请输入大于 0 的整数';
-
-  @override
   String get dataDisclaimer => '数据仅供参考';
 
   @override
@@ -1471,16 +1335,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fromDev => '欢迎加入 POC 谢谢喵！';
 
   @override
-  String get labelGabBonusNote => '破挂请点击「FAB」按钮后保存，金挂收益将被视为 0%';
-
-  @override
   String get dailyIncome => '每日收入';
 
   @override
   String get gabBonus => '金挂收益';
-
-  @override
-  String get tabBonus => '时挂收益';
 
   @override
   String get actionRemove => '删除';
@@ -1536,16 +1394,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tooltipAddEntry => '新增項目';
 
   @override
-  String get tooltipInputMode => '輸入模式';
-
-  @override
   String get tooltipViewMode => '檢視模式';
-
-  @override
-  String get tooltipShowActions => '展開操作';
-
-  @override
-  String get tooltipHideActions => '隱藏操作';
 
   @override
   String get tooltipFetchData => '取得資料';
@@ -1586,9 +1435,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get totalGold => '總金幣';
 
   @override
-  String get goldPower => 'GP · 指數';
-
-  @override
   String get gp => 'GP';
 
   @override
@@ -1596,18 +1442,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get ranking => '排名';
-
-  @override
-  String get tooltipEditTotalWave => '修改總波數';
-
-  @override
-  String get tooltipEditSeasonWave => '修改賽季波數';
-
-  @override
-  String get dialogSetTotalWave => '設定總波數';
-
-  @override
-  String get dialogSetSeasonWave => '設定賽季波數';
 
   @override
   String get metricShare => '佔比';
@@ -1640,9 +1474,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get labelLevel => '等級';
-
-  @override
-  String get tooltipActions => '操作';
 
   @override
   String get actionApplied => '已套用';
@@ -1868,9 +1699,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get themeDark => '暗色';
-
-  @override
-  String get settingsThirdPartyApiSubtitle => '玩家詳情頁取得波速資訊';
 
   @override
   String get settingsAutoLastOnline => '自動查詢上次線上';
@@ -2166,12 +1994,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get snackDefaultUserNoRename => '預設玩家不可重新命名';
-
-  @override
-  String get snackDefaultUserNoDelete => '預設玩家不可刪除';
-
-  @override
   String get tooltipDetails => '詳細資訊';
 
   @override
@@ -2218,39 +2040,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get tabIncome => '收入';
 
   @override
-  String get noRecord => '無紀錄';
-
-  @override
-  String timeSecondsAgo(int count) {
-    return '$count 秒前';
-  }
-
-  @override
-  String timeMinutesAgo(int count) {
-    return '$count 分鐘前';
-  }
-
-  @override
-  String timeHoursAgo(int count) {
-    return '$count 小時前';
-  }
-
-  @override
-  String timeDaysAgo(int count) {
-    return '$count 天前';
-  }
-
-  @override
-  String timeMonthsAgo(int count) {
-    return '$count 個月前';
-  }
-
-  @override
-  String timeYearsAgo(int count) {
-    return '$count 年前';
-  }
-
-  @override
   String get labelGameSpeed => '遊戲速度';
 
   @override
@@ -2284,12 +2073,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get optionNotSelected => '未選擇';
 
   @override
-  String get optionAutoBattleGoldBreak => '金掛(GAB) / 破掛(FAB)';
-
-  @override
-  String get optionAutoBattleTime => '時掛(TAB)';
-
-  @override
   String get optionAutoBattleFab => '破掛(FAB)';
 
   @override
@@ -2297,9 +2080,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get optionAutoBattleTab => '時掛(TAB)';
-
-  @override
-  String get dialogWaveStatusDisclaimer => '資料僅供參考，實際遊戲中可能會有較大偏差。';
 
   @override
   String get actionClose => '關閉';
@@ -2318,10 +2098,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get labelAutoBattleType => '掛機類型';
-
-  @override
-  String get infoAutoBattleTab =>
-      '時掛 (TAB) 選項預設啟用釋放樂團技能 (BAND SKILL)，且獸人號角與經驗號角同時上場。';
 
   @override
   String get snackTrackDeleted => '已刪除軌跡紀錄';
@@ -2419,9 +2195,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dialogInputWaveIncome => '輸入單波金幣收入';
-
-  @override
-  String get labelWaveGoldIncome => '每波金幣收入';
 
   @override
   String get tooltipInfo => '提示';
@@ -2562,9 +2335,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get historyDateHelp => '選擇日期';
 
   @override
-  String get hintSelectPlayerDetail => '點擊左側項目檢視玩家詳情';
-
-  @override
   String get actionRetry => '重試';
 
   @override
@@ -2682,17 +2452,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelHintText => '提示文字';
 
   @override
-  String get hintRuleHintExample => '例如：紅白加強（可留空）';
-
-  @override
   String get labelPinToTop => '命中後置頂顯示';
 
   @override
   String get labelSelectItemTypes => '指定裝備類型';
-
-  @override
-  String get helpRuleForm =>
-      '提示：紅/金詞條各最多選 1 條；白色詞條合計 3 條時不能選紅色詞條；\n輸入數值範圍時，判斷的是詞條原始值（加強前的值），留空表示不限。\n\n大於下限必須小於上限；輸入值還需在詞條的允許範圍內。';
 
   @override
   String labelLineCount(int count) {
@@ -2710,11 +2473,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get lineColorPurple => '紫詞條';
-
-  @override
-  String labelItemLines(int index) {
-    return '裝備 $index 詞條';
-  }
 
   @override
   String get dialogItemCompareHelpIntro => '此工具用於比較兩件裝備的期望值。\n\n';
@@ -2757,28 +2515,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dialogItemCompareHelpNoteDesc => '寶珠、寶物等詞條也可用於計算，但需要注意詞條類型。';
 
   @override
-  String get dialogResetConfirm => '是否清除所有輸入？';
-
-  @override
   String get labelNoItemPanel => '無裝備面板';
 
   @override
-  String get actionAddLine => '新增詞條';
-
-  @override
-  String get hintSelectLineType => '選擇詞條類型';
-
-  @override
   String get hintValue => '數值';
-
-  @override
-  String get tooltipDeleteLine => '刪除詞條';
-
-  @override
-  String get labelNoCrit => '無爆擊';
-
-  @override
-  String get labelWithCrit => '有爆擊';
 
   @override
   String get labelNoItem => '無裝備';
@@ -2849,9 +2589,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionGoToUserManagement => '前往玩家管理';
 
   @override
-  String get tooltipCloseDetail => '關閉詳情';
-
-  @override
   String errorPlayerBanned(String name) {
     return '玩家「$name」已被封鎖';
   }
@@ -2889,12 +2626,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelRemaining => '剩餘';
 
   @override
-  String get incomeTotal => '總收入';
-
-  @override
-  String get tooltipInfiniteColonyRatio => '殖波比';
-
-  @override
   String get tabHome => '首頁';
 
   @override
@@ -2908,12 +2639,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get guild => '公會';
-
-  @override
-  String get guildWave => '公會波數';
-
-  @override
-  String get sectionQuickAccess => '快捷入口';
 
   @override
   String get tabCheckCurrentUserWph => '查詢波速';
@@ -2976,9 +2701,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get incomeTrendCustom => '自訂';
 
   @override
-  String get incomeTrendDaysInvalid => '請輸入大於 0 的整數';
-
-  @override
   String get dataDisclaimer => '資料僅供參考';
 
   @override
@@ -2988,16 +2710,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get fromDev => '歡迎加入 POC 謝謝喵！';
 
   @override
-  String get labelGabBonusNote => '破掛請點擊「FAB」按鈕后保存，金掛收益將被視為 0%';
-
-  @override
   String get dailyIncome => '每日收入';
 
   @override
   String get gabBonus => '金掛收益';
-
-  @override
-  String get tabBonus => '時掛收益';
 
   @override
   String get actionRemove => '刪除';

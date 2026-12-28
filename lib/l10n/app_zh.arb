@@ -3,10 +3,7 @@
   "tabFormation": "阵容",
   "emptyFormationHint": "暂无条目，点击右上角 + 添加",
   "tooltipAddEntry": "新增条目",
-  "tooltipInputMode": "输入模式",
   "tooltipViewMode": "查看模式",
-  "tooltipShowActions": "展开操作",
-  "tooltipHideActions": "隐藏操作",
   "tooltipFetchData": "拉取数据",
   "snackQueryTooFrequent": "查询过于频繁，请稍后后再试",
   "snackUserBanned": "玩家「{name}」已被封禁",
@@ -51,14 +48,9 @@
   "totalWave": "总波数",
   "seasonWave": "赛季波数",
   "totalGold": "总金币",
-  "goldPower": "GP · 指数",
   "gp": "GP",
   "gpCN": "指数",
   "ranking": "排名",
-  "tooltipEditTotalWave": "修改总波数",
-  "tooltipEditSeasonWave": "修改赛季波数",
-  "dialogSetTotalWave": "设置总波数",
-  "dialogSetSeasonWave": "设置赛季波数",
   "metricShare": "占比",
   "metricOneOverRatio": "1/比例",
   "metricRatio": "比例",
@@ -76,7 +68,6 @@
   "nameLabelTownArcher": "城弓名称",
   "nameLabelGeneric": "名称",
   "labelLevel": "等级",
-  "tooltipActions": "操作",
   "actionApplied": "已应用",
   "actionNotApplied": "未应用",
   "actionClear": "清空",
@@ -187,7 +178,6 @@
   "themeSystem": "系统",
   "themeLight": "亮色",
   "themeDark": "暗色",
-  "settingsThirdPartyApiSubtitle": "玩家详情页获取波速信息",
   "settingsAutoLastOnline": "自动查询上次在线",
   "settingsGameTrack": "游戏轨迹记录",
   "settingsGameTrackMinInterval": "轨迹记录最小间隔",
@@ -421,8 +411,6 @@
       }
     }
   },
-  "snackDefaultUserNoRename": "默认玩家不可重命名",
-  "snackDefaultUserNoDelete": "默认玩家不可删除",
   "tooltipDetails": "详细信息",
   "actionAddUser": "添加玩家",
   "errorUserDataNotFound": "未找到玩家「{name}」的数据",
@@ -451,55 +439,6 @@
   "waveStatus": "跳波状态",
   "wavePushIncomeCalc": "推波收益计算",
   "tabIncome": "收入",
-  "noRecord": "无记录",
-  "timeSecondsAgo": "{count} 秒前",
-  "@timeSecondsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeMinutesAgo": "{count} 分钟前",
-  "@timeMinutesAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeHoursAgo": "{count} 小时前",
-  "@timeHoursAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeDaysAgo": "{count} 天前",
-  "@timeDaysAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeMonthsAgo": "{count} 月前",
-  "@timeMonthsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "timeYearsAgo": "{count} 年前",
-  "@timeYearsAgo": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "labelGameSpeed": "游戏速度",
   "optionSpeed1x": "1倍速",
   "optionSpeed2x": "2倍速",
@@ -511,19 +450,15 @@
   "optionNotEquipped": "未装备",
   "optionNone": "无",
   "optionNotSelected": "未选择",
-  "optionAutoBattleGoldBreak": "金挂(GAB) / 破挂(FAB)",
-  "optionAutoBattleTime": "时挂(TAB)",
   "optionAutoBattleFab": "破挂(FAB)",
   "optionAutoBattleGab": "金挂(GAB)",
   "optionAutoBattleTab": "时挂(TAB)",
-  "dialogWaveStatusDisclaimer": "数据仅供参考，实际游戏中可能会有较大偏差。",
   "actionClose": "关闭",
   "labelChronoType": "闹钟类型",
   "labelHorn10": "10%角",
   "labelHorn30": "30%角",
   "labelDevilHornSkip": "恶魔号角跳波数",
   "labelAutoBattleType": "挂机类型",
-  "infoAutoBattleTab": "时挂 (TAB) 选项默认启用释放乐队技能 (BAND SKILL) ，且兽人号角和经验号角同时上场。",
   "snackTrackDeleted": "已删除轨迹记录",
   "actionUndo": "撤销",
   "dialogWarning": "注意",
@@ -597,7 +532,6 @@
   "labelPercent": "百分比",
   "actionOverwriteCurrentUserData": "写入当前玩家数据",
   "dialogInputWaveIncome": "输入单波金币收入",
-  "labelWaveGoldIncome": "每波金币收入",
   "tooltipInfo": "提示",
   "dialogIncomeNotice": "填写“跳波状态”后再填写此处，否则计算结果不准确。\n\n此处计算结果为每日收入。",
   "tabIncomeColony": "殖民地",
@@ -688,7 +622,6 @@
   "tooltipHistoryData": "查询历史数据",
   "tooltipBackToCurrentSeason": "返回当前赛季",
   "historyDateHelp": "选择日期",
-  "hintSelectPlayerDetail": "点击左侧条目查看玩家详情",
   "actionRetry": "重试",
   "snackNeedEnabledRule": "请先在“高亮规则”中启用至少一条规则",
   "rollToHitHit": "命中！共 roll 了 {count} 次",
@@ -778,10 +711,8 @@
   },
   "titleEditRule": "编辑规则",
   "labelHintText": "提示文本",
-  "hintRuleHintExample": "如：红白加强（可留空）",
   "labelPinToTop": "命中后置顶显示",
   "labelSelectItemTypes": "指定装备类型",
-  "helpRuleForm": "提示：红/金词条各最多选 1 条；白色词条合计 3 条时不能选红色词条；\n输入数值范围时，判断的是词条原始值（加强前的值），留空表示不限。\n\n大于下限必须小于上限；输入值还需在词条的允许范围内。",
   "labelLineCount": "{count} 条",
   "@labelLineCount": {
     "placeholders": {
@@ -794,14 +725,6 @@
   "lineColorRed": "红词条",
   "lineColorGold": "金词条",
   "lineColorPurple": "紫词条",
-  "labelItemLines": "装备 {index} 词条",
-  "@labelItemLines": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "dialogItemCompareHelpIntro": "该工具用于对比两件装备的期望。\n\n",
   "dialogItemCompareHelpStepsTitle": "使用步骤：\n",
   "dialogItemCompareHelpStep1": "1. 确认需要对比的装备 / 宝珠 / 宝物槽位，然后将对应的物品卸下，根据此时的面板填写“无装备面板”数据；\n",
@@ -814,14 +737,8 @@
   "dialogItemCompareHelpSkillUnitDesc": "不填写上述两项，Attack Speed % 词条不参与计算。",
   "dialogItemCompareHelpNoteLabel": "\n\n注：",
   "dialogItemCompareHelpNoteDesc": "宝珠、宝物等词条也可用于计算，但需要注意词条类型。",
-  "dialogResetConfirm": "是否清空所有输入？",
   "labelNoItemPanel": "无装备面板",
-  "actionAddLine": "添加词条",
-  "hintSelectLineType": "选择词条类型",
   "hintValue": "数值",
-  "tooltipDeleteLine": "删除词条",
-  "labelNoCrit": "无暴击",
-  "labelWithCrit": "有暴击",
   "labelNoItem": "无装备",
   "labelItemNumber": "装备 {index}",
   "@labelItemNumber": {
@@ -882,7 +799,6 @@
   "emptyGuildHint": "当前玩家未设置公会，请先到「玩家管理」中填写公会名",
   "emptyGuildMembers": "该公会暂无成员",
   "actionGoToUserManagement": "前往玩家管理",
-  "tooltipCloseDetail": "关闭详情",
   "errorPlayerBanned": "玩家「{name}」已被封禁",
   "@errorPlayerBanned": {
     "placeholders": {
@@ -911,15 +827,11 @@
   "labelStart": "开始",
   "labelEnd": "结束",
   "labelRemaining": "剩余",
-  "incomeTotal": "总收入",
-  "tooltipInfiniteColonyRatio": "殖波比",
   "tabHome": "首页",
   "income": "收入",
   "wavePushIncome": "推波收益",
   "infiniteColony": "通天塔",
   "guild": "公会",
-  "guildWave": "公会波数",
-  "sectionQuickAccess": "快捷入口",
   "tabCheckCurrentUserWph": "查询波速",
   "labelExpectedValueOfEachLine": "装备词条期望值",
   "toolSearch": "搜索",
@@ -940,14 +852,11 @@
   "incomeTrendNow": "当前数据",
   "incomeTrendEnd": "结束数据",
   "incomeTrendCustom": "自定义",
-  "incomeTrendDaysInvalid": "请输入大于 0 的整数",
   "dataDisclaimer": "数据仅供参考",
   "thirdPartyApiDisclaimer": "数据来自第三方 API，仅供参考",
   "fromDev": "欢迎加入 POC 谢谢喵！",
-  "labelGabBonusNote": "破挂请点击「FAB」按钮后保存，金挂收益将被视为 0%",
   "dailyIncome": "每日收入",
   "gabBonus": "金挂收益",
-  "tabBonus": "时挂收益",
   "actionRemove": "删除",
   "dialogRemove": "确认删除？",
   "actionHelp": "帮助",

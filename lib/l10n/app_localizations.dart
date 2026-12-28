@@ -117,29 +117,11 @@ abstract class AppLocalizations {
   /// **'新增条目'**
   String get tooltipAddEntry;
 
-  /// No description provided for @tooltipInputMode.
-  ///
-  /// In zh, this message translates to:
-  /// **'输入模式'**
-  String get tooltipInputMode;
-
   /// No description provided for @tooltipViewMode.
   ///
   /// In zh, this message translates to:
   /// **'查看模式'**
   String get tooltipViewMode;
-
-  /// No description provided for @tooltipShowActions.
-  ///
-  /// In zh, this message translates to:
-  /// **'展开操作'**
-  String get tooltipShowActions;
-
-  /// No description provided for @tooltipHideActions.
-  ///
-  /// In zh, this message translates to:
-  /// **'隐藏操作'**
-  String get tooltipHideActions;
 
   /// No description provided for @tooltipFetchData.
   ///
@@ -201,12 +183,6 @@ abstract class AppLocalizations {
   /// **'总金币'**
   String get totalGold;
 
-  /// No description provided for @goldPower.
-  ///
-  /// In zh, this message translates to:
-  /// **'GP · 指数'**
-  String get goldPower;
-
   /// No description provided for @gp.
   ///
   /// In zh, this message translates to:
@@ -224,30 +200,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'排名'**
   String get ranking;
-
-  /// No description provided for @tooltipEditTotalWave.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改总波数'**
-  String get tooltipEditTotalWave;
-
-  /// No description provided for @tooltipEditSeasonWave.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改赛季波数'**
-  String get tooltipEditSeasonWave;
-
-  /// No description provided for @dialogSetTotalWave.
-  ///
-  /// In zh, this message translates to:
-  /// **'设置总波数'**
-  String get dialogSetTotalWave;
-
-  /// No description provided for @dialogSetSeasonWave.
-  ///
-  /// In zh, this message translates to:
-  /// **'设置赛季波数'**
-  String get dialogSetSeasonWave;
 
   /// No description provided for @metricShare.
   ///
@@ -308,12 +260,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'等级'**
   String get labelLevel;
-
-  /// No description provided for @tooltipActions.
-  ///
-  /// In zh, this message translates to:
-  /// **'操作'**
-  String get tooltipActions;
 
   /// No description provided for @actionApplied.
   ///
@@ -732,12 +678,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'暗色'**
   String get themeDark;
-
-  /// No description provided for @settingsThirdPartyApiSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'玩家详情页获取波速信息'**
-  String get settingsThirdPartyApiSubtitle;
 
   /// No description provided for @settingsAutoLastOnline.
   ///
@@ -1200,18 +1140,6 @@ abstract class AppLocalizations {
   /// **'导入失败：{error}'**
   String snackImportFailed(String error);
 
-  /// No description provided for @snackDefaultUserNoRename.
-  ///
-  /// In zh, this message translates to:
-  /// **'默认玩家不可重命名'**
-  String get snackDefaultUserNoRename;
-
-  /// No description provided for @snackDefaultUserNoDelete.
-  ///
-  /// In zh, this message translates to:
-  /// **'默认玩家不可删除'**
-  String get snackDefaultUserNoDelete;
-
   /// No description provided for @tooltipDetails.
   ///
   /// In zh, this message translates to:
@@ -1296,48 +1224,6 @@ abstract class AppLocalizations {
   /// **'收入'**
   String get tabIncome;
 
-  /// No description provided for @noRecord.
-  ///
-  /// In zh, this message translates to:
-  /// **'无记录'**
-  String get noRecord;
-
-  /// No description provided for @timeSecondsAgo.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 秒前'**
-  String timeSecondsAgo(int count);
-
-  /// No description provided for @timeMinutesAgo.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 分钟前'**
-  String timeMinutesAgo(int count);
-
-  /// No description provided for @timeHoursAgo.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 小时前'**
-  String timeHoursAgo(int count);
-
-  /// No description provided for @timeDaysAgo.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 天前'**
-  String timeDaysAgo(int count);
-
-  /// No description provided for @timeMonthsAgo.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 月前'**
-  String timeMonthsAgo(int count);
-
-  /// No description provided for @timeYearsAgo.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 年前'**
-  String timeYearsAgo(int count);
-
   /// No description provided for @labelGameSpeed.
   ///
   /// In zh, this message translates to:
@@ -1404,18 +1290,6 @@ abstract class AppLocalizations {
   /// **'未选择'**
   String get optionNotSelected;
 
-  /// No description provided for @optionAutoBattleGoldBreak.
-  ///
-  /// In zh, this message translates to:
-  /// **'金挂(GAB) / 破挂(FAB)'**
-  String get optionAutoBattleGoldBreak;
-
-  /// No description provided for @optionAutoBattleTime.
-  ///
-  /// In zh, this message translates to:
-  /// **'时挂(TAB)'**
-  String get optionAutoBattleTime;
-
   /// No description provided for @optionAutoBattleFab.
   ///
   /// In zh, this message translates to:
@@ -1433,12 +1307,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'时挂(TAB)'**
   String get optionAutoBattleTab;
-
-  /// No description provided for @dialogWaveStatusDisclaimer.
-  ///
-  /// In zh, this message translates to:
-  /// **'数据仅供参考，实际游戏中可能会有较大偏差。'**
-  String get dialogWaveStatusDisclaimer;
 
   /// No description provided for @actionClose.
   ///
@@ -1475,12 +1343,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'挂机类型'**
   String get labelAutoBattleType;
-
-  /// No description provided for @infoAutoBattleTab.
-  ///
-  /// In zh, this message translates to:
-  /// **'时挂 (TAB) 选项默认启用释放乐队技能 (BAND SKILL) ，且兽人号角和经验号角同时上场。'**
-  String get infoAutoBattleTab;
 
   /// No description provided for @snackTrackDeleted.
   ///
@@ -1655,12 +1517,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'输入单波金币收入'**
   String get dialogInputWaveIncome;
-
-  /// No description provided for @labelWaveGoldIncome.
-  ///
-  /// In zh, this message translates to:
-  /// **'每波金币收入'**
-  String get labelWaveGoldIncome;
 
   /// No description provided for @tooltipInfo.
   ///
@@ -1914,12 +1770,6 @@ abstract class AppLocalizations {
   /// **'选择日期'**
   String get historyDateHelp;
 
-  /// No description provided for @hintSelectPlayerDetail.
-  ///
-  /// In zh, this message translates to:
-  /// **'点击左侧条目查看玩家详情'**
-  String get hintSelectPlayerDetail;
-
   /// No description provided for @actionRetry.
   ///
   /// In zh, this message translates to:
@@ -2130,12 +1980,6 @@ abstract class AppLocalizations {
   /// **'提示文本'**
   String get labelHintText;
 
-  /// No description provided for @hintRuleHintExample.
-  ///
-  /// In zh, this message translates to:
-  /// **'如：红白加强（可留空）'**
-  String get hintRuleHintExample;
-
   /// No description provided for @labelPinToTop.
   ///
   /// In zh, this message translates to:
@@ -2147,12 +1991,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'指定装备类型'**
   String get labelSelectItemTypes;
-
-  /// No description provided for @helpRuleForm.
-  ///
-  /// In zh, this message translates to:
-  /// **'提示：红/金词条各最多选 1 条；白色词条合计 3 条时不能选红色词条；\n输入数值范围时，判断的是词条原始值（加强前的值），留空表示不限。\n\n大于下限必须小于上限；输入值还需在词条的允许范围内。'**
-  String get helpRuleForm;
 
   /// No description provided for @labelLineCount.
   ///
@@ -2183,12 +2021,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'紫词条'**
   String get lineColorPurple;
-
-  /// No description provided for @labelItemLines.
-  ///
-  /// In zh, this message translates to:
-  /// **'装备 {index} 词条'**
-  String labelItemLines(int index);
 
   /// No description provided for @dialogItemCompareHelpIntro.
   ///
@@ -2262,53 +2094,17 @@ abstract class AppLocalizations {
   /// **'宝珠、宝物等词条也可用于计算，但需要注意词条类型。'**
   String get dialogItemCompareHelpNoteDesc;
 
-  /// No description provided for @dialogResetConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'是否清空所有输入？'**
-  String get dialogResetConfirm;
-
   /// No description provided for @labelNoItemPanel.
   ///
   /// In zh, this message translates to:
   /// **'无装备面板'**
   String get labelNoItemPanel;
 
-  /// No description provided for @actionAddLine.
-  ///
-  /// In zh, this message translates to:
-  /// **'添加词条'**
-  String get actionAddLine;
-
-  /// No description provided for @hintSelectLineType.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择词条类型'**
-  String get hintSelectLineType;
-
   /// No description provided for @hintValue.
   ///
   /// In zh, this message translates to:
   /// **'数值'**
   String get hintValue;
-
-  /// No description provided for @tooltipDeleteLine.
-  ///
-  /// In zh, this message translates to:
-  /// **'删除词条'**
-  String get tooltipDeleteLine;
-
-  /// No description provided for @labelNoCrit.
-  ///
-  /// In zh, this message translates to:
-  /// **'无暴击'**
-  String get labelNoCrit;
-
-  /// No description provided for @labelWithCrit.
-  ///
-  /// In zh, this message translates to:
-  /// **'有暴击'**
-  String get labelWithCrit;
 
   /// No description provided for @labelNoItem.
   ///
@@ -2418,12 +2214,6 @@ abstract class AppLocalizations {
   /// **'前往玩家管理'**
   String get actionGoToUserManagement;
 
-  /// No description provided for @tooltipCloseDetail.
-  ///
-  /// In zh, this message translates to:
-  /// **'关闭详情'**
-  String get tooltipCloseDetail;
-
   /// No description provided for @errorPlayerBanned.
   ///
   /// In zh, this message translates to:
@@ -2490,18 +2280,6 @@ abstract class AppLocalizations {
   /// **'剩余'**
   String get labelRemaining;
 
-  /// No description provided for @incomeTotal.
-  ///
-  /// In zh, this message translates to:
-  /// **'总收入'**
-  String get incomeTotal;
-
-  /// No description provided for @tooltipInfiniteColonyRatio.
-  ///
-  /// In zh, this message translates to:
-  /// **'殖波比'**
-  String get tooltipInfiniteColonyRatio;
-
   /// No description provided for @tabHome.
   ///
   /// In zh, this message translates to:
@@ -2531,18 +2309,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'公会'**
   String get guild;
-
-  /// No description provided for @guildWave.
-  ///
-  /// In zh, this message translates to:
-  /// **'公会波数'**
-  String get guildWave;
-
-  /// No description provided for @sectionQuickAccess.
-  ///
-  /// In zh, this message translates to:
-  /// **'快捷入口'**
-  String get sectionQuickAccess;
 
   /// No description provided for @tabCheckCurrentUserWph.
   ///
@@ -2664,12 +2430,6 @@ abstract class AppLocalizations {
   /// **'自定义'**
   String get incomeTrendCustom;
 
-  /// No description provided for @incomeTrendDaysInvalid.
-  ///
-  /// In zh, this message translates to:
-  /// **'请输入大于 0 的整数'**
-  String get incomeTrendDaysInvalid;
-
   /// No description provided for @dataDisclaimer.
   ///
   /// In zh, this message translates to:
@@ -2688,12 +2448,6 @@ abstract class AppLocalizations {
   /// **'欢迎加入 POC 谢谢喵！'**
   String get fromDev;
 
-  /// No description provided for @labelGabBonusNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'破挂请点击「FAB」按钮后保存，金挂收益将被视为 0%'**
-  String get labelGabBonusNote;
-
   /// No description provided for @dailyIncome.
   ///
   /// In zh, this message translates to:
@@ -2705,12 +2459,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'金挂收益'**
   String get gabBonus;
-
-  /// No description provided for @tabBonus.
-  ///
-  /// In zh, this message translates to:
-  /// **'时挂收益'**
-  String get tabBonus;
 
   /// No description provided for @actionRemove.
   ///
