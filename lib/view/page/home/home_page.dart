@@ -501,7 +501,11 @@ class _HomePageState extends ConsumerState<HomePage>
       if (!isDefaultUser)
         CardTile(
           leading: const Icon(Icons.view_compact),
-          title: Text(l10n.tabCheckWPH),
+          title: Text(
+            l10n.tabCheckWPH,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () {
             FocusManager.instance.primaryFocus?.unfocus();
@@ -510,7 +514,11 @@ class _HomePageState extends ConsumerState<HomePage>
         ),
       CardTile(
         leading: const Icon(Icons.castle),
-        title: Text(l10n.tabBuild),
+        title: Text(
+          l10n.tabBuild,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         subtitle: Text(
           '${userdata.gp.toStringAsFixed(3)}'
           ' / '
@@ -521,13 +529,21 @@ class _HomePageState extends ConsumerState<HomePage>
       ),
       CardTile(
         leading: const Icon(Icons.upgrade),
-        title: Text(l10n.upgradeCost),
+        title: Text(
+          l10n.tabUpgradeCostAndGoldTransfer,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openUpgradeCost(),
       ),
       CardTile(
         leading: const Icon(Icons.bolt),
-        title: Text(l10n.tabWaveStatus),
+        title: Text(
+          l10n.tabWaveStatus,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         subtitle: Text(
           (userdata.gameSpeed == GameSpeed.x3 ? '3x' : '2x') +
               (dhSkip.isNotEmpty ? ' $dhSkip' : ''),
@@ -537,7 +553,11 @@ class _HomePageState extends ConsumerState<HomePage>
       ),
       CardTile(
         leading: const Icon(Icons.percent),
-        title: Text(l10n.tabGoldPerWave),
+        title: Text(
+          l10n.tabGoldPerWave,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         subtitle: Text(
           userdata.waveStatus == WaveStatus.fab
               ? l10n.optionAutoBattleFab
@@ -563,19 +583,31 @@ class _HomePageState extends ConsumerState<HomePage>
       ),
       CardTile(
         leading: const Icon(Icons.access_time),
-        title: Text(l10n.icBreakEvenTime),
+        title: Text(
+          l10n.icBreakEvenTime,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openIcBreakEvenTime(),
       ),
       CardTile(
         leading: const Icon(Icons.trending_up),
-        title: Text(l10n.incomeTrend),
+        title: Text(
+          l10n.incomeTrend,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openIncomeTrend(),
       ),
       CardTile(
         leading: const Icon(Icons.timeline),
-        title: Text(l10n.gameTrack),
+        title: Text(
+          l10n.gameTrack,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openGameTrack(),
       ),

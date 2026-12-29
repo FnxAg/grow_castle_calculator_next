@@ -67,9 +67,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gpCN => 'GP (CN Ver)';
 
   @override
-  String get ranking => 'Ranking';
-
-  @override
   String get metricInvestment => 'Investment';
 
   @override
@@ -1190,9 +1187,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintValue => 'Value';
 
   @override
-  String get labelNoItem => 'No item';
-
-  @override
   String labelSlotNumber(int index) {
     return 'Slot $index';
   }
@@ -1309,15 +1303,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tabHome => 'Home';
-
-  @override
-  String get income => 'Income';
-
-  @override
-  String get wavePushIncome => 'Wave push income';
-
-  @override
-  String get infiniteColony => 'Infinite Colony';
 
   @override
   String get guild => 'Guild';
@@ -1439,10 +1424,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toolCdCalculator => 'CD Calculator';
 
   @override
-  String get upgradeCost => 'Upgrade Cost';
+  String get tabUpgradeCostAndGoldTransfer => 'Upgrade Cost & Gold Transfer';
 
   @override
-  String get upgradeCostHeroCommanderTower => 'Hero / Commander / Tower';
+  String get upgradeCostTitle => 'Upgrade Cost';
+
+  @override
+  String get upgradeCostHeroLeaderTower => 'Hero / Leader / Tower';
 
   @override
   String get upgradeCostFromLevel => 'Previous level';
@@ -1451,5 +1439,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgradeCostToLevel => 'Next level';
 
   @override
-  String get upgradeCostInvalid => 'Enter valid levels';
+  String get upgradeCostTransferTitle => 'Gold transfer';
 }

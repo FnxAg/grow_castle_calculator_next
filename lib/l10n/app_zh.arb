@@ -50,7 +50,6 @@
   "totalGold": "总金币",
   "gp": "GP",
   "gpCN": "指数",
-  "ranking": "排名",
   "metricInvestment": "投入",
   "metricOneOverRatio": "1/比例",
   "metricRatio": "比例",
@@ -739,7 +738,6 @@
   "dialogItemCompareHelpNoteLabel": "\n\n注：",
   "dialogItemCompareHelpNoteDesc": "宝珠、宝物等词条也可用于计算，但需要注意词条类型。",
   "hintValue": "数值",
-  "labelNoItem": "无装备",
   "labelSlotNumber": "装备 {index}",
   "@labelSlotNumber": {
     "placeholders": {
@@ -828,9 +826,6 @@
   "labelEnd": "结束",
   "labelRemaining": "剩余",
   "tabHome": "首页",
-  "income": "收入",
-  "wavePushIncome": "推波收益",
-  "infiniteColony": "通天塔",
   "guild": "公会",
   "tabCheckWPH": "查询波速",
   "labelExpectedValueOfEachLine": "装备词条期望值",
@@ -870,9 +865,10 @@
   "labelGuildRankReward": "公会排名奖励（宝箱）",
   "labelHellModeRankReward": "无尽排名奖励（红水晶）",
   "toolCdCalculator": "CD 计算器",
-  "upgradeCost": "升级花费",
-  "upgradeCostHeroCommanderTower": "英雄 / 领军 / 门前塔",
+  "tabUpgradeCostAndGoldTransfer": "升级花费与经济转移",
+  "upgradeCostTitle": "升级花费",
+  "upgradeCostHeroLeaderTower": "英雄 / 领军 / 门前塔",
   "upgradeCostFromLevel": "前一个等级",
   "upgradeCostToLevel": "后一个等级",
-  "upgradeCostInvalid": "请输入有效等级"
+  "upgradeCostTransferTitle": "经济转移"
 }

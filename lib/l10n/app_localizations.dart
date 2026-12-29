@@ -195,12 +195,6 @@ abstract class AppLocalizations {
   /// **'指数'**
   String get gpCN;
 
-  /// No description provided for @ranking.
-  ///
-  /// In zh, this message translates to:
-  /// **'排名'**
-  String get ranking;
-
   /// No description provided for @metricInvestment.
   ///
   /// In zh, this message translates to:
@@ -2106,12 +2100,6 @@ abstract class AppLocalizations {
   /// **'数值'**
   String get hintValue;
 
-  /// No description provided for @labelNoItem.
-  ///
-  /// In zh, this message translates to:
-  /// **'无装备'**
-  String get labelNoItem;
-
   /// No description provided for @labelSlotNumber.
   ///
   /// In zh, this message translates to:
@@ -2285,24 +2273,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'首页'**
   String get tabHome;
-
-  /// No description provided for @income.
-  ///
-  /// In zh, this message translates to:
-  /// **'收入'**
-  String get income;
-
-  /// No description provided for @wavePushIncome.
-  ///
-  /// In zh, this message translates to:
-  /// **'推波收益'**
-  String get wavePushIncome;
-
-  /// No description provided for @infiniteColony.
-  ///
-  /// In zh, this message translates to:
-  /// **'通天塔'**
-  String get infiniteColony;
 
   /// No description provided for @guild.
   ///
@@ -2538,17 +2508,23 @@ abstract class AppLocalizations {
   /// **'CD 计算器'**
   String get toolCdCalculator;
 
-  /// No description provided for @upgradeCost.
+  /// No description provided for @tabUpgradeCostAndGoldTransfer.
+  ///
+  /// In zh, this message translates to:
+  /// **'升级花费与经济转移'**
+  String get tabUpgradeCostAndGoldTransfer;
+
+  /// No description provided for @upgradeCostTitle.
   ///
   /// In zh, this message translates to:
   /// **'升级花费'**
-  String get upgradeCost;
+  String get upgradeCostTitle;
 
-  /// No description provided for @upgradeCostHeroCommanderTower.
+  /// No description provided for @upgradeCostHeroLeaderTower.
   ///
   /// In zh, this message translates to:
   /// **'英雄 / 领军 / 门前塔'**
-  String get upgradeCostHeroCommanderTower;
+  String get upgradeCostHeroLeaderTower;
 
   /// No description provided for @upgradeCostFromLevel.
   ///
@@ -2562,11 +2538,11 @@ abstract class AppLocalizations {
   /// **'后一个等级'**
   String get upgradeCostToLevel;
 
-  /// No description provided for @upgradeCostInvalid.
+  /// No description provided for @upgradeCostTransferTitle.
   ///
   /// In zh, this message translates to:
-  /// **'请输入有效等级'**
-  String get upgradeCostInvalid;
+  /// **'经济转移'**
+  String get upgradeCostTransferTitle;
 }
 
 class _AppLocalizationsDelegate

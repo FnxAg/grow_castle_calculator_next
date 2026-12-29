@@ -66,9 +66,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gpCN => '指数';
 
   @override
-  String get ranking => '排名';
-
-  @override
   String get metricInvestment => '投入';
 
   @override
@@ -1146,9 +1143,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hintValue => '数值';
 
   @override
-  String get labelNoItem => '无装备';
-
-  @override
   String labelSlotNumber(int index) {
     return '装备 $index';
   }
@@ -1252,15 +1246,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tabHome => '首页';
-
-  @override
-  String get income => '收入';
-
-  @override
-  String get wavePushIncome => '推波收益';
-
-  @override
-  String get infiniteColony => '通天塔';
 
   @override
   String get guild => '公会';
@@ -1380,10 +1365,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toolCdCalculator => 'CD 计算器';
 
   @override
-  String get upgradeCost => '升级花费';
+  String get tabUpgradeCostAndGoldTransfer => '升级花费与经济转移';
 
   @override
-  String get upgradeCostHeroCommanderTower => '英雄 / 领军 / 门前塔';
+  String get upgradeCostTitle => '升级花费';
+
+  @override
+  String get upgradeCostHeroLeaderTower => '英雄 / 领军 / 门前塔';
 
   @override
   String get upgradeCostFromLevel => '前一个等级';
@@ -1392,7 +1380,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upgradeCostToLevel => '后一个等级';
 
   @override
-  String get upgradeCostInvalid => '请输入有效等级';
+  String get upgradeCostTransferTitle => '经济转移';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1454,9 +1442,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get gpCN => '指數';
-
-  @override
-  String get ranking => '排名';
 
   @override
   String get metricInvestment => '投入';
@@ -2536,9 +2521,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get hintValue => '數值';
 
   @override
-  String get labelNoItem => '無裝備';
-
-  @override
   String labelSlotNumber(int index) {
     return '裝備 $index';
   }
@@ -2642,15 +2624,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tabHome => '首頁';
-
-  @override
-  String get income => '收入';
-
-  @override
-  String get wavePushIncome => '推波收益';
-
-  @override
-  String get infiniteColony => '通天塔';
 
   @override
   String get guild => '公會';
@@ -2770,10 +2743,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get toolCdCalculator => 'CD 計算器';
 
   @override
-  String get upgradeCost => '升級花費';
+  String get tabUpgradeCostAndGoldTransfer => '升級花費與經濟轉移';
 
   @override
-  String get upgradeCostHeroCommanderTower => '英雄 / 領軍 / 門前塔';
+  String get upgradeCostTitle => '升級花費';
+
+  @override
+  String get upgradeCostHeroLeaderTower => '英雄 / 領軍 / 門前塔';
 
   @override
   String get upgradeCostFromLevel => '前一個等級';
@@ -2782,5 +2758,5 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get upgradeCostToLevel => '後一個等級';
 
   @override
-  String get upgradeCostInvalid => '請輸入有效等級';
+  String get upgradeCostTransferTitle => '經濟轉移';
 }

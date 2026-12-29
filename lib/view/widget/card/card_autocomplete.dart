@@ -13,6 +13,7 @@ class CardAutocomplete<T extends Object> extends StatefulWidget {
     required this.optionBuilder,
     this.focusNode,
     this.helperText,
+    this.trailing,
     this.keyboardType,
     this.inputFormatters,
     this.onSelected,
@@ -35,6 +36,7 @@ class CardAutocomplete<T extends Object> extends StatefulWidget {
   final Widget Function(BuildContext context, T option) optionBuilder;
   final String? helperText;
   final TextInputType? keyboardType;
+  final Widget? trailing;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<T>? onSelected;
   final ValueChanged<String>? onChanged;
@@ -205,6 +207,7 @@ class _CardAutocompleteState<T extends Object>
               focusNode: _focusNode,
               helperText: widget.helperText,
               keyboardType: widget.keyboardType,
+              trailing: widget.trailing,
               inputFormatters: widget.inputFormatters,
               enabled: widget.enabled,
               onChanged: widget.onChanged,

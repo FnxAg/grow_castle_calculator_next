@@ -32,6 +32,11 @@ class _CdCalculatorPageState extends State<CdCalculatorPage> {
   static String _savedEquipWhiteCd = '';
   static String _savedEquipRedCd = '';
 
+  static const double _cdeButtonMaxWidth = 160.0;
+  static const double _cdeStepButtonsMaxWidth =
+      _cdeButtonMaxWidth * 4 + 8.0 * 3;
+  static const double _cdePresetButtonsMaxWidth = _cdeButtonMaxWidth * 2 + 8.0;
+
   final TextEditingController _baseCdController = TextEditingController();
   final TextEditingController _equipWhiteCdController = TextEditingController();
   final TextEditingController _equipRedCdController = TextEditingController();
@@ -301,24 +306,38 @@ class _CdCalculatorPageState extends State<CdCalculatorPage> {
           padding: const EdgeInsets.symmetric(vertical: 4.0),
           child: Column(
             children: [
-              Row(
-                children: [
-                  _cdeStepButton(-10, '-10'),
-                  const SizedBox(width: 8.0),
-                  _cdeStepButton(-1, '-'),
-                  const SizedBox(width: 8.0),
-                  _cdeStepButton(1, '+'),
-                  const SizedBox(width: 8.0),
-                  _cdeStepButton(10, '+10'),
-                ],
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: _cdeStepButtonsMaxWidth,
+                  ),
+                  child: Row(
+                    children: [
+                      _cdeStepButton(-10, '-10'),
+                      const SizedBox(width: 8.0),
+                      _cdeStepButton(-1, '-'),
+                      const SizedBox(width: 8.0),
+                      _cdeStepButton(1, '+'),
+                      const SizedBox(width: 8.0),
+                      _cdeStepButton(10, '+10'),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 8.0),
-              Row(
-                children: [
-                  _cdePresetButton('0', 0),
-                  const SizedBox(width: 8.0),
-                  _cdePresetButton('25', 25),
-                ],
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: _cdePresetButtonsMaxWidth,
+                  ),
+                  child: Row(
+                    children: [
+                      _cdePresetButton('0', 0),
+                      const SizedBox(width: 8.0),
+                      _cdePresetButton('25', 25),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
