@@ -261,7 +261,7 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(l10n.labelPanelWithoutItem),
+        SectionHeader(l10n.labelStatWithoutItem),
         CardField(title: 'Increased Damage (%)', controller: _increasedDmgCtrl),
         CardField(title: 'Critical Chance (%)', controller: _critChanceCtrl),
         CardField(title: 'Critical Damage (%)', controller: _critDmgCtrl),

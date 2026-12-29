@@ -83,7 +83,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: .start,
-          children: [Text(l10n.waveStatus), appBarInfo],
+          children: [Text(l10n.tabWaveStatus), appBarInfo],
         ),
       ),
       body: SafeArea(
@@ -162,7 +162,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
             ),
             // 10%角：horn
             SwitchCardTile(
-              title: Text(l10n.labelHorn10),
+              title: Text(l10n.itemHorn),
               subtitle: Text(
                 _equipEntries(l10n)
                     .firstWhere((entry) => entry.$1 == user.horn)
@@ -173,7 +173,7 @@ class _WaveStatusPageState extends ConsumerState<WaveStatusPage> {
             ),
             // 30%角：goldenHorn
             SwitchCardTile(
-              title: Text(l10n.labelHorn30),
+              title: Text(l10n.itemGoldenHorn),
               subtitle: Text(
                 _equipEntries(l10n)
                     .firstWhere((entry) => entry.$1 == user.goldenHorn)

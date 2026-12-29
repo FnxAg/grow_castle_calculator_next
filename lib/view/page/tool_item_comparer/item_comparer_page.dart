@@ -410,7 +410,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
       padding: UIs.padding.copyWith(bottom: 16.0),
       children: [
         SectionHeader(
-          l10n.labelNoItemPanel,
+          l10n.labelStatWithoutItem,
           trailing: PillChip(
             text: context.formatCompact(baseResult.dps),
           ),
@@ -622,7 +622,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
     return Column(
       children: [
         SectionHeader(
-          l10n.labelItemNumber(side),
+          l10n.labelSlotNumber(side),
           trailing: PillChip(
             leading: !ready || itemDps == otherDps
                 ? null
@@ -691,14 +691,14 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
         iconSize: 20,
         itemBuilder: (context) => [
           if (equips.length < kMaxEquipsPerSide)
-            PopupMenuItem(value: 'add', child: Text(l10n.actionAddEquip)),
+            PopupMenuItem(value: 'add', child: Text(l10n.actionAddItem)),
           for (var i = 0; i < otherEquips.length; i++)
             PopupMenuItem(
               value: 'swap:$i',
               child: Text(
                 dividerText([
-                  l10n.tooltipSwapEquip,
-                  l10n.labelEquipPiece(i + 1),
+                  l10n.tooltipSwapItem,
+                  l10n.labelItemNumber(i + 1),
                 ]),
               ),
             ),
@@ -706,7 +706,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
             PopupMenuItem(
               value: 'delete',
               child: Text(
-                l10n.tooltipDeleteEquip,
+                l10n.tooltipDeleteItem,
                 style: TextStyle(color: scheme.error),
               ),
             ),
@@ -718,7 +718,7 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
             showDialog<void>(
               context: context,
               builder: (dialogContext) => AlertDialog(
-                title: Text(l10n.tooltipDeleteEquip),
+                title: Text(l10n.tooltipDeleteItem),
                 content: Text(l10n.dialogDelete),
                 actions: [
                   TextButton(
@@ -777,7 +777,7 @@ GoRoute buildItemComparerEquipRoute(GlobalKey<NavigatorState> parentNavigatorKey
       builder: (context, state) {
         final index = int.parse(state.pathParameters['index']!);
         return _EquipEditPage(
-          title: AppLocalizations.of(context).labelEquipPiece(index + 1),
+          title: AppLocalizations.of(context).labelItemNumber(index + 1),
           lines: state.extra! as List<_LineInput>,
         );
       },

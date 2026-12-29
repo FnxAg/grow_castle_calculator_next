@@ -497,11 +497,11 @@ class _HomePageState extends ConsumerState<HomePage>
     );
     // 功能
     final functionEntries = <Widget>[
-      SectionHeader(l10n.tabFunction),
+      SectionHeader(l10n.tabFeatures),
       if (!isDefaultUser)
         CardTile(
           leading: const Icon(Icons.view_compact),
-          title: Text(l10n.tabCheckCurrentUserWph),
+          title: Text(l10n.tabCheckWPH),
           trailing: const Icon(Icons.chevron_right),
           onTap: () {
             FocusManager.instance.primaryFocus?.unfocus();
@@ -510,7 +510,7 @@ class _HomePageState extends ConsumerState<HomePage>
         ),
       CardTile(
         leading: const Icon(Icons.castle),
-        title: Text(l10n.tabFormation),
+        title: Text(l10n.tabBuild),
         subtitle: Text(
           '${userdata.gp.toStringAsFixed(3)}'
           ' / '
@@ -521,7 +521,7 @@ class _HomePageState extends ConsumerState<HomePage>
       ),
       CardTile(
         leading: const Icon(Icons.bolt),
-        title: Text(l10n.waveStatus),
+        title: Text(l10n.tabWaveStatus),
         subtitle: Text(
           (userdata.gameSpeed == GameSpeed.x3 ? '3x' : '2x') +
               (dhSkip.isNotEmpty ? ' $dhSkip' : ''),
@@ -531,7 +531,7 @@ class _HomePageState extends ConsumerState<HomePage>
       ),
       CardTile(
         leading: const Icon(Icons.percent),
-        title: Text(l10n.wavePushIncomeCalc),
+        title: Text(l10n.tabGoldPerWave),
         subtitle: Text(
           userdata.waveStatus == WaveStatus.fab
               ? l10n.optionAutoBattleFab

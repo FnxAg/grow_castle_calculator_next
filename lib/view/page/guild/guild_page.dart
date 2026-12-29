@@ -74,7 +74,7 @@ class _GuildDetailPageState extends State<GuildDetailPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.speed),
-            tooltip: AppLocalizations.of(context).tabCheckCurrentUserWph,
+            tooltip: AppLocalizations.of(context).tabCheckWPH,
             onPressed: () => context.openGuildWph(widget.guildName),
           ),
           const _MemberViewModeButton(),
@@ -380,7 +380,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
           if (guildName.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.speed),
-              tooltip: l10n.tabCheckCurrentUserWph,
+              tooltip: l10n.tabCheckWPH,
               onPressed: () {
                 FocusManager.instance.primaryFocus?.unfocus();
                 context.openGuildWph(guildName);

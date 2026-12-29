@@ -10,7 +10,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get tabFormation => '阵容';
+  String get tabBuild => '阵容';
 
   @override
   String get emptyFormationHint => '暂无条目，点击右上角 + 添加';
@@ -69,7 +69,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ranking => '排名';
 
   @override
-  String get metricShare => '占比';
+  String get metricInvestment => '投入';
 
   @override
   String get metricOneOverRatio => '1/比例';
@@ -246,7 +246,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get seasonEnded => '已结束';
 
   @override
-  String get tabFunction => '功能';
+  String get tabFeatures => '功能';
 
   @override
   String get tabGuild => '公会';
@@ -659,10 +659,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelUsernameHint => '0-9, a-z, A-Z, -, _, space';
 
   @override
-  String get waveStatus => '跳波状态';
+  String get tabWaveStatus => '跳波状态';
 
   @override
-  String get wavePushIncomeCalc => '推波收益计算';
+  String get tabGoldPerWave => '推波收益';
 
   @override
   String get tabIncome => '收入';
@@ -716,10 +716,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelChronoType => '闹钟类型';
 
   @override
-  String get labelHorn10 => '10%角';
+  String get itemHorn => '10%角';
 
   @override
-  String get labelHorn30 => '30%角';
+  String get itemGoldenHorn => '30%角';
 
   @override
   String get labelDevilHornSkip => '恶魔号角跳波数';
@@ -875,10 +875,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelExtraColonyGoldSkill => '额外殖民地G';
 
   @override
-  String get labelWheel => '车轮';
+  String get itemIronWheel => '车轮';
 
   @override
-  String get labelWhip => '鞭子';
+  String get itemWhip => '鞭子';
 
   @override
   String get labelGabAverageBonus => '金挂平均收益';
@@ -893,7 +893,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelSeasonColony => '赛季殖民地';
 
   @override
-  String get labelGoldenTree => '金币大树';
+  String get unitGoldTree => '金币大树';
 
   @override
   String get toolDragonSimulator => '刷龙模拟器';
@@ -1143,32 +1143,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dialogItemCompareHelpNoteDesc => '宝珠、宝物等词条也可用于计算，但需要注意词条类型。';
 
   @override
-  String get labelNoItemPanel => '无装备面板';
-
-  @override
   String get hintValue => '数值';
 
   @override
   String get labelNoItem => '无装备';
 
   @override
-  String labelItemNumber(int index) {
+  String labelSlotNumber(int index) {
     return '装备 $index';
   }
 
   @override
-  String labelEquipPiece(int index) {
+  String labelItemNumber(int index) {
     return '第 $index 件';
   }
 
   @override
-  String get actionAddEquip => '添加装备';
+  String get actionAddItem => '添加装备';
 
   @override
-  String get tooltipDeleteEquip => '删除装备';
+  String get tooltipDeleteItem => '删除装备';
 
   @override
-  String get tooltipSwapEquip => '与另一侧装备对调';
+  String get tooltipSwapItem => '与另一侧装备对调';
 
   @override
   String get labelNoDamageLines => '（无输出词条）';
@@ -1178,7 +1175,7 @@ class AppLocalizationsZh extends AppLocalizations {
       'Avg. Dmg 和下方列表中的 Damage 都是 Damage 与 Elemental Damage 的均值。';
 
   @override
-  String get labelPanelWithoutItem => '面板无装备数值';
+  String get labelStatWithoutItem => '无装备面板数值';
 
   @override
   String labelLineSlot(int count) {
@@ -1269,7 +1266,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guild => '公会';
 
   @override
-  String get tabCheckCurrentUserWph => '查询波速';
+  String get tabCheckWPH => '查询波速';
 
   @override
   String get labelExpectedValueOfEachLine => '装备词条期望值';
@@ -1388,7 +1385,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   AppLocalizationsZhHant() : super('zh_Hant');
 
   @override
-  String get tabFormation => '陣容';
+  String get tabBuild => '陣容';
 
   @override
   String get emptyFormationHint => '尚無項目，點擊右上角 + 新增';
@@ -1447,7 +1444,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get ranking => '排名';
 
   @override
-  String get metricShare => '佔比';
+  String get metricInvestment => '投入';
 
   @override
   String get metricOneOverRatio => '1/比例';
@@ -1624,7 +1621,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get seasonEnded => '已結束';
 
   @override
-  String get tabFunction => '功能';
+  String get tabFeatures => '功能';
 
   @override
   String get tabGuild => '公會';
@@ -2037,10 +2034,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelUsernameHint => '0-9, a-z, A-Z, -, _, space';
 
   @override
-  String get waveStatus => '跳波狀態';
+  String get tabWaveStatus => '跳波狀態';
 
   @override
-  String get wavePushIncomeCalc => '推波收益計算';
+  String get tabGoldPerWave => '推波收益';
 
   @override
   String get tabIncome => '收入';
@@ -2094,10 +2091,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelChronoType => '鬧鐘類型';
 
   @override
-  String get labelHorn10 => '10%角';
+  String get itemHorn => '10%角';
 
   @override
-  String get labelHorn30 => '30%角';
+  String get itemGoldenHorn => '30%角';
 
   @override
   String get labelDevilHornSkip => '惡魔號角跳波數';
@@ -2253,10 +2250,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelExtraColonyGoldSkill => '額外殖民地G';
 
   @override
-  String get labelWheel => '車輪';
+  String get itemIronWheel => '車輪';
 
   @override
-  String get labelWhip => '鞭子';
+  String get itemWhip => '鞭子';
 
   @override
   String get labelGabAverageBonus => '金掛平均收益';
@@ -2271,7 +2268,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelSeasonColony => '賽季殖民地';
 
   @override
-  String get labelGoldenTree => '金幣大樹';
+  String get unitGoldTree => '金幣大樹';
 
   @override
   String get toolDragonSimulator => '刷龍模擬器';
@@ -2521,32 +2518,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get dialogItemCompareHelpNoteDesc => '寶珠、寶物等詞條也可用於計算，但需要注意詞條類型。';
 
   @override
-  String get labelNoItemPanel => '無裝備面板';
-
-  @override
   String get hintValue => '數值';
 
   @override
   String get labelNoItem => '無裝備';
 
   @override
-  String labelItemNumber(int index) {
+  String labelSlotNumber(int index) {
     return '裝備 $index';
   }
 
   @override
-  String labelEquipPiece(int index) {
+  String labelItemNumber(int index) {
     return '第 $index 件';
   }
 
   @override
-  String get actionAddEquip => '新增裝備';
+  String get actionAddItem => '新增裝備';
 
   @override
-  String get tooltipDeleteEquip => '刪除裝備';
+  String get tooltipDeleteItem => '刪除裝備';
 
   @override
-  String get tooltipSwapEquip => '與另一側裝備對調';
+  String get tooltipSwapItem => '與另一側裝備對調';
 
   @override
   String get labelNoDamageLines => '（無輸出詞條）';
@@ -2556,7 +2550,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       'Avg. Dmg 和下方列表中的 Damage 都是 Damage 與 Elemental Damage 的平均值。';
 
   @override
-  String get labelPanelWithoutItem => '面板無裝備數值';
+  String get labelStatWithoutItem => '無裝備面板數值';
 
   @override
   String labelLineSlot(int count) {
@@ -2647,7 +2641,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get guild => '公會';
 
   @override
-  String get tabCheckCurrentUserWph => '查詢波速';
+  String get tabCheckWPH => '查詢波速';
 
   @override
   String get labelExpectedValueOfEachLine => '裝備詞條期望值';

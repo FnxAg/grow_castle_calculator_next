@@ -76,7 +76,7 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
     final share = applied && totalGold > 0 ? gold / totalGold * 100 : 0.0;
 
     final title = Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
           name.isNotEmpty
@@ -86,8 +86,9 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
               : widget.id == 2
               ? l10n.unitNameTownArcher
               : l10n.unitNameGeneric(widget.id),
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(
+          style: theme.listTileTheme.titleTextStyle?.copyWith(
             decoration: applied ? null : TextDecoration.lineThrough,
             color: applied ? null : theme.disabledColor,
           ),
@@ -96,7 +97,7 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
     );
 
     final subtitle = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AnimatedTextSwitcher(
@@ -105,6 +106,7 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
             style: theme.listTileTheme.subtitleTextStyle?.copyWith(
               color: theme.listTileTheme.titleTextStyle?.color,
             ),
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             key: ValueKey(level),
           ),
@@ -113,6 +115,7 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
           child: Text(
             context.formatCompact(gold),
             style: theme.listTileTheme.subtitleTextStyle,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             key: ValueKey(level),
           ),
@@ -122,14 +125,17 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
 
     final trailing = Column(
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Tooltip(
-          message: l10n.metricShare,
+          message: l10n.metricInvestment,
           child: AnimatedTextSwitcher(
             child: Text(
-              '${widget.id == 1 ? '${l10n.metricShare}: ' : ''}${share.format(fractionDigits: 2)}%',
+              '${widget.id == 1 ? '${l10n.metricInvestment} ' : ''}${share.format(fractionDigits: 2)}%',
               style: theme.listTileTheme.subtitleTextStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               key: ValueKey(level),
             ),
           ),
@@ -138,8 +144,10 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
           message: l10n.metricOneOverRatio,
           child: AnimatedTextSwitcher(
             child: Text(
-              '${widget.id == 1 ? '${l10n.metricOneOverRatio}: ' : ''}${oneOverRatio.format(fractionDigits: 3)}',
+              '${widget.id == 1 ? '${l10n.metricOneOverRatio} ' : ''}${oneOverRatio.format(fractionDigits: 3)}',
               style: theme.listTileTheme.subtitleTextStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               key: ValueKey(level),
             ),
           ),
@@ -148,8 +156,10 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
           message: l10n.metricRatio,
           child: AnimatedTextSwitcher(
             child: Text(
-              '${widget.id == 1 ? '${l10n.metricRatio}: ' : ''}${ratio.format(fractionDigits: 2)}',
+              '${widget.id == 1 ? '${l10n.metricRatio} ' : ''}${ratio.format(fractionDigits: 2)}',
               style: theme.listTileTheme.subtitleTextStyle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               key: ValueKey(level),
             ),
           ),
@@ -157,32 +167,24 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
       ],
     );
 
-    return CardTile(
-      leading: Listener(
-        onPointerDown: (_) {
-          FocusManager.instance.primaryFocus?.unfocus();
-        },
-        child: ReorderableDragStartListener(
-          index: widget.index,
-          child: CircleAvatar(
-            radius: 12.0,
-            backgroundColor: applied
-                ? scheme.primaryContainer
-                : scheme.surfaceContainerHighest,
-            child: Text(
-              (widget.index + 1).toString(),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 11.0,
-              ),
-            ),
+    return ReorderableDragStartListener(
+      index: widget.index,
+      child: CardTile(
+        title: title,
+        subtitle: subtitle,
+        outTrailing: trailing,
+        onTap: () => _openEditSheet(),
+        leading: CircleAvatar(
+          radius: 12.0,
+          backgroundColor: applied
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHighest,
+          child: Text(
+            (widget.index + 1).toString(),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.0),
           ),
         ),
       ),
-      title: title,
-      subtitle: subtitle,
-      trailing: trailing,
-      onTap: _openEditSheet,
     );
   }
 }

@@ -99,11 +99,11 @@ abstract class AppLocalizations {
     Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
-  /// No description provided for @tabFormation.
+  /// No description provided for @tabBuild.
   ///
   /// In zh, this message translates to:
   /// **'阵容'**
-  String get tabFormation;
+  String get tabBuild;
 
   /// No description provided for @emptyFormationHint.
   ///
@@ -201,11 +201,11 @@ abstract class AppLocalizations {
   /// **'排名'**
   String get ranking;
 
-  /// No description provided for @metricShare.
+  /// No description provided for @metricInvestment.
   ///
   /// In zh, this message translates to:
-  /// **'占比'**
-  String get metricShare;
+  /// **'投入'**
+  String get metricInvestment;
 
   /// No description provided for @metricOneOverRatio.
   ///
@@ -543,11 +543,11 @@ abstract class AppLocalizations {
   /// **'已结束'**
   String get seasonEnded;
 
-  /// No description provided for @tabFunction.
+  /// No description provided for @tabFeatures.
   ///
   /// In zh, this message translates to:
   /// **'功能'**
-  String get tabFunction;
+  String get tabFeatures;
 
   /// No description provided for @tabGuild.
   ///
@@ -1212,17 +1212,17 @@ abstract class AppLocalizations {
   /// **'0-9, a-z, A-Z, -, _, space'**
   String get labelUsernameHint;
 
-  /// No description provided for @waveStatus.
+  /// No description provided for @tabWaveStatus.
   ///
   /// In zh, this message translates to:
   /// **'跳波状态'**
-  String get waveStatus;
+  String get tabWaveStatus;
 
-  /// No description provided for @wavePushIncomeCalc.
+  /// No description provided for @tabGoldPerWave.
   ///
   /// In zh, this message translates to:
-  /// **'推波收益计算'**
-  String get wavePushIncomeCalc;
+  /// **'推波收益'**
+  String get tabGoldPerWave;
 
   /// No description provided for @tabIncome.
   ///
@@ -1326,17 +1326,17 @@ abstract class AppLocalizations {
   /// **'闹钟类型'**
   String get labelChronoType;
 
-  /// No description provided for @labelHorn10.
+  /// No description provided for @itemHorn.
   ///
   /// In zh, this message translates to:
   /// **'10%角'**
-  String get labelHorn10;
+  String get itemHorn;
 
-  /// No description provided for @labelHorn30.
+  /// No description provided for @itemGoldenHorn.
   ///
   /// In zh, this message translates to:
   /// **'30%角'**
-  String get labelHorn30;
+  String get itemGoldenHorn;
 
   /// No description provided for @labelDevilHornSkip.
   ///
@@ -1620,17 +1620,17 @@ abstract class AppLocalizations {
   /// **'额外殖民地G'**
   String get labelExtraColonyGoldSkill;
 
-  /// No description provided for @labelWheel.
+  /// No description provided for @itemIronWheel.
   ///
   /// In zh, this message translates to:
   /// **'车轮'**
-  String get labelWheel;
+  String get itemIronWheel;
 
-  /// No description provided for @labelWhip.
+  /// No description provided for @itemWhip.
   ///
   /// In zh, this message translates to:
   /// **'鞭子'**
-  String get labelWhip;
+  String get itemWhip;
 
   /// No description provided for @labelGabAverageBonus.
   ///
@@ -1656,11 +1656,11 @@ abstract class AppLocalizations {
   /// **'赛季殖民地'**
   String get labelSeasonColony;
 
-  /// No description provided for @labelGoldenTree.
+  /// No description provided for @unitGoldTree.
   ///
   /// In zh, this message translates to:
   /// **'金币大树'**
-  String get labelGoldenTree;
+  String get unitGoldTree;
 
   /// No description provided for @toolDragonSimulator.
   ///
@@ -2100,12 +2100,6 @@ abstract class AppLocalizations {
   /// **'宝珠、宝物等词条也可用于计算，但需要注意词条类型。'**
   String get dialogItemCompareHelpNoteDesc;
 
-  /// No description provided for @labelNoItemPanel.
-  ///
-  /// In zh, this message translates to:
-  /// **'无装备面板'**
-  String get labelNoItemPanel;
-
   /// No description provided for @hintValue.
   ///
   /// In zh, this message translates to:
@@ -2118,35 +2112,35 @@ abstract class AppLocalizations {
   /// **'无装备'**
   String get labelNoItem;
 
-  /// No description provided for @labelItemNumber.
+  /// No description provided for @labelSlotNumber.
   ///
   /// In zh, this message translates to:
   /// **'装备 {index}'**
-  String labelItemNumber(int index);
+  String labelSlotNumber(int index);
 
-  /// No description provided for @labelEquipPiece.
+  /// No description provided for @labelItemNumber.
   ///
   /// In zh, this message translates to:
   /// **'第 {index} 件'**
-  String labelEquipPiece(int index);
+  String labelItemNumber(int index);
 
-  /// No description provided for @actionAddEquip.
+  /// No description provided for @actionAddItem.
   ///
   /// In zh, this message translates to:
   /// **'添加装备'**
-  String get actionAddEquip;
+  String get actionAddItem;
 
-  /// No description provided for @tooltipDeleteEquip.
+  /// No description provided for @tooltipDeleteItem.
   ///
   /// In zh, this message translates to:
   /// **'删除装备'**
-  String get tooltipDeleteEquip;
+  String get tooltipDeleteItem;
 
-  /// No description provided for @tooltipSwapEquip.
+  /// No description provided for @tooltipSwapItem.
   ///
   /// In zh, this message translates to:
   /// **'与另一侧装备对调'**
-  String get tooltipSwapEquip;
+  String get tooltipSwapItem;
 
   /// No description provided for @labelNoDamageLines.
   ///
@@ -2160,11 +2154,11 @@ abstract class AppLocalizations {
   /// **'Avg. Dmg 和下方列表中的 Damage 都是 Damage 与 Elemental Damage 的均值。'**
   String get dialogBestLineHelpAvgDmg;
 
-  /// No description provided for @labelPanelWithoutItem.
+  /// No description provided for @labelStatWithoutItem.
   ///
   /// In zh, this message translates to:
-  /// **'面板无装备数值'**
-  String get labelPanelWithoutItem;
+  /// **'无装备面板数值'**
+  String get labelStatWithoutItem;
 
   /// No description provided for @labelLineSlot.
   ///
@@ -2316,11 +2310,11 @@ abstract class AppLocalizations {
   /// **'公会'**
   String get guild;
 
-  /// No description provided for @tabCheckCurrentUserWph.
+  /// No description provided for @tabCheckWPH.
   ///
   /// In zh, this message translates to:
   /// **'查询波速'**
-  String get tabCheckCurrentUserWph;
+  String get tabCheckWPH;
 
   /// No description provided for @labelExpectedValueOfEachLine.
   ///

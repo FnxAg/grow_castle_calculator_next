@@ -276,7 +276,7 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: .start,
-          children: [Text(l10n.wavePushIncomeCalc)],
+          children: [Text(l10n.tabGoldPerWave)],
         ),
         actions: [
           IconButton(

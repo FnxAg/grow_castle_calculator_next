@@ -286,12 +286,12 @@ class _IncomePageState extends ConsumerState<IncomePage> {
         _field(_IncomeField.icCooldown, l10n, user),
         _field(_IncomeField.icGold, l10n, user),
         SwitchCardTile(
-          title: Text(l10n.labelWheel),
+          title: Text(l10n.itemIronWheel),
           value: ref.watch(currentUserProvider.select((u) => u.equipWheel)),
           onChanged: (value) => ref.read(usersProvider.notifier).update(equipWheel: value),
         ),
         SwitchCardTile(
-          title: Text(l10n.labelWhip),
+          title: Text(l10n.itemWhip),
           value: ref.watch(currentUserProvider.select((u) => u.equipWhip)),
           onChanged: (value) => ref.read(usersProvider.notifier).update(equipWhip: value),
         ),
@@ -308,7 +308,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
           onChanged: (value) => ref.read(usersProvider.notifier).update(seasonColony: value),
         ),
         SwitchCardTile(
-          title: Text(l10n.labelGoldenTree),
+          title: Text(l10n.unitGoldTree),
           value: ref.watch(currentUserProvider.select((u) => u.goldenTree)),
           onChanged: (value) => ref.read(usersProvider.notifier).update(goldenTree: value),
         ),

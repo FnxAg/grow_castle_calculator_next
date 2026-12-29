@@ -146,7 +146,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
             itemCount: cardIds.length,
             padding: EdgeInsets.only(
               top: _paddingTop,
-              bottom: 8.0,
+              bottom: 24.0,
               left: UIs.padding.left,
               right: UIs.padding.right,
             ),
@@ -195,7 +195,7 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
     final tgStr = context.formatCompact(totalGold);
     final rtgStr = context.formatCompact(rTotalGold);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tabFormation), actions: appBarActions),
+      appBar: AppBar(title: Text(l10n.tabBuild), actions: appBarActions),
       body: SafeArea(
         top: false,
         child: Stack(

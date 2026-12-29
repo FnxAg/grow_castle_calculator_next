@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get tabFormation => 'Build';
+  String get tabBuild => 'Build';
 
   @override
   String get emptyFormationHint => 'No entries yet — tap + in the top right';
@@ -70,7 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ranking => 'Ranking';
 
   @override
-  String get metricShare => 'Share';
+  String get metricInvestment => 'Investment';
 
   @override
   String get metricOneOverRatio => 'Ratio';
@@ -255,7 +255,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seasonEnded => 'Ended';
 
   @override
-  String get tabFunction => 'Features';
+  String get tabFeatures => 'Features';
 
   @override
   String get tabGuild => 'Guild';
@@ -678,10 +678,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelUsernameHint => '0-9, a-z, A-Z, -, _, space';
 
   @override
-  String get waveStatus => 'Wave Status';
+  String get tabWaveStatus => 'Wave Status';
 
   @override
-  String get wavePushIncomeCalc => 'Waving Income';
+  String get tabGoldPerWave => 'Gold Per Wave';
 
   @override
   String get tabIncome => 'Income';
@@ -735,10 +735,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelChronoType => 'Chrono type';
 
   @override
-  String get labelHorn10 => '10% Horn';
+  String get itemHorn => 'Horn';
 
   @override
-  String get labelHorn30 => '30% Horn';
+  String get itemGoldenHorn => 'Golden Horn';
 
   @override
   String get labelDevilHornSkip => 'Devil horn wave skip';
@@ -905,10 +905,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelExtraColonyGoldSkill => 'Extra Colony Gold Skill +';
 
   @override
-  String get labelWheel => 'Iron Wheel';
+  String get itemIronWheel => 'Iron Wheel';
 
   @override
-  String get labelWhip => 'Whip';
+  String get itemWhip => 'Whip';
 
   @override
   String get labelGabAverageBonus => 'GAB average bonus';
@@ -923,7 +923,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelSeasonColony => 'Season colony';
 
   @override
-  String get labelGoldenTree => 'Golden tree';
+  String get unitGoldTree => 'Gold tree';
 
   @override
   String get toolDragonSimulator => 'Dragon Farm Simulator';
@@ -1187,13 +1187,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Orb and treasure lines can also be used — just mind the line type.';
 
   @override
-  String get labelNoItemPanel => 'No-Item Panel';
-
-  @override
   String get hintValue => 'Value';
 
   @override
   String get labelNoItem => 'No item';
+
+  @override
+  String labelSlotNumber(int index) {
+    return 'Slot $index';
+  }
 
   @override
   String labelItemNumber(int index) {
@@ -1201,18 +1203,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String labelEquipPiece(int index) {
-    return 'Piece $index';
-  }
+  String get actionAddItem => 'Add item';
 
   @override
-  String get actionAddEquip => 'Add piece';
+  String get tooltipDeleteItem => 'Delete item';
 
   @override
-  String get tooltipDeleteEquip => 'Delete piece';
-
-  @override
-  String get tooltipSwapEquip => 'Swap with the other side';
+  String get tooltipSwapItem => 'Swap with the other side';
 
   @override
   String get labelNoDamageLines => '(No damage lines)';
@@ -1222,7 +1219,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Avg. Dmg and Damage in the list below both mean the average of Damage and Elemental Damage.';
 
   @override
-  String get labelPanelWithoutItem => 'Panel without item';
+  String get labelStatWithoutItem => 'Stat without item';
 
   @override
   String labelLineSlot(int count) {
@@ -1326,7 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guild => 'Guild';
 
   @override
-  String get tabCheckCurrentUserWph => 'Check WPH';
+  String get tabCheckWPH => 'Check WPH';
 
   @override
   String get labelExpectedValueOfEachLine => 'Expected value of each line';

@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "tabFormation": "阵容",
+  "tabBuild": "阵容",
   "emptyFormationHint": "暂无条目，点击右上角 + 添加",
   "tooltipAddEntry": "新增条目",
   "tooltipViewMode": "查看模式",
@@ -51,7 +51,7 @@
   "gp": "GP",
   "gpCN": "指数",
   "ranking": "排名",
-  "metricShare": "占比",
+  "metricInvestment": "投入",
   "metricOneOverRatio": "1/比例",
   "metricRatio": "比例",
   "unitNameCastle": "城堡",
@@ -129,7 +129,7 @@
   },
   "listSeparator": "、",
   "seasonEnded": "已结束",
-  "tabFunction": "功能",
+  "tabFeatures": "功能",
   "tabGuild": "公会",
   "tabTools": "工具",
   "tabSettings": "设置",
@@ -437,8 +437,8 @@
   "tooltipShowPassword": "显示",
   "tooltipHidePassword": "隐藏",
   "labelUsernameHint": "0-9, a-z, A-Z, -, _, space",
-  "waveStatus": "跳波状态",
-  "wavePushIncomeCalc": "推波收益计算",
+  "tabWaveStatus": "跳波状态",
+  "tabGoldPerWave": "推波收益",
   "tabIncome": "收入",
   "labelGameSpeed": "游戏速度",
   "optionSpeed1x": "1倍速",
@@ -456,8 +456,8 @@
   "optionAutoBattleTab": "时挂(TAB)",
   "actionClose": "关闭",
   "labelChronoType": "闹钟类型",
-  "labelHorn10": "10%角",
-  "labelHorn30": "30%角",
+  "itemHorn": "10%角",
+  "itemGoldenHorn": "30%角",
   "labelDevilHornSkip": "恶魔号角跳波数",
   "labelAutoBattleType": "挂机类型",
   "snackTrackDeleted": "已删除轨迹记录",
@@ -556,13 +556,13 @@
   "icBreakEvenNoDailyGain": "无增量收益",
   "labelExtraColonyCooldownSkill": "额外殖民地C",
   "labelExtraColonyGoldSkill": "额外殖民地G",
-  "labelWheel": "车轮",
-  "labelWhip": "鞭子",
+  "itemIronWheel": "车轮",
+  "itemWhip": "鞭子",
   "labelGabAverageBonus": "金挂平均收益",
   "labelDailyGabTime": "每日金挂/破挂时间",
   "labelDailyTabTime": "每日时挂时间",
   "labelSeasonColony": "赛季殖民地",
-  "labelGoldenTree": "金币大树",
+  "unitGoldTree": "金币大树",
   "toolDragonSimulator": "刷龙模拟器",
   "toolItemComparer": "装备对比",
   "toolBestLineCalc": "最优装备词条组合",
@@ -738,10 +738,17 @@
   "dialogItemCompareHelpSkillUnitDesc": "不填写上述两项，Attack Speed % 词条不参与计算。",
   "dialogItemCompareHelpNoteLabel": "\n\n注：",
   "dialogItemCompareHelpNoteDesc": "宝珠、宝物等词条也可用于计算，但需要注意词条类型。",
-  "labelNoItemPanel": "无装备面板",
   "hintValue": "数值",
   "labelNoItem": "无装备",
-  "labelItemNumber": "装备 {index}",
+  "labelSlotNumber": "装备 {index}",
+  "@labelSlotNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "labelItemNumber": "第 {index} 件",
   "@labelItemNumber": {
     "placeholders": {
       "index": {
@@ -749,20 +756,12 @@
       }
     }
   },
-  "labelEquipPiece": "第 {index} 件",
-  "@labelEquipPiece": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "actionAddEquip": "添加装备",
-  "tooltipDeleteEquip": "删除装备",
-  "tooltipSwapEquip": "与另一侧装备对调",
+  "actionAddItem": "添加装备",
+  "tooltipDeleteItem": "删除装备",
+  "tooltipSwapItem": "与另一侧装备对调",
   "labelNoDamageLines": "（无输出词条）",
   "dialogBestLineHelpAvgDmg": "Avg. Dmg 和下方列表中的 Damage 都是 Damage 与 Elemental Damage 的均值。",
-  "labelPanelWithoutItem": "面板无装备数值",
+  "labelStatWithoutItem": "无装备面板数值",
   "labelLineSlot": "{count} 词条",
   "@labelLineSlot": {
     "placeholders": {
@@ -833,7 +832,7 @@
   "wavePushIncome": "推波收益",
   "infiniteColony": "通天塔",
   "guild": "公会",
-  "tabCheckCurrentUserWph": "查询波速",
+  "tabCheckWPH": "查询波速",
   "labelExpectedValueOfEachLine": "装备词条期望值",
   "toolSearch": "搜索",
   "labelName": "名称",
