@@ -17,6 +17,8 @@ extension AppNavigator on BuildContext {
 
   void openBuildCalc() => appRouter.push(AppRoutes.buildCalc);
 
+  void openUpgradeCost() => appRouter.push(AppRoutes.upgradeCost);
+
   void openWaveStatus() => appRouter.push(AppRoutes.waveStatus);
 
   void openBonusGold() => appRouter.push(AppRoutes.bonusGold);

@@ -1378,6 +1378,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toolCdCalculator => 'CD 计算器';
+
+  @override
+  String get upgradeCost => '升级花费';
+
+  @override
+  String get upgradeCostHeroCommanderTower => '英雄 / 领军 / 门前塔';
+
+  @override
+  String get upgradeCostFromLevel => '前一个等级';
+
+  @override
+  String get upgradeCostToLevel => '后一个等级';
+
+  @override
+  String get upgradeCostInvalid => '请输入有效等级';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2753,4 +2768,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get toolCdCalculator => 'CD 計算器';
+
+  @override
+  String get upgradeCost => '升級花費';
+
+  @override
+  String get upgradeCostHeroCommanderTower => '英雄 / 領軍 / 門前塔';
+
+  @override
+  String get upgradeCostFromLevel => '前一個等級';
+
+  @override
+  String get upgradeCostToLevel => '後一個等級';
+
+  @override
+  String get upgradeCostInvalid => '請輸入有效等級';
 }

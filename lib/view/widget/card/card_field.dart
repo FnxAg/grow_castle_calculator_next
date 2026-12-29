@@ -23,6 +23,7 @@ class CardField extends StatefulWidget {
     this.inputFormatters,
     this.focusNode,
     this.onChanged,
+    this.onTap,
     this.enabled = true,
     this.autofocus = false,
     this.obscureText = false,
@@ -49,6 +50,7 @@ class CardField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
+  final VoidCallback? onTap;
   final bool enabled;
   final bool autofocus;
   final bool obscureText;
@@ -109,6 +111,7 @@ class _CardFieldState extends State<CardField> {
       keyboardType: widget.keyboardType,
       inputFormatters: widget.inputFormatters,
       onChanged: widget.onChanged,
+      onTap: widget.onTap,
       autofocus: widget.autofocus,
       obscureText: widget.obscureText,
       maxLength: widget.maxLength,

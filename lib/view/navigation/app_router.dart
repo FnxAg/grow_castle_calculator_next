@@ -1,13 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_routes.dart';
-import 'package:grow_castle_calculator_next/view/page/function_bonus_gold_calc/bonus_gold_calc_page.dart';
-import 'package:grow_castle_calculator_next/view/page/function_build_calc/build_calc_page.dart';
-import 'package:grow_castle_calculator_next/view/page/function_game_track/game_track_chart_page.dart';
-import 'package:grow_castle_calculator_next/view/page/function_game_track/game_track_page.dart';
-import 'package:grow_castle_calculator_next/view/page/function_ic_break_even_time/ic_break_even_time_page.dart';
-import 'package:grow_castle_calculator_next/view/page/function_income_calc/income_page.dart';
-import 'package:grow_castle_calculator_next/view/page/function_income_trend/income_trend_page.dart';
-import 'package:grow_castle_calculator_next/view/page/function_wave_status/wave_status_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_bonus_gold_calc/bonus_gold_calc_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_build_calc/build_calc_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_game_track/game_track_chart_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_game_track/game_track_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_ic_break_even_time/ic_break_even_time_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_income_calc/income_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_income_trend/income_trend_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_upgrade_cost/upgrade_cost_page.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_wave_status/wave_status_page.dart';
 import 'package:grow_castle_calculator_next/view/page/guild/guild_page.dart';
 import 'package:grow_castle_calculator_next/view/page/guild/guild_wph_page.dart';
 import 'package:grow_castle_calculator_next/view/page/home/home_page.dart';
@@ -227,6 +228,11 @@ List<RouteBase> _functionRoutes() => <RouteBase>[
     path: RouteSegments.buildCalc,
     parentNavigatorKey: appRootNavigatorKey,
     builder: (context, state) => const BuildCalcPage(),
+  ),
+  GoRoute(
+    path: RouteSegments.upgradeCost,
+    parentNavigatorKey: appRootNavigatorKey,
+    builder: (context, state) => const UpgradeCostPage(),
   ),
   GoRoute(
     path: RouteSegments.waveStatus,

@@ -413,5 +413,10 @@
   "labelSeasonRankReward": "Season rank reward (Red Crystal)",
   "labelGuildRankReward": "Guild rank reward (Item Box)",
   "labelHellModeRankReward": "Hell mode rank reward (Red Crystal)",
-  "toolCdCalculator": "CD Calculator"
+  "toolCdCalculator": "CD Calculator",
+  "upgradeCost": "Upgrade Cost",
+  "upgradeCostHeroCommanderTower": "Hero / Commander / Tower",
+  "upgradeCostFromLevel": "Previous level",
+  "upgradeCostToLevel": "Next level",
+  "upgradeCostInvalid": "Enter valid levels"
 }

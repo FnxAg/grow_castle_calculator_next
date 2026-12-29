@@ -167,14 +167,14 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
       ],
     );
 
-    return ReorderableDragStartListener(
-      index: widget.index,
-      child: CardTile(
-        title: title,
-        subtitle: subtitle,
-        outTrailing: trailing,
-        onTap: () => _openEditSheet(),
-        leading: CircleAvatar(
+    return CardTile(
+      title: title,
+      subtitle: subtitle,
+      outTrailing: trailing,
+      onTap: () => _openEditSheet(),
+      leading: ReorderableDragStartListener(
+        index: widget.index,
+        child: CircleAvatar(
           radius: 12.0,
           backgroundColor: applied
               ? scheme.primaryContainer

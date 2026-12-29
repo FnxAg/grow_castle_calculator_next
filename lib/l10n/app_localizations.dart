@@ -2537,6 +2537,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'CD 计算器'**
   String get toolCdCalculator;
+
+  /// No description provided for @upgradeCost.
+  ///
+  /// In zh, this message translates to:
+  /// **'升级花费'**
+  String get upgradeCost;
+
+  /// No description provided for @upgradeCostHeroCommanderTower.
+  ///
+  /// In zh, this message translates to:
+  /// **'英雄 / 领军 / 门前塔'**
+  String get upgradeCostHeroCommanderTower;
+
+  /// No description provided for @upgradeCostFromLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'前一个等级'**
+  String get upgradeCostFromLevel;
+
+  /// No description provided for @upgradeCostToLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'后一个等级'**
+  String get upgradeCostToLevel;
+
+  /// No description provided for @upgradeCostInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'请输入有效等级'**
+  String get upgradeCostInvalid;
 }
 
 class _AppLocalizationsDelegate

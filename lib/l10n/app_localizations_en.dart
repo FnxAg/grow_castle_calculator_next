@@ -1437,4 +1437,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toolCdCalculator => 'CD Calculator';
+
+  @override
+  String get upgradeCost => 'Upgrade Cost';
+
+  @override
+  String get upgradeCostHeroCommanderTower => 'Hero / Commander / Tower';
+
+  @override
+  String get upgradeCostFromLevel => 'Previous level';
+
+  @override
+  String get upgradeCostToLevel => 'Next level';
+
+  @override
+  String get upgradeCostInvalid => 'Enter valid levels';
 }

@@ -413,5 +413,10 @@
   "labelSeasonRankReward": "賽季排名獎勵（紅水晶）",
   "labelGuildRankReward": "公會排名獎勵（寶箱）",
   "labelHellModeRankReward": "無盡排名獎勵（紅水晶）",
-  "toolCdCalculator": "CD 計算器"
+  "toolCdCalculator": "CD 計算器",
+  "upgradeCost": "升級花費",
+  "upgradeCostHeroCommanderTower": "英雄 / 領軍 / 門前塔",
+  "upgradeCostFromLevel": "前一個等級",
+  "upgradeCostToLevel": "後一個等級",
+  "upgradeCostInvalid": "請輸入有效等級"
 }

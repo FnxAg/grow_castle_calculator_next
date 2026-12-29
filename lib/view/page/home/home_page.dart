@@ -520,6 +520,12 @@ class _HomePageState extends ConsumerState<HomePage>
         onTap: () => context.openBuildCalc(),
       ),
       CardTile(
+        leading: const Icon(Icons.upgrade),
+        title: Text(l10n.upgradeCost),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.openUpgradeCost(),
+      ),
+      CardTile(
         leading: const Icon(Icons.bolt),
         title: Text(l10n.tabWaveStatus),
         subtitle: Text(

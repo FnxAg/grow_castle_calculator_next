@@ -5,6 +5,7 @@ import 'package:grow_castle_calculator_next/view/page/tool_rank/models.dart';
 abstract final class RouteSegments {
   // 功能
   static const buildCalc = 'build-calc';
+  static const upgradeCost = 'upgrade-cost';
   static const waveStatus = 'wave-status';
   static const bonusGold = 'bonus-gold';
   static const income = 'income';
@@ -52,6 +53,7 @@ abstract final class AppRoutes {
 
   // 功能（挂在首页分支下）
   static const buildCalc = '$home/${RouteSegments.buildCalc}';
+  static const upgradeCost = '$home/${RouteSegments.upgradeCost}';
   static const waveStatus = '$home/${RouteSegments.waveStatus}';
   static const bonusGold = '$home/${RouteSegments.bonusGold}';
   static const income = '$home/${RouteSegments.income}';

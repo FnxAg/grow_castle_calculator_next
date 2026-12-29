@@ -869,5 +869,10 @@
   "labelSeasonRankReward": "赛季排名奖励（红水晶）",
   "labelGuildRankReward": "公会排名奖励（宝箱）",
   "labelHellModeRankReward": "无尽排名奖励（红水晶）",
-  "toolCdCalculator": "CD 计算器"
+  "toolCdCalculator": "CD 计算器",
+  "upgradeCost": "升级花费",
+  "upgradeCostHeroCommanderTower": "英雄 / 领军 / 门前塔",
+  "upgradeCostFromLevel": "前一个等级",
+  "upgradeCostToLevel": "后一个等级",
+  "upgradeCostInvalid": "请输入有效等级"
 }

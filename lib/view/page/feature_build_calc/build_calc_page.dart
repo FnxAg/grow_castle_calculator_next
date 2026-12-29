@@ -4,7 +4,7 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
-import 'package:grow_castle_calculator_next/view/page/function_build_calc/widget/formation_listtile.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_build_calc/widget/formation_listtile.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
