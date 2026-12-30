@@ -4,8 +4,8 @@ publish_to: 'none'
 version: 1.9.0+1
 
 environment:
-  sdk: ">=3.14.0"
-  flutter: ">=3.50.0"
+  sdk: ">=3.14.4"
+  flutter: ">=3.50.4"
 
 dependencies:
   flutter:
