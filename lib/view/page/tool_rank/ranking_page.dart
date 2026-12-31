@@ -11,7 +11,6 @@ import 'package:grow_castle_calculator_next/icon/box.dart';
 import 'package:grow_castle_calculator_next/icon/crystal.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
-import 'package:grow_castle_calculator_next/utils/date.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
@@ -238,7 +237,10 @@ class _RankingPageState extends ConsumerState<RankingPage> {
             Text(rankingKindLabel(l10n, widget.kind)),
             AppBarInfo(
               children: [
-                if (date != null) AppBarItem.text(formatHistoryDate(date)),
+                if (date != null)
+                  AppBarItem.text(
+                    MaterialLocalizations.of(context).formatMediumDate(date),
+                  ),
               ],
             ),
           ],

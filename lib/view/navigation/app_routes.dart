@@ -1,4 +1,3 @@
-import 'package:grow_castle_calculator_next/utils/date.dart';
 import 'package:grow_castle_calculator_next/view/page/tool_rank/models.dart';
 
 /// 路由树的相对路径段：app_router 与完整路径共用同一份定义
@@ -94,8 +93,12 @@ abstract final class AppRoutes {
   static const backup = '$settings/${RouteSegments.backup}';
   static const about = '$settings/${RouteSegments.about}';
 
-  static String _withDate(String path, DateTime? date) =>
-      date == null ? path : '$path?date=${formatHistoryDate(date)}';
+  static String _withDate(String path, DateTime? date) => date == null
+      ? path
+      : '$path?date=${(DateTime date) {
+          String two(int v) => v.toString().padLeft(2, '0');
+          return '${date.year}-${two(date.month)}-${two(date.day)}';
+        }(date)}';
 
   static DateTime? parseDate(String? raw) =>
       raw == null ? null : DateTime.tryParse(raw);

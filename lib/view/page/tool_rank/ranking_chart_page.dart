@@ -6,7 +6,6 @@ import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/service/api.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
-import 'package:grow_castle_calculator_next/utils/date.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/page/tool_rank/models.dart';
 import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
@@ -60,7 +59,10 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(trendLabel),
-            if (date != null) AppBarItem.text(formatHistoryDate(date)),
+            if (date != null)
+              AppBarItem.text(
+                MaterialLocalizations.of(context).formatMediumDate(date),
+              ),
           ],
         ),
       ),
@@ -80,14 +82,11 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
         ),
       );
     }
-    final rows =
-        result is SeasonQueryResult<RankInfo>
-            ? result.items
-                  .map(
-                    (e) => RankRow(rank: e.rank, name: e.name, score: e.score),
-                  )
-                  .toList()
-            : const <RankRow>[];
+    final rows = result is SeasonQueryResult<RankInfo>
+        ? result.items
+              .map((e) => RankRow(rank: e.rank, name: e.name, score: e.score))
+              .toList()
+        : const <RankRow>[];
     if (rows.isEmpty) {
       return Center(child: Text(AppLocalizations.of(context).emptyData));
     }

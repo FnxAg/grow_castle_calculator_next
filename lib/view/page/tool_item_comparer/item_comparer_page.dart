@@ -6,7 +6,6 @@ import 'package:grow_castle_calculator_next/core/src/item/item_lines.dart';
 import 'package:grow_castle_calculator_next/data/res/store.dart';
 import 'package:grow_castle_calculator_next/data/store/item_comparer_store.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
-import 'package:grow_castle_calculator_next/utils/divider.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
@@ -696,10 +695,10 @@ class _ItemComparerPageState extends State<ItemComparerPage> {
             PopupMenuItem(
               value: 'swap:$i',
               child: Text(
-                dividerText([
+                [
                   l10n.tooltipSwapItem,
                   l10n.labelItemNumber(i + 1),
-                ]),
+                ].join(' - '),
               ),
             ),
           if (equips.length > 1)

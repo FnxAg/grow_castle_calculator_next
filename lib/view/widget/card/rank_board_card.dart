@@ -393,9 +393,9 @@ class _SeasonProgressRingState extends State<_SeasonProgressRing> {
                     minHeight: 8.0,
                   ),
                 ),
-                _detailRow(l10n.labelStart, _fmt(start), scheme),
+                _detailRow(l10n.labelStart, _fmt(context, start), scheme),
               ],
-              _detailRow(l10n.labelEnd, _fmt(end), scheme),
+              _detailRow(l10n.labelEnd, _fmt(context, end), scheme),
               _detailRow(
                 l10n.labelRemaining,
                 PlayerApiService.formatSeasonRemaining(end, now) ??
@@ -429,9 +429,6 @@ class _SeasonProgressRingState extends State<_SeasonProgressRing> {
     );
   }
 
-  static String _fmt(DateTime t) {
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${t.year}-${two(t.month)}-${two(t.day)} '
-        '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
-  }
+  static String _fmt(BuildContext context, DateTime date) =>
+      MaterialLocalizations.of(context).formatMediumDate(date);
 }

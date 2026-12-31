@@ -12,7 +12,6 @@ import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/ranking/ranking_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
-import 'package:grow_castle_calculator_next/utils/date.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
 import 'package:grow_castle_calculator_next/view/page/guild/guild_member_morph.dart';
@@ -118,7 +117,9 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     final date = _historyDate;
     unawaited(
       ref
-          .read(guildDetailProvider(GuildDetailQuery(guild, date: date)).notifier)
+          .read(
+            guildDetailProvider(GuildDetailQuery(guild, date: date)).notifier,
+          )
           .refreshIfStale(),
     );
     for (final kind in const [
@@ -173,15 +174,12 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     await Future.wait([
       for (final m in members)
         if (force || _lastOnlineAttempted.add(m.name.toLowerCase()))
-          LastOnlineCache.fetch(m.name, force: force).then<void>(
-            (value) {
-              if (!mounted || _historyDate != null) return;
-              if (value == null) return;
-              _lastOnlineInfoByLower[m.name.toLowerCase()] = value;
-              setState(() {});
-            },
-            onError: (_, _) {},
-          ),
+          LastOnlineCache.fetch(m.name, force: force).then<void>((value) {
+            if (!mounted || _historyDate != null) return;
+            if (value == null) return;
+            _lastOnlineInfoByLower[m.name.toLowerCase()] = value;
+            setState(() {});
+          }, onError: (_, _) {}),
     ]);
   }
 
@@ -219,23 +217,20 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         ref.read(detailProvider.notifier).refresh(),
         ref
             .read(
-              rankingListProvider(
-                RankingQuery(RankingKind.guild, date: date),
-              ).notifier,
+              rankingListProvider(RankingQuery(RankingKind.guild, date: date))
+                  .notifier,
             )
             .refresh(),
         ref
             .read(
-              rankingListProvider(
-                RankingQuery(RankingKind.player, date: date),
-              ).notifier,
+              rankingListProvider(RankingQuery(RankingKind.player, date: date))
+                  .notifier,
             )
             .refresh(),
         ref
             .read(
-              rankingListProvider(
-                RankingQuery(RankingKind.hell, date: date),
-              ).notifier,
+              rankingListProvider(RankingQuery(RankingKind.hell, date: date))
+                  .notifier,
             )
             .refresh(),
       ]);
@@ -296,9 +291,12 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     }
     final waitingInitial =
         guildName.isNotEmpty &&
-        [detailAsync, guildRankAsync, playerRankAsync, hellRankAsync].any(
-          (a) => a != null && a.isLoading && a.value == null,
-        );
+        [
+          detailAsync,
+          guildRankAsync,
+          playerRankAsync,
+          hellRankAsync,
+        ].any((a) => a != null && a.isLoading && a.value == null);
     final detail = detailAsync?.value;
     final error = detail is QueryError
         ? _errorMessage(l10n, guildName, detail)
@@ -312,9 +310,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     );
 
     if (date == null && derived.members.isNotEmpty) {
-      final key = derived.members
-          .map((m) => m.name.toLowerCase())
-          .join('|');
+      final key = derived.members.map((m) => m.name.toLowerCase()).join('|');
       if (key != _lastMembersKey) {
         _lastMembersKey = key;
         _syncLastOnlineSnapshot(derived.members);
@@ -349,7 +345,10 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(guildName),
-          if (date != null) AppBarItem.text(formatHistoryDate(date)),
+          if (date != null)
+            AppBarItem.text(
+              MaterialLocalizations.of(context).formatMediumDate(date),
+            ),
         ],
       );
     } else {
@@ -363,7 +362,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
               AppBarItem.currentUserGuild(),
               if (date != null)
                 Text(
-                  formatHistoryDate(date),
+                  MaterialLocalizations.of(context).formatMediumDate(date),
                   style: const TextStyle(fontSize: 12.0),
                 ),
             ],
@@ -563,7 +562,8 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     final lower = member.name.toLowerCase();
     final isSelf = lower == currentUser.toLowerCase();
     final info = _lastOnlineInfoByLower[lower];
-    final seasonScore = info?.seasonalScore ?? derived.seasonScoreByLower[lower];
+    final seasonScore =
+        info?.seasonalScore ?? derived.seasonScoreByLower[lower];
     final lastOnline = info?.lastOnline ?? '';
     final seasonRank = derived.playerRankByName[lower];
     final hellRank = derived.hellRankByName[lower];
@@ -589,10 +589,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   /// 公会排名卡
   Widget _buildRankBoard(_GuildDerived derived) {
     final l10n = AppLocalizations.of(context);
-    final totalScore = derived.members.fold<int>(
-      0,
-      (sum, m) => sum + m.score,
-    );
+    final totalScore = derived.members.fold<int>(0, (sum, m) => sum + m.score);
     final String guild = widget.guildName ?? ref.read(currentUserGuildProvider);
     final guildRank = derived.guildRank;
     return RankBoardCard(

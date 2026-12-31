@@ -4,7 +4,6 @@ import 'package:grow_castle_calculator_next/data/res/store.dart';
 import 'package:grow_castle_calculator_next/data/store/game_track.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
-import 'package:grow_castle_calculator_next/utils/divider.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:grow_castle_calculator_next/view/navigation/app_navigator.dart';
@@ -197,7 +196,8 @@ class _TrackCard extends StatelessWidget {
       ),
       PillChip(
         leading: const Icon(Icons.star),
-        text: '${record.gp.format(fractionDigits: 3)} / ${record.gpCN.format(fractionDigits: 3)}',
+        text:
+            '${record.gp.format(fractionDigits: 3)} / ${record.gpCN.format(fractionDigits: 3)}',
         textStyle: textStyle,
       ),
     ];
@@ -211,7 +211,7 @@ class _TrackCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    _formatDate(record.recordedAt),
+                    _formatDate(context, record.recordedAt),
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
@@ -271,11 +271,11 @@ class _TrackDelta extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Center(
         child: Text(
-          dividerText([
+          [
             _formatDuration(duration),
             '+${waveDelta.format()}',
             waveSpeed.format(fractionDigits: 2),
-          ]),
+          ].join(' / '),
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ),
@@ -283,10 +283,9 @@ class _TrackDelta extends StatelessWidget {
   }
 }
 
-String _formatDate(DateTime value) {
-  String two(int number) => number.toString().padLeft(2, '0');
-  return '${value.year}-${two(value.month)}-${two(value.day)} '
-      '${two(value.hour)}:${two(value.minute)}:${two(value.second)}';
+String _formatDate(BuildContext context, DateTime date) {
+  return '${MaterialLocalizations.of(context).formatFullDate(date)} '
+      '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date), alwaysUse24HourFormat: true)}';
 }
 
 String _formatDuration(Duration value) {
