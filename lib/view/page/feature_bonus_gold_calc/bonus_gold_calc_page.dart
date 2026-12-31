@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
@@ -6,10 +5,11 @@ import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
+import 'package:grow_castle_calculator_next/view/page/feature_bonus_gold_calc/widget/income_listtile.dart';
 import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
-import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
+import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:measure_size/measure_size.dart';
 
@@ -17,7 +17,7 @@ import 'package:measure_size/measure_size.dart';
 double _sampleRate(num income, double safeCost) =>
     safeCost > 0 ? (income - safeCost) / safeCost * 100 : 0.0;
 
-enum Action { overwrite, reset, edit, remove }
+enum _PageAction { overwrite, reset }
 
 /// 收入百分比计算页
 class BonusGoldCalcPage extends ConsumerStatefulWidget {
@@ -69,83 +69,15 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
     setState(() => _incomes[index] = gold);
   }
 
-  void _showIncomeDialog([int? index]) {
-    final l10n = AppLocalizations.of(context);
+  Future<void> _showIncomeDialog({int? index}) async {
     final initialIncome = index == null ? null : _incomes[index];
-    final controller = TextEditingController(
-      text: initialIncome?.toString() ?? '',
-    );
-    showDialog<void>(
+    await showIncomeEditorSheet(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (_, setDialogState) {
-          void submit() {
-            final gold = int.tryParse(controller.text);
-            if (gold != null) {
-              if (index == null) {
-                _addIncome(gold);
-              } else {
-                _editIncome(index, gold);
-              }
-            }
-            Navigator.of(dialogContext).pop();
-          }
-
-          return AlertDialog(
-            title: Text(
-              initialIncome == null
-                  ? l10n.dialogInputWaveIncome
-                  : l10n.actionEdit,
-            ),
-            content: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Expanded(
-                  child: CardField(
-                    title: l10n.labelIncome,
-                    controller: controller,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    helperText:
-                        int.tryParse(controller.text.trim())?.format() ?? '-',
-                    suffixIcon: TextButton(
-                      onPressed: () => setDialogState(
-                        () => controller.text = '${controller.text}000',
-                      ),
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(36, 18),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text('+000'),
-                    ),
-                    onChanged: (_) => setDialogState(() {}),
-                    autofocus: true,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l10n.actionCancel),
-              ),
-              TextButton(
-                onPressed: controller.text.trim().isEmpty
-                    ? null
-                    : initialIncome != null &&
-                          initialIncome.toString() == controller.text
-                    ? null
-                    : submit,
-                child: Text(
-                  initialIncome == null ? l10n.actionAdd : l10n.actionSave,
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    ).whenComplete(controller.dispose);
+      initialIncome: initialIncome,
+      onSave: (gold) =>
+          index == null ? _addIncome(gold) : _editIncome(index, gold),
+      onRemove: index == null ? null : () => _removeIncome(index),
+    );
   }
 
   void _overwrite(double percent) {
@@ -157,7 +89,9 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
         title: Text(l10n.actionOverwriteCurrentUserData),
         content: Text(
           l10n.dialogApplyGabBonusContent(
-            ref.read(currentUserProvider.select((u) => u.gabBonus)).format(fractionDigits: 2),
+            ref
+                .read(currentUserProvider.select((u) => u.gabBonus))
+                .format(fractionDigits: 2),
             filled.format(fractionDigits: 2),
           ),
         ),
@@ -197,23 +131,23 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
               _incomes.length;
     final percent = _incomes.isEmpty ? 0.0 : _sampleRate(avgIncome, safeCost);
 
-    final Widget popupMenuButton = PopupMenuButton<Action>(
+    final Widget popupMenuButton = PopupMenuButton<_PageAction>(
       requestFocus: isDesktopPlatform(),
       itemBuilder: (context) => [
         PopupMenuItem(
-          value: Action.overwrite,
+          value: _PageAction.overwrite,
           child: Text(l10n.actionOverwriteCurrentUserData),
         ),
         PopupMenuItem(
-          value: Action.reset,
+          value: _PageAction.reset,
           child: Text(l10n.actionReset, style: TextStyle(color: Colors.red)),
         ),
       ],
       onSelected: (action) {
         switch (action) {
-          case Action.overwrite:
+          case _PageAction.overwrite:
             _overwrite(percent);
-          case Action.reset:
+          case _PageAction.reset:
             showDialog<void>(
               context: context,
               builder: (dialogContext) => AlertDialog(
@@ -234,9 +168,6 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
                 ],
               ),
             );
-          case Action.edit:
-          case Action.remove:
-            break;
         }
       },
     );
@@ -246,22 +177,12 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
       itemCount: _incomes.length,
       itemBuilder: (context, index) {
         final income = _incomes[index];
-        return _IncomeTile(
+        return IncomeTile(
+          key: ValueKey(index),
           index: index,
           income: income,
           rate: _sampleRate(income, safeCost),
-          // gph: income / safeCost * 456,
-          onAction: (action) {
-            switch (action) {
-              case Action.edit:
-                _showIncomeDialog(index);
-              case Action.remove:
-                _removeIncome(index);
-              case Action.overwrite:
-              case Action.reset:
-                break;
-            }
-          },
+          onTap: () => _showIncomeDialog(index: index),
         );
       },
     );
@@ -318,9 +239,7 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
                       children: [
                         Tooltip(
                           message: l10n.labelGabCost,
-                          child: PillChip(
-                            text: context.formatCompact(gabCost),
-                          ),
+                          child: PillChip(text: context.formatCompact(gabCost)),
                         ),
                         Tooltip(
                           message: l10n.labelAverageIncome,
@@ -367,6 +286,14 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
                               '${percent.format(fractionDigits: 2)}%',
                             ),
                           ),
+                          SummaryRow(
+                            title: Text('GPW'),
+                            trailing: SummaryRow.text(
+                              ((percent / 100 + 1) * 456).format(
+                                fractionDigits: 2,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                       noticeType: NoticeType.content,
@@ -377,105 +304,6 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 单条收入样本行
-class _IncomeTile extends StatelessWidget {
-  const _IncomeTile({
-    required this.index,
-    required this.income,
-    required this.rate,
-    // required this.gph,
-    required this.onAction,
-  });
-
-  final int index;
-  final int income;
-  final double rate;
-  // final double gph;
-  final ValueChanged<Action> onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return CardTile(
-      leading: CircleAvatar(
-        radius: 12.0,
-        backgroundColor: scheme.primaryContainer,
-        child: Text(
-          '${index + 1}',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 12.0,
-            color: scheme.onPrimaryContainer,
-          ),
-        ),
-      ),
-      title: Text(
-        income.format(),
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 16.0,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Wrap(
-            spacing: 2.0,
-            children: [
-              PillChip(text: '${rate.format(fractionDigits: 2)}%'),
-              PillChip(
-                text: ((rate / 100 + 1) * 456).format(fractionDigits: 2),
-              ),
-            ],
-          ),
-          PopupMenuButton<Action>(
-            requestFocus: isDesktopPlatform(),
-            tooltip: l10n.actionEdit,
-            itemBuilder: (context) => [
-              PopupMenuItem(value: Action.edit, child: Text(l10n.actionEdit)),
-              PopupMenuItem(
-                value: Action.remove,
-                child: Text(
-                  l10n.actionRemove,
-                  style: TextStyle(color: Colors.red),
-                ),
-              ),
-            ],
-            onSelected: (action) {
-              if (action == Action.remove) {
-                showDialog<void>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: Text(l10n.actionRemove),
-                    content: Text(l10n.dialogRemove),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(),
-                        child: Text(l10n.actionCancel),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.of(dialogContext).pop();
-                          onAction(Action.remove);
-                        },
-                        child: Text(l10n.actionConfirm),
-                      ),
-                    ],
-                  ),
-                );
-              } else {
-                onAction(action);
-              }
-            },
-          ),
-        ],
       ),
     );
   }

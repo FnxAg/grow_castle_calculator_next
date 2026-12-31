@@ -10,7 +10,7 @@ import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 编辑面板的关闭动作
-enum _FormationEditAction { delete }
+enum _FormationEditAction { remove }
 
 /// 阵容页卡片行：点击打开编辑面板
 class FormationCardTile extends ConsumerStatefulWidget {
@@ -57,7 +57,7 @@ class _FormationCardTileState extends ConsumerState<FormationCardTile> {
       ),
     );
     if (!mounted) return;
-    if (action == _FormationEditAction.delete) widget.onRemove(widget.id);
+    if (action == _FormationEditAction.remove) widget.onRemove(widget.id);
   }
 
   @override
@@ -238,7 +238,7 @@ class _FormationEditSheet extends ConsumerWidget {
                 focusNode: numberFocusNode,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                trailing: TextButton(
+                trailing: FilledButton.tonal(
                   onPressed: () =>
                       numberController.text = '${numberController.text}000',
                   child: const Text('+000'),
@@ -277,7 +277,7 @@ class _FormationEditSheet extends ConsumerWidget {
                       ),
                     );
                     if (confirmed == true && context.mounted) {
-                      Navigator.of(context).pop(_FormationEditAction.delete);
+                      Navigator.of(context).pop(_FormationEditAction.remove);
                     }
                   },
                 ),

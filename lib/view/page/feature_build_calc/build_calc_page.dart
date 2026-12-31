@@ -7,6 +7,7 @@ import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/page/feature_build_calc/widget/formation_listtile.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grow_castle_calculator_next/view/page/public/widget/button_wave_limit.dart';
 import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
@@ -125,8 +126,10 @@ class _FormationCalcPageState extends ConsumerState<BuildCalcPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cardIds = ref.watch(currentUserCardIdsProvider);
+    final userWave = ref.watch(currentUserWaveProvider);
 
     final List<Widget> appBarActions = <Widget>[
+      if (userWave < 100000) const ButtonWaveLimit(),
       IconButton(
         icon: const Icon(Icons.add),
         tooltip: l10n.tooltipAddEntry,
@@ -330,7 +333,7 @@ class _NewCardSheetState extends State<_NewCardSheet> {
                 focusNode: _levelFocusNode,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                trailing: TextButton(
+                trailing: FilledButton.tonal(
                   onPressed: () =>
                       _levelController.text = '${_levelController.text}000',
                   child: const Text('+000'),

@@ -282,7 +282,7 @@
   "labelTopCount": "前 {count}",
   "snackRefreshFailed": "重新整理失敗：{reason}",
   "dialogRankMilestones": "{kind}名次",
-  "tooltipVScoreTrend": "折線圖",
+  "tooltipScoreTrend": "折線圖",
   "tooltipViewMilestoneRanks": "里程碑名次",
   "tooltipHistoryData": "查詢歷史資料",
   "tooltipBackToCurrentSeason": "返回目前賽季",
@@ -342,8 +342,9 @@
   "dialogItemCompareHelpNoteLabel": "\n\n註：",
   "dialogItemCompareHelpNoteDesc": "寶珠、寶物等詞條也可用於計算，但需要注意詞條類型。",
   "hintValue": "數值",
-  "labelSlotNumber": "裝備 {index}",
+  "labelSlotNumber": "裝備欄 {index}",
   "labelItemNumber": "第 {index} 件",
+  "labelLineNumber": "詞條 {index}",
   "actionAddItem": "新增裝備",
   "tooltipDeleteItem": "刪除裝備",
   "tooltipSwapItem": "與另一側裝備對調",
@@ -415,5 +416,6 @@
   "upgradeCostHeroLeaderTower": "英雄 / 領軍 / 門前塔",
   "upgradeCostFromLevel": "前一個等級",
   "upgradeCostToLevel": "後一個等級",
-  "upgradeCostTransferTitle": "經濟轉移"
+  "upgradeCostTransferTitle": "經濟轉移",
+  "dialogWaveLimit": "總波數過低，該功能可能不適用"
 }

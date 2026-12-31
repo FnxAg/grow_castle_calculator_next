@@ -248,7 +248,7 @@ class _CdCalculatorPageState extends State<CdCalculatorPage> {
       CheckboxCardTile(
         value: _maxSkill,
         onChanged: (value) => setState(() => _maxSkill = value ?? false),
-        title: const Text('满级'),
+        title: const Text('满级等级'),
         subtitle: Text('${(-maxCdwSkill * cdPerSkill * 100).format()}%'),
       ),
       CheckboxCardTile(
@@ -260,7 +260,7 @@ class _CdCalculatorPageState extends State<CdCalculatorPage> {
       CheckboxCardTile(
         value: _maxGuildSkill,
         onChanged: (value) => setState(() => _maxGuildSkill = value ?? false),
-        title: const Text('公会'),
+        title: const Text('满级公会'),
         subtitle: Text('${(-cdFromGuild * 100).format()}%'),
       ),
     ];

@@ -1201,6 +1201,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String labelLineNumber(int index) {
+    return 'Line $index';
+  }
+
+  @override
   String get actionAddItem => 'Add item';
 
   @override
@@ -1444,4 +1449,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get upgradeCostTransferTitle => 'Gold transfer';
+
+  @override
+  String get dialogWaveLimit =>
+      'Total wave is too low; this feature may not be applicable';
 }

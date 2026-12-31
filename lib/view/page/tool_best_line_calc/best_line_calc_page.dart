@@ -1,7 +1,6 @@
 import 'package:grow_castle_calculator_next/core/calc/item_dps.dart';
 import 'package:grow_castle_calculator_next/core/src/item/item_lines.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
-import 'package:grow_castle_calculator_next/utils/divider.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/widget/animated_widget/animated_text_switcher.dart';
 import 'package:grow_castle_calculator_next/view/widget/section_header.dart';
@@ -176,7 +175,7 @@ class _BestLineCalcPageState extends State<BestLineCalcPage> {
       if (critDmg > 0) '${presetLines[2].$1} ×$critDmg',
       if (atkSpeed > 0) '${presetLines[3].$1} ×$atkSpeed',
     ];
-    return tokens.isEmpty ? l10n.labelNoDamageLines : tokens.join(divider);
+    return tokens.isEmpty ? l10n.labelNoDamageLines : tokens.join(' / ');
   }
 
   @override

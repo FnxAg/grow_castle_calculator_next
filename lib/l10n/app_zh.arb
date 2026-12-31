@@ -727,7 +727,7 @@
   "dialogItemCompareHelpNoteLabel": "\n\n注：",
   "dialogItemCompareHelpNoteDesc": "宝珠、宝物等词条也可用于计算，但需要注意词条类型。",
   "hintValue": "数值",
-  "labelSlotNumber": "装备 {index}",
+  "labelSlotNumber": "装备栏 {index}",
   "@labelSlotNumber": {
     "placeholders": {
       "index": {
@@ -737,6 +737,14 @@
   },
   "labelItemNumber": "第 {index} 件",
   "@labelItemNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "labelLineNumber": "词条 {index}",
+  "@labelLineNumber": {
     "placeholders": {
       "index": {
         "type": "int"
@@ -859,5 +867,6 @@
   "upgradeCostHeroLeaderTower": "英雄 / 领军 / 门前塔",
   "upgradeCostFromLevel": "前一个等级",
   "upgradeCostToLevel": "后一个等级",
-  "upgradeCostTransferTitle": "经济转移"
+  "upgradeCostTransferTitle": "经济转移",
+  "dialogWaveLimit": "总波数过低，该功能可能不适用"
 }

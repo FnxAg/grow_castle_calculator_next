@@ -872,7 +872,7 @@ class _EquipEditPageState extends State<_EquipEditPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader('Line ${index + 1}'),
+        SectionHeader(l10n.labelLineNumber(index + 1)),
         ExpansionCardTile(
           key: PageStorageKey('item_line_$index'),
           controller: _expansionController[index],

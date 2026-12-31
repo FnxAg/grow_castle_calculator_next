@@ -1,5 +1,6 @@
 library;
 
+// ignore: always_use_package_imports
 import 'wave_speed.dart';
 
 const baseColonyGold = 1377406;

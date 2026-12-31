@@ -2112,7 +2112,7 @@ abstract class AppLocalizations {
   /// No description provided for @labelSlotNumber.
   ///
   /// In zh, this message translates to:
-  /// **'装备 {index}'**
+  /// **'装备栏 {index}'**
   String labelSlotNumber(int index);
 
   /// No description provided for @labelItemNumber.
@@ -2120,6 +2120,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'第 {index} 件'**
   String labelItemNumber(int index);
+
+  /// No description provided for @labelLineNumber.
+  ///
+  /// In zh, this message translates to:
+  /// **'词条 {index}'**
+  String labelLineNumber(int index);
 
   /// No description provided for @actionAddItem.
   ///
@@ -2552,6 +2558,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'经济转移'**
   String get upgradeCostTransferTitle;
+
+  /// No description provided for @dialogWaveLimit.
+  ///
+  /// In zh, this message translates to:
+  /// **'总波数过低，该功能可能不适用'**
+  String get dialogWaveLimit;
 }
 
 class _AppLocalizationsDelegate

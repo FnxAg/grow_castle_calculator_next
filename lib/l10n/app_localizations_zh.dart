@@ -1148,12 +1148,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String labelSlotNumber(int index) {
-    return '装备 $index';
+    return '装备栏 $index';
   }
 
   @override
   String labelItemNumber(int index) {
     return '第 $index 件';
+  }
+
+  @override
+  String labelLineNumber(int index) {
+    return '词条 $index';
   }
 
   @override
@@ -1385,6 +1390,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get upgradeCostTransferTitle => '经济转移';
+
+  @override
+  String get dialogWaveLimit => '总波数过低，该功能可能不适用';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2331,6 +2339,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
+  String get tooltipScoreTrend => '折線圖';
+
+  @override
   String get tooltipViewMilestoneRanks => '里程碑名次';
 
   @override
@@ -2527,12 +2538,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String labelSlotNumber(int index) {
-    return '裝備 $index';
+    return '裝備欄 $index';
   }
 
   @override
   String labelItemNumber(int index) {
     return '第 $index 件';
+  }
+
+  @override
+  String labelLineNumber(int index) {
+    return '詞條 $index';
   }
 
   @override
@@ -2764,4 +2780,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get upgradeCostTransferTitle => '經濟轉移';
+
+  @override
+  String get dialogWaveLimit => '總波數過低，該功能可能不適用';
 }

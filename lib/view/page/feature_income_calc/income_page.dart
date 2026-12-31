@@ -7,6 +7,7 @@ import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
 import 'package:grow_castle_calculator_next/utils/ui.dart';
 import 'package:grow_castle_calculator_next/view/extension/context_l10n.dart';
+import 'package:grow_castle_calculator_next/view/page/public/widget/button_wave_limit.dart';
 import 'package:grow_castle_calculator_next/view/responsive/breakpoints.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_info.dart';
 import 'package:grow_castle_calculator_next/view/widget/app_bar/app_bar_item.dart';
@@ -69,8 +70,7 @@ class IncomePage extends ConsumerStatefulWidget {
 
 class _IncomePageState extends ConsumerState<IncomePage> {
   late final Map<_IncomeField, TextEditingController> _controllers = {
-    for (final field in _IncomeField.values)
-      field: TextEditingController(),
+    for (final field in _IncomeField.values) field: TextEditingController(),
   };
   late final Map<_IncomeField, FocusNode> _focusNodes;
   final Map<_IncomeField, String?> _errors = {};
@@ -205,13 +205,9 @@ class _IncomePageState extends ConsumerState<IncomePage> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: _field(_IncomeField.gabBonus, l10n, user),
-            ),
+            Expanded(child: _field(_IncomeField.gabBonus, l10n, user)),
             const Text('/'),
-            Expanded(
-              child: _field(_IncomeField.gpw, l10n, user),
-            ),
+            Expanded(child: _field(_IncomeField.gpw, l10n, user)),
           ],
         ),
         SectionHeader(
@@ -227,12 +223,14 @@ class _IncomePageState extends ConsumerState<IncomePage> {
         SwitchCardTile(
           title: Text(l10n.itemIronWheel),
           value: ref.watch(currentUserProvider.select((u) => u.equipWheel)),
-          onChanged: (value) => ref.read(usersProvider.notifier).update(equipWheel: value),
+          onChanged: (value) =>
+              ref.read(usersProvider.notifier).update(equipWheel: value),
         ),
         SwitchCardTile(
           title: Text(l10n.itemWhip),
           value: ref.watch(currentUserProvider.select((u) => u.equipWhip)),
-          onChanged: (value) => ref.read(usersProvider.notifier).update(equipWhip: value),
+          onChanged: (value) =>
+              ref.read(usersProvider.notifier).update(equipWhip: value),
         ),
         SectionHeader(
           l10n.tabIncomeOther,
@@ -244,12 +242,14 @@ class _IncomePageState extends ConsumerState<IncomePage> {
         SwitchCardTile(
           title: Text(l10n.labelSeasonColony),
           value: ref.watch(currentUserProvider.select((u) => u.seasonColony)),
-          onChanged: (value) => ref.read(usersProvider.notifier).update(seasonColony: value),
+          onChanged: (value) =>
+              ref.read(usersProvider.notifier).update(seasonColony: value),
         ),
         SwitchCardTile(
           title: Text(l10n.unitGoldTree),
           value: ref.watch(currentUserProvider.select((u) => u.goldenTree)),
-          onChanged: (value) => ref.read(usersProvider.notifier).update(goldenTree: value),
+          onChanged: (value) =>
+              ref.read(usersProvider.notifier).update(goldenTree: value),
         ),
         const SizedBox(height: 8),
         Center(
@@ -268,6 +268,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final wide = context.isWideContent;
+    final userWave = ref.watch(currentUserWaveProvider);
     ref.listen(currentUserProvider, (_, next) => _syncFromUser(next));
     ref.listen(userReloadSignalProvider, (previous, next) {
       if (previous?.username != next.username ||
@@ -282,6 +283,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
     );
 
     final appBarActions = [
+      if (userWave < 100000) const ButtonWaveLimit(),
       IconButton(
         icon: const Icon(Icons.info_outline),
         tooltip: l10n.tooltipInfo,

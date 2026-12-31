@@ -345,6 +345,7 @@
   "hintValue": "Value",
   "labelSlotNumber": "Slot {index}",
   "labelItemNumber": "Item {index}",
+  "labelLineNumber": "Line {index}",
   "actionAddItem": "Add item",
   "tooltipDeleteItem": "Delete item",
   "tooltipSwapItem": "Swap with the other side",
@@ -416,5 +417,6 @@
   "upgradeCostHeroLeaderTower": "Hero / Leader / Tower",
   "upgradeCostFromLevel": "Previous level",
   "upgradeCostToLevel": "Next level",
-  "upgradeCostTransferTitle": "Gold transfer"
+  "upgradeCostTransferTitle": "Gold transfer",
+  "dialogWaveLimit": "Total wave is too low; this feature may not be applicable"
 }
