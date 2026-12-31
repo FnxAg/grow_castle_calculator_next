@@ -22,6 +22,7 @@ getDailyIncomeBreakdown({
   required int icGoldSkill,
   required bool equipWheel,
   required bool equipWhip,
+  required double fabTime,
   required double gabTime,
   required double gabBonus,
   required double tabTime,
@@ -29,6 +30,7 @@ getDailyIncomeBreakdown({
   required bool goldenTree,
 }) {
   final w0 = wave;
+  final activeTime = fabTime + gabTime + tabTime;
   final f0 = gameSpeedMap[gameSpeed]! * chronoBonusMap[chronoBonus]!;
   final rwph = getRwph(
     gameSpeed: gameSpeed,
@@ -48,7 +50,7 @@ getDailyIncomeBreakdown({
       3600 /
       secondsPerWave /
       secondsPerCart;
-  final colonyGoldPerDay = goldPerCart * cartsPerHour * (tabTime + gabTime);
+  final colonyGoldPerDay = goldPerCart * cartsPerHour * activeTime;
 
   final gCost = gabCost(w0);
   final gabBenefitGoldPerWave = gCost * gabBonus * 0.01;
@@ -61,7 +63,7 @@ getDailyIncomeBreakdown({
 
   final goldenTreeGoldPerHour = 48 / 456 * gCost * 3600 / secondsPerWave / 2;
   final goldenTreeGoldPerDay = goldenTree
-      ? ((gabTime + tabTime) * goldenTreeGoldPerHour)
+      ? (activeTime * goldenTreeGoldPerHour)
       : 0.0;
 
   final seasonalColonyGoldPerHour = 16 * adGold(w0) / 24;
@@ -93,6 +95,7 @@ double getDailyIncome({
   required int icGold,
   required bool equipWheel,
   required bool equipWhip,
+  required double fabTime,
   required double gabTime,
   required double gabBonus,
   required double tabTime,
@@ -110,6 +113,7 @@ double getDailyIncome({
     icGoldSkill: icGold,
     equipWheel: equipWheel,
     equipWhip: equipWhip,
+    fabTime: fabTime,
     gabTime: gabTime,
     gabBonus: gabBonus,
     tabTime: tabTime,

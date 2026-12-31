@@ -457,6 +457,8 @@
   "labelChronoType": "闹钟类型",
   "itemHorn": "10%角",
   "itemGoldenHorn": "30%角",
+  "unitMilitaryBandF": "经验号角",
+  "unitOrcBand": "兽人号角",
   "labelDevilHornSkip": "恶魔号角跳波数",
   "labelAutoBattleType": "挂机类型",
   "snackTrackDeleted": "已删除轨迹记录",
@@ -558,7 +560,8 @@
   "itemIronWheel": "车轮",
   "itemWhip": "鞭子",
   "labelGabAverageBonus": "金挂平均收益",
-  "labelDailyGabTime": "每日金挂/破挂时间",
+  "labelDailyFabTime": "每日破挂时间",
+  "labelDailyGabTime": "每日金挂时间",
   "labelDailyTabTime": "每日时挂时间",
   "labelSeasonColony": "赛季殖民地",
   "unitGoldTree": "金币大树",
@@ -587,20 +590,6 @@
       }
     }
   },
-  "labelRankSummary": "前 {count} 名 · 最高 {max} · 最低 {min}",
-  "@labelRankSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "max": {
-        "type": "String"
-      },
-      "min": {
-        "type": "String"
-      }
-    }
-  },
   "snackRefreshFailed": "刷新失败：{reason}",
   "@snackRefreshFailed": {
     "placeholders": {
@@ -617,7 +606,7 @@
       }
     }
   },
-  "tooltipViewScoreTrend": "查看折线图",
+  "tooltipScoreTrend": "折线图",
   "tooltipViewMilestoneRanks": "里程碑名次",
   "tooltipHistoryData": "查询历史数据",
   "tooltipBackToCurrentSeason": "返回当前赛季",

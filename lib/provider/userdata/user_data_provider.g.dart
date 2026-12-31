@@ -96,7 +96,7 @@ final class UsersProvider extends $NotifierProvider<Users, UsersState> {
   }
 }
 
-String _$usersHash() => r'5f20d61078c5fa75a73100c79e3cecbe65dbdcf3';
+String _$usersHash() => r'039e0552553ae6f857dfb80ea80507c914d7348f';
 
 /// 用户数据状态容器
 

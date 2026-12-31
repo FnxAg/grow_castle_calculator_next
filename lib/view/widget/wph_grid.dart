@@ -137,13 +137,14 @@ class _WphCell extends StatelessWidget {
   }
 }
 
-final _maxTheoreticalWph = getWph(
+final _maxTheoreticalWph = getTabWph(
   devilHornSkip: DevilHornSkip.plus5,
-  waveStatus: WaveStatus.tab,
   gameSpeed: GameSpeed.x3,
   chronoBonus: ChronoBonus.blue,
   equipHorn: true,
   equipGoldenHorn: true,
+  equipMilitaryBandF: true,
+  equipOrcBand: true,
 );
 
 /// 从波速快照中推断被动档基准 WPH。

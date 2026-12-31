@@ -115,15 +115,6 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
         _selectedRange = selection.first;
       }),
     );
-    final summary = Text(
-      l10n.labelRankSummary(
-        visibleRows.length,
-        maxScore.format(),
-        minScore.format(),
-      ),
-      textAlign: TextAlign.center,
-      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-    );
     final chart = LineChart(_chartData(visibleRows, minScore, maxScore));
 
     return LayoutBuilder(
@@ -135,8 +126,6 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
               rangeSelector,
               const SizedBox(height: 20.0),
               SizedBox(height: 320.0, child: chart),
-              const SizedBox(height: 16.0),
-              summary,
             ],
           );
         }
@@ -148,8 +137,6 @@ class _RankingChartPageState extends ConsumerState<RankingChartPage> {
               rangeSelector,
               const SizedBox(height: 20.0),
               Expanded(child: chart),
-              const SizedBox(height: 16.0),
-              summary,
             ],
           ),
         );

@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:grow_castle_calculator_next/core/calc/gold_income.dart';
-import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_selectors.dart';
@@ -119,17 +118,16 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
         : _trendMinutesOptions[_selectedOptionIndex];
     final user = ref.watch(currentUserProvider);
     final startWave = user.wave;
-    final isFab = user.waveStatus == WaveStatus.fab;
-    final gabBonus = isFab
-        ? 0.0
-        : _customGabBonusSelected
-            ? double.tryParse(_customGabBonus) ?? 0
-            : user.gabBonus;
+    final gabBonus = _customGabBonusSelected
+        ? double.tryParse(_customGabBonus) ?? 0
+        : user.gabBonus;
+    final fabTime = user.fabTime;
     final gabTime = user.gabTime;
     final tabTime = user.tabTime;
+    final activeTime = fabTime + gabTime + tabTime;
     final wph = ref.watch(theoreticalWphProvider);
     final rwph = ref.watch(theoreticalRwphProvider);
-    final passedWave = afterTime / 60 * wph * (gabTime + tabTime) / 24;
+    final passedWave = afterTime / 60 * wph * activeTime / 24;
     final endWave = startWave + passedWave;
     final startWaveGabCost = gabCost(startWave);
     final endWaveGabCost = gabCost(endWave);
@@ -152,14 +150,11 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
         (afterTime / 60) *
         (tabTime / 24);
     final waveIncome = gabIncome + tabIncome;
-    final colonyIncome =
-        income.colony * (afterTime / 1440) * (gabTime + tabTime) / 24;
+    final colonyIncome = income.colony * (afterTime / 1440);
     final otherIncome =
         income.other *
         (1 + (endWave - startWave) / startWave) *
-        (afterTime / 1440) *
-        (gabTime + tabTime) /
-        24;
+        (afterTime / 1440);
     final totalIncome = colonyIncome + otherIncome + waveIncome;
     final projectedTotalGold = startWaveTotalGold + totalIncome;
     final endWaveTotalGold = projectedTotalGold < 0 ? 0.0 : projectedTotalGold;
@@ -213,26 +208,25 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
       children: [
         ChoiceChip(
           label: Text('${user.gabBonus.format(fractionDigits: 2)}%'),
-          selected: isFab || !_customGabBonusSelected,
+          selected: !_customGabBonusSelected,
           onSelected: (selected) {
-            if (isFab || !selected) return;
+            if (!selected) return;
             setState(() {
               _customGabBonusSelected = false;
               _syncCustomFieldAnimations();
             });
           },
         ),
-        if (!isFab)
-          ChoiceChip(
-            label: Text(l10n.incomeTrendCustom),
-            selected: _customGabBonusSelected,
-            onSelected: (selected) {
-              setState(() {
-                _customGabBonusSelected = selected;
-                _syncCustomFieldAnimations();
-              });
-            },
-          ),
+        ChoiceChip(
+          label: Text(l10n.incomeTrendCustom),
+          selected: _customGabBonusSelected,
+          onSelected: (selected) {
+            setState(() {
+              _customGabBonusSelected = selected;
+              _syncCustomFieldAnimations();
+            });
+          },
+        ),
       ],
     );
 
@@ -280,35 +274,34 @@ class _IncomeTrendPageState extends ConsumerState<IncomeTrendPage>
                   Column(
                     children: [
                       Center(child: gabBonusSelector),
-                      if (!isFab)
-                        SizeTransition(
-                          axis: Axis.vertical,
-                          alignment: Alignment.topCenter,
-                          sizeFactor: _gabBonusSizeAnimation,
-                          child: FadeTransition(
-                            opacity: _gabBonusOpacityAnimation,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: CardField(
-                                title: '${l10n.incomeTrendCustom} (%)',
-                                controller: _customGabBonusController,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      signed: true,
-                                      decimal: true,
-                                    ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'^-?\d*\.?\d*$'),
+                      SizeTransition(
+                        axis: Axis.vertical,
+                        alignment: Alignment.topCenter,
+                        sizeFactor: _gabBonusSizeAnimation,
+                        child: FadeTransition(
+                          opacity: _gabBonusOpacityAnimation,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: CardField(
+                              title: '${l10n.incomeTrendCustom} (%)',
+                              controller: _customGabBonusController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    signed: true,
+                                    decimal: true,
                                   ),
-                                ],
-                                onChanged: (value) {
-                                  setState(() => _customGabBonus = value);
-                                },
-                              ),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'^-?\d*\.?\d*$'),
+                                ),
+                              ],
+                              onChanged: (value) {
+                                setState(() => _customGabBonus = value);
+                              },
                             ),
                           ),
                         ),
+                      ),
                     ],
                   ),
                   Column(

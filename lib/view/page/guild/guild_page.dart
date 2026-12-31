@@ -24,17 +24,19 @@ import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/notice/top_notice.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum GuildPageMode { user, detail, embedded }
+
 /// 公会页
 class GuildPage extends ConsumerStatefulWidget {
   const GuildPage({
     super.key,
     this.guildName,
-    this.userHeader = true,
+    this.mode = GuildPageMode.user,
     this.initialDate,
   });
 
   final String? guildName;
-  final bool userHeader;
+  final GuildPageMode mode;
 
   /// 初始历史日期；null 表示当前赛季
   final DateTime? initialDate;
@@ -44,7 +46,7 @@ class GuildPage extends ConsumerStatefulWidget {
 }
 
 /// 公会成员详情页
-class GuildDetailPage extends StatefulWidget {
+class GuildDetailPage extends StatelessWidget {
   const GuildDetailPage({super.key, required this.guildName, this.initialDate});
 
   final String guildName;
@@ -53,43 +55,33 @@ class GuildDetailPage extends StatefulWidget {
   final DateTime? initialDate;
 
   @override
-  State<GuildDetailPage> createState() => _GuildDetailPageState();
+  Widget build(BuildContext context) {
+    return GuildPage(
+      guildName: guildName,
+      mode: GuildPageMode.detail,
+      initialDate: initialDate,
+    );
+  }
 }
 
-class _GuildDetailPageState extends State<GuildDetailPage> {
-  late DateTime? _date = widget.initialDate;
+class _GuildRefreshButton extends StatelessWidget {
+  const _GuildRefreshButton({required this.isLoading, required this.onPressed});
+
+  final bool isLoading;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final date = _date;
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.guildName),
-            if (date != null) AppBarItem.text(formatHistoryDate(date)),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.speed),
-            tooltip: AppLocalizations.of(context).tabCheckWPH,
-            onPressed: () => context.openGuildWph(widget.guildName),
-          ),
-          const _MemberViewModeButton(),
-          HistoryDateActions(
-            date: date,
-            onChanged: (value) => setState(() => _date = value),
-          ),
-        ],
-      ),
-      body: GuildPage(
-        key: ValueKey(date),
-        guildName: widget.guildName,
-        userHeader: false,
-        initialDate: date,
-      ),
+    return IconButton(
+      tooltip: AppLocalizations.of(context).tooltipFetchData,
+      onPressed: onPressed,
+      icon: isLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.0),
+            )
+          : const Icon(Icons.cloud_sync),
     );
   }
 }
@@ -147,6 +139,8 @@ class _GuildPageState extends ConsumerState<GuildPage> {
     setState(() {
       _historyDate = date;
       _lastMembersKey = null;
+      _lastOnlineAttempted.clear();
+      _lastOnlineInfoByLower.clear();
     });
     _refreshIfStale();
   }
@@ -330,15 +324,6 @@ class _GuildPageState extends ConsumerState<GuildPage> {
       }
     }
 
-    final appBarInfo = AppBarInfo(
-      children: <Widget>[
-        AppBarItem.currentUser(),
-        AppBarItem.currentUserGuild(),
-        if (date != null)
-          Text(formatHistoryDate(date), style: const TextStyle(fontSize: 12.0)),
-      ],
-    );
-
     final Widget body;
     if (guildName.isEmpty) {
       body = _buildEmptyGuild(l10n, isDefaultUser);
@@ -354,28 +339,47 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         builder: (context, cards, _) => _buildMemberView(cards, derived),
       );
     }
-    // 作为公会榜详情页嵌入外层 Scaffold 时，不带用户页外壳
-    if (!widget.userHeader) {
+    if (widget.mode == GuildPageMode.embedded) {
       return body;
     }
+
+    final Widget title;
+    if (widget.mode == GuildPageMode.detail) {
+      title = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(guildName),
+          if (date != null) AppBarItem.text(formatHistoryDate(date)),
+        ],
+      );
+    } else {
+      title = Column(
+        crossAxisAlignment: .start,
+        children: [
+          Text(l10n.tabGuild),
+          AppBarInfo(
+            children: <Widget>[
+              AppBarItem.currentUser(),
+              AppBarItem.currentUserGuild(),
+              if (date != null)
+                Text(
+                  formatHistoryDate(date),
+                  style: const TextStyle(fontSize: 12.0),
+                ),
+            ],
+          ),
+        ],
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: .start,
-          children: [Text(l10n.tabGuild), appBarInfo],
-        ),
+        title: title,
         actions: [
           if (isDesktopPlatform())
-            IconButton(
+            _GuildRefreshButton(
+              isLoading: _refreshing || waitingInitial,
               onPressed: _refresh,
-              tooltip: l10n.tooltipFetchData,
-              icon: !(_refreshing || waitingInitial)
-                  ? Icon(Icons.cloud_sync)
-                  : SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.0),
-                    ),
             ),
           if (guildName.isNotEmpty)
             IconButton(
@@ -390,7 +394,9 @@ class _GuildPageState extends ConsumerState<GuildPage> {
           HistoryDateActions(date: date, onChanged: _onHistoryChanged),
         ],
       ),
-      body: SafeArea(top: false, child: body),
+      body: widget.mode == GuildPageMode.user
+          ? SafeArea(top: false, child: body)
+          : body,
     );
   }
 

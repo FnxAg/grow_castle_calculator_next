@@ -1,7 +1,6 @@
 /// 用户数据的 Hive 网关：用户相关 box 名、key 构造、id 分配与增删改的唯一解释处
 library;
 
-import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/model/userdata/user_data.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
@@ -80,11 +79,6 @@ class UserDataRepository {
           username: isDefault ? UserData.defaultUsername : user.username,
           isDefault: isDefault,
         );
-        dirty = true;
-      }
-      // FAB 下金挂收益固定为 0
-      if (user.waveStatus == WaveStatus.fab && user.gabBonus != 0.0) {
-        user = user.copyWith(gabBonus: 0.0);
         dirty = true;
       }
       if (dirty) _usersBox.put(key, user.toJson());

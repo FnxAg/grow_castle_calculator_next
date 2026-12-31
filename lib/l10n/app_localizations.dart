@@ -1329,6 +1329,18 @@ abstract class AppLocalizations {
   /// **'30%角'**
   String get itemGoldenHorn;
 
+  /// No description provided for @unitMilitaryBandF.
+  ///
+  /// In zh, this message translates to:
+  /// **'经验号角'**
+  String get unitMilitaryBandF;
+
+  /// No description provided for @unitOrcBand.
+  ///
+  /// In zh, this message translates to:
+  /// **'兽人号角'**
+  String get unitOrcBand;
+
   /// No description provided for @labelDevilHornSkip.
   ///
   /// In zh, this message translates to:
@@ -1629,10 +1641,16 @@ abstract class AppLocalizations {
   /// **'金挂平均收益'**
   String get labelGabAverageBonus;
 
+  /// No description provided for @labelDailyFabTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'每日破挂时间'**
+  String get labelDailyFabTime;
+
   /// No description provided for @labelDailyGabTime.
   ///
   /// In zh, this message translates to:
-  /// **'每日金挂/破挂时间'**
+  /// **'每日金挂时间'**
   String get labelDailyGabTime;
 
   /// No description provided for @labelDailyTabTime.
@@ -1719,12 +1737,6 @@ abstract class AppLocalizations {
   /// **'前 {count}'**
   String labelTopCount(int count);
 
-  /// No description provided for @labelRankSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'前 {count} 名 · 最高 {max} · 最低 {min}'**
-  String labelRankSummary(int count, String max, String min);
-
   /// No description provided for @snackRefreshFailed.
   ///
   /// In zh, this message translates to:
@@ -1737,11 +1749,11 @@ abstract class AppLocalizations {
   /// **'{kind}名次'**
   String dialogRankMilestones(String kind);
 
-  /// No description provided for @tooltipViewScoreTrend.
+  /// No description provided for @tooltipScoreTrend.
   ///
   /// In zh, this message translates to:
-  /// **'查看折线图'**
-  String get tooltipViewScoreTrend;
+  /// **'折线图'**
+  String get tooltipScoreTrend;
 
   /// No description provided for @tooltipViewMilestoneRanks.
   ///

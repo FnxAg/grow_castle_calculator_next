@@ -416,7 +416,7 @@ class _UpgradeCostPageState extends ConsumerState<UpgradeCostPage> {
                               '${(user.wave / int.parse(_toController.text)).format(fractionDigits: 3)}')),
                     trailing: Tooltip(
                       message: '${l10n.upgradeCostToLevel} -> 10000',
-                      child: TextButton(
+                      child: FilledButton.tonal(
                         onPressed: () => _toController.text = '10000',
                         child: Text('-> 10000'),
                       ),

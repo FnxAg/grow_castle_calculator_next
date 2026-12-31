@@ -35,13 +35,13 @@ abstract class UserData with _$UserData {
     ChronoBonus chronoBonus,
     @Default(false) bool horn,
     @Default(false) bool goldenHorn,
+    @Default(false) bool militaryBandF,
+    @Default(true) bool orcBand,
     @JsonKey(unknownEnumValue: DevilHornSkip.none)
     @Default(DevilHornSkip.none)
     DevilHornSkip devilHornSkip,
-    @JsonKey(unknownEnumValue: WaveStatus.gab)
-    @Default(WaveStatus.gab)
-    WaveStatus waveStatus,
-    @Default(0.0) double gabTime,
+    @Default(0.0) double fabTime,
+    @Default(24.0) double gabTime,
     @Default(0.0) double gabBonus,
     @Default(0.0) double tabTime,
     @Default(0) int icCooldownSkill,
@@ -55,7 +55,7 @@ abstract class UserData with _$UserData {
   factory UserData.fromJson(Map<String, dynamic> json) =>
       _$UserDataFromJson(json);
 
-  static const int currentVersion = 2;
+  static const int currentVersion = 3;
   static const String defaultUsername = 'Default User';
 
   /// 用户名 / 公会名归一化（大小写不敏感）
@@ -98,7 +98,6 @@ abstract class UserData with _$UserData {
             'onlineQuery': setting['onlineQuery'],
             'infiniteColony': data['infiniteColony'],
             'gameSpeed': switch (_asInt(data['gameSpeed'], 0)) {
-              // 1 => GameSpeed.x2pads.name,
               2 => GameSpeed.x3.name,
               _ => GameSpeed.x2.name,
             },
@@ -117,9 +116,7 @@ abstract class UserData with _$UserData {
               6 => DevilHornSkip.plus5.name,
               _ => DevilHornSkip.none.name,
             },
-            'waveStatus': _asBool(data.remove('isGoldAutoBattle'), true)
-                ? WaveStatus.gab.name
-                : WaveStatus.tab.name,
+            'fabTime': 0.0,
             'gabTime': data['gabTime'],
             'gabBonus': data['gabBonus'],
             'tabTime': data['tabTime'],
@@ -130,6 +127,24 @@ abstract class UserData with _$UserData {
             'seasonColony': data['seasonColony'],
             'goldenTree': data['goldenTree'],
           };
+          break;
+        case 2:
+          // v2 -> v3：移除挂机类型，原破挂时间独立为 fabTime，新增经验号角与兽人号角字段
+          final oldStatus = map.remove('waveStatus')?.toString();
+          map['militaryBandF'] = map['militaryBandF'] == true;
+          map['orcBand'] = true;
+          final oldGabTime = map['gabTime'];
+          if (oldStatus == 'fab') {
+            map['fabTime'] = oldGabTime;
+            map['gabTime'] = 0.0;
+            map['orcBand'] = false;
+          } else if (oldStatus == 'tab') {
+            map['militaryBandF'] = true;
+            map['orcBand'] = true;
+            map['fabTime'] = 0.0;
+          } else {
+            map['fabTime'] = map['fabTime'] ?? 0.0;
+          }
           break;
       }
       v++;
@@ -142,9 +157,6 @@ abstract class UserData with _$UserData {
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString() ?? '') ?? fallback;
   }
-
-  static bool _asBool(Object? value, bool fallback) =>
-      value is bool ? value : fallback;
 
   static List<int> _intList(Object? value) {
     if (value is! List) return const [1, 2];

@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/model/userdata/user_data.dart';
@@ -15,9 +14,6 @@ import 'package:grow_castle_calculator_next/view/widget/card/cards.dart';
 import 'package:grow_castle_calculator_next/view/widget/pill_chip/pill_chip.dart';
 import 'package:grow_castle_calculator_next/view/widget/section_header.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// 金挂 / 时挂时间合计超过 24h 的提示
-const String _timeSumError = 'gabTime + tabTime > 24h';
 
 /// 输入框里展示的原始输入值（整数不带小数位）
 String _doubleText(double value) => value == value.roundToDouble()
@@ -39,21 +35,12 @@ enum _IncomeField {
   gabBonus,
 
   /// GPH
-  gpw,
-
-  /// 每日金挂时间
-  gabTime,
-
-  /// 每日时挂时间
-  tabTime;
+  gpw;
 
   bool get digitsOnly => switch (this) {
     infiniteColony || icCooldown || icGold => true,
-    gabBonus || gpw || gabTime || tabTime => false,
+    gabBonus || gpw => false,
   };
-
-  /// FAB 下不可编辑
-  bool get disabledInFab => this == gabBonus || this == gpw;
 
   String title(AppLocalizations l10n) => switch (this) {
     infiniteColony => '${l10n.labelInfiniteColonyLevel} (Lv.)',
@@ -61,8 +48,6 @@ enum _IncomeField {
     icGold => l10n.labelExtraColonyGoldSkill,
     gabBonus => '${l10n.labelGabAverageBonus} (%)',
     gpw => 'GPW',
-    gabTime => '${l10n.labelDailyGabTime} (h)',
-    tabTime => '${l10n.labelDailyTabTime} (h)',
   };
 
   String inputText(UserData user) => switch (this) {
@@ -71,8 +56,6 @@ enum _IncomeField {
     icGold => '${user.icGoldSkill}',
     gabBonus => _doubleText(user.gabBonus),
     gpw => ((user.gabBonus / 100 + 1) * 456).format(),
-    gabTime => _doubleText(user.gabTime),
-    tabTime => _doubleText(user.tabTime),
   };
 }
 
@@ -122,21 +105,14 @@ class _IncomePageState extends ConsumerState<IncomePage> {
 
   /// 校验并保存；[revertOnError] 时非法输入回退为已保存的值
   void _commit(_IncomeField field, {bool revertOnError = false}) {
-    if (field.disabledInFab &&
-        ref.read(currentUserProvider).waveStatus == WaveStatus.fab) {
-      return;
-    }
     final text = _controllers[field]!.text.trim();
     if (text.isEmpty) {
       if (revertOnError) _reset(field);
       return;
     }
-    final String? error;
-    if (!field.digitsOnly && double.tryParse(text) == null) {
-      error = AppLocalizations.of(context).errorValueNotNumber;
-    } else {
-      error = _validate(field, text);
-    }
+    final error = !field.digitsOnly && double.tryParse(text) == null
+        ? AppLocalizations.of(context).errorValueNotNumber
+        : null;
     if (error != null) {
       _setError(field, error);
       if (revertOnError) _reset(field);
@@ -145,19 +121,6 @@ class _IncomePageState extends ConsumerState<IncomePage> {
     _setError(field, null);
     _save(field, text);
   }
-
-  String? _validate(_IncomeField field, String text) {
-    final value = double.tryParse(text) ?? 0.0;
-    final other = switch (field) {
-      _IncomeField.gabTime => _textValue(_IncomeField.tabTime),
-      _IncomeField.tabTime => _textValue(_IncomeField.gabTime),
-      _ => null,
-    };
-    return other != null && value + other > 24.0 + 1e-9 ? _timeSumError : null;
-  }
-
-  double _textValue(_IncomeField field) =>
-      double.tryParse(_controllers[field]!.text.trim()) ?? 0.0;
 
   void _save(_IncomeField field, String text) {
     final users = ref.read(usersProvider.notifier);
@@ -174,10 +137,6 @@ class _IncomePageState extends ConsumerState<IncomePage> {
         final gph = double.tryParse(text) ?? 0.0;
         final gabBonus = (gph / 456 - 1) * 100;
         users.update(gabBonus: double.parse(gabBonus.toStringAsFixed(2)));
-      case _IncomeField.gabTime:
-        users.update(gabTime: double.tryParse(text) ?? 0.0);
-      case _IncomeField.tabTime:
-        users.update(tabTime: double.tryParse(text) ?? 0.0);
     }
   }
 
@@ -205,17 +164,6 @@ class _IncomePageState extends ConsumerState<IncomePage> {
     if (errorsChanged) setState(() => _errors.clear());
   }
 
-  String? _errorText(_IncomeField field) {
-    final error = _errors[field];
-    if (error != null) return error;
-    if (field == _IncomeField.gabTime || field == _IncomeField.tabTime) {
-      final sum =
-          _textValue(_IncomeField.gabTime) + _textValue(_IncomeField.tabTime);
-      if (sum > 24.0 + 1e-9) return _timeSumError;
-    }
-    return null;
-  }
-
   Widget _field(
     _IncomeField field,
     AppLocalizations l10n,
@@ -234,7 +182,7 @@ class _IncomePageState extends ConsumerState<IncomePage> {
       trailing: field == _IncomeField.infiniteColony
           ? PillChip(text: (user.infiniteColony * 1000 / user.wave).format())
           : null,
-      errorText: _errorText(field),
+      errorText: _errors[field],
       onChanged: (_) => _commit(field),
     );
   }
@@ -242,15 +190,11 @@ class _IncomePageState extends ConsumerState<IncomePage> {
   Widget _buildList({required bool wide, required AppLocalizations l10n}) {
     final income = ref.watch(dailyIncomeProvider);
     final user = ref.watch(currentUserProvider);
-    final isFab = user.waveStatus == WaveStatus.fab;
     Widget sectionHeaderTrailing(_, String text) => PillChip(text: text);
 
     final list = ListView(
       padding: UIs.padding,
       children: [
-        SectionHeader(l10n.labelTime),
-        _field(_IncomeField.gabTime, l10n, user),
-        _field(_IncomeField.tabTime, l10n, user),
         SectionHeader(
           l10n.tabIncomeWave,
           trailing: sectionHeaderTrailing(
@@ -262,16 +206,11 @@ class _IncomePageState extends ConsumerState<IncomePage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Expanded(
-              child: _field(
-                _IncomeField.gabBonus,
-                l10n,
-                user,
-                enabled: !isFab,
-              ),
+              child: _field(_IncomeField.gabBonus, l10n, user),
             ),
             const Text('/'),
             Expanded(
-              child: _field(_IncomeField.gpw, l10n, user, enabled: !isFab),
+              child: _field(_IncomeField.gpw, l10n, user),
             ),
           ],
         ),

@@ -35,6 +35,7 @@ IcBreakEvenResult calculateIcBreakEven({
         icGoldSkill: user.icGoldSkill,
         equipWheel: user.equipWheel,
         equipWhip: user.equipWhip,
+        fabTime: user.fabTime,
         gabTime: user.gabTime,
         gabBonus: user.gabBonus,
         tabTime: user.tabTime,

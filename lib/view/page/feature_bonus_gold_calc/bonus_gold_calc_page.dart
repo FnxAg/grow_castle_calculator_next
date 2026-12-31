@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/l10n/app_localizations.dart';
 import 'package:grow_castle_calculator_next/provider/userdata/user_data_provider.dart';
@@ -150,7 +149,6 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
   }
 
   void _overwrite(double percent) {
-    if (ref.read(currentUserProvider).waveStatus == WaveStatus.fab) return;
     final l10n = AppLocalizations.of(context);
     final filled = (percent * 100).roundToDouble() / 100;
     showDialog<void>(
@@ -191,9 +189,6 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
     final l10n = AppLocalizations.of(context);
     final username = ref.watch(currentUserProvider.select((u) => u.username));
     final wave = ref.watch(currentUserProvider.select((u) => u.wave));
-    final isFab = ref.watch(
-      currentUserProvider.select((u) => u.waveStatus == WaveStatus.fab),
-    );
     final gabCost = _gabCost(wave);
     final safeCost = gabCost > 0 ? gabCost : 0.0;
     final avgIncome = _incomes.isEmpty
@@ -207,7 +202,6 @@ class _BonusGoldCalcPageState extends ConsumerState<BonusGoldCalcPage>
       itemBuilder: (context) => [
         PopupMenuItem(
           value: Action.overwrite,
-          enabled: !isFab,
           child: Text(l10n.actionOverwriteCurrentUserData),
         ),
         PopupMenuItem(

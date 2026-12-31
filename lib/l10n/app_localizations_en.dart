@@ -738,6 +738,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemGoldenHorn => 'Golden Horn';
 
   @override
+  String get unitMilitaryBandF => 'Military Band(F)';
+
+  @override
+  String get unitOrcBand => 'Orc Band';
+
+  @override
   String get labelDevilHornSkip => 'Devil horn wave skip';
 
   @override
@@ -911,7 +917,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelGabAverageBonus => 'GAB average bonus';
 
   @override
-  String get labelDailyGabTime => 'Daily GAB / FAB time';
+  String get labelDailyFabTime => 'Daily FAB time';
+
+  @override
+  String get labelDailyGabTime => 'Daily GAB time';
 
   @override
   String get labelDailyTabTime => 'Daily TAB time';
@@ -960,11 +969,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String labelRankSummary(int count, String max, String min) {
-    return 'Top $count · Max $max · Min $min';
-  }
-
-  @override
   String snackRefreshFailed(String reason) {
     return 'Refresh failed: $reason';
   }
@@ -975,7 +979,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tooltipViewScoreTrend => 'View score trend';
+  String get tooltipScoreTrend => 'Score trend';
 
   @override
   String get tooltipViewMilestoneRanks => 'View milestone ranks';

@@ -900,6 +900,53 @@ final class UnitGoldFamily extends $Family
   String toString() => r'unitGoldProvider';
 }
 
+/// 当前用户理论 WPH（未取整）
+
+@ProviderFor(theoreticalWphExact)
+final theoreticalWphExactProvider = TheoreticalWphExactProvider._();
+
+/// 当前用户理论 WPH（未取整）
+
+final class TheoreticalWphExactProvider
+    extends $FunctionalProvider<double, double, double>
+    with $Provider<double> {
+  /// 当前用户理论 WPH（未取整）
+  TheoreticalWphExactProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'theoreticalWphExactProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$theoreticalWphExactHash();
+
+  @$internal
+  @override
+  $ProviderElement<double> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  double create(Ref ref) {
+    return theoreticalWphExact(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(double value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<double>(value),
+    );
+  }
+}
+
+String _$theoreticalWphExactHash() =>
+    r'e4ede8821c218ab6242b1975eacdd288516ebb36';
+
 /// 当前用户理论 WPH
 
 @ProviderFor(theoreticalWph)
@@ -943,7 +990,52 @@ final class TheoreticalWphProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$theoreticalWphHash() => r'0830dd78995aaed037c50aca73472b75c176de76';
+String _$theoreticalWphHash() => r'2aa03b21e89f21b915dd03ac38ffa9e60102ab89';
+
+/// 当前用户理论 WPS（按每日活跃时长折算的 120 小时波数）
+
+@ProviderFor(theoreticalWps)
+final theoreticalWpsProvider = TheoreticalWpsProvider._();
+
+/// 当前用户理论 WPS（按每日活跃时长折算的 120 小时波数）
+
+final class TheoreticalWpsProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  /// 当前用户理论 WPS（按每日活跃时长折算的 120 小时波数）
+  TheoreticalWpsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'theoreticalWpsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$theoreticalWpsHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return theoreticalWps(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$theoreticalWpsHash() => r'9a80444143b644185f6161698740fe03933b3c24';
 
 /// 当前用户真实 WPH（RWPH）
 
@@ -1051,7 +1143,7 @@ final class DailyIncomeProvider
   }
 }
 
-String _$dailyIncomeHash() => r'5d999ba540bba599fb52ecf4531afb43a203f3ee';
+String _$dailyIncomeHash() => r'1fd074778b938b023e1b5d43060a0ef206ee796f';
 
 /// 切换/重命名用户、修改公会，或数据被整体替换时变化
 

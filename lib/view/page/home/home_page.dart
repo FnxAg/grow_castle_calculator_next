@@ -559,11 +559,9 @@ class _HomePageState extends ConsumerState<HomePage>
           overflow: TextOverflow.ellipsis,
         ),
         subtitle: Text(
-          userdata.waveStatus == WaveStatus.fab
-              ? l10n.optionAutoBattleFab
-              : '${userdata.gabBonus.format()}%'
-                    ' / '
-                    '${((userdata.gabBonus / 100 + 1) * 456).format()}',
+          '${userdata.gabBonus.format()}%'
+          ' / '
+          '${((userdata.gabBonus / 100 + 1) * 456).format()}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.openBonusGold(),

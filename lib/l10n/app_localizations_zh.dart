@@ -719,6 +719,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemGoldenHorn => '30%角';
 
   @override
+  String get unitMilitaryBandF => '经验号角';
+
+  @override
+  String get unitOrcBand => '兽人号角';
+
+  @override
   String get labelDevilHornSkip => '恶魔号角跳波数';
 
   @override
@@ -881,7 +887,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelGabAverageBonus => '金挂平均收益';
 
   @override
-  String get labelDailyGabTime => '每日金挂/破挂时间';
+  String get labelDailyFabTime => '每日破挂时间';
+
+  @override
+  String get labelDailyGabTime => '每日金挂时间';
 
   @override
   String get labelDailyTabTime => '每日时挂时间';
@@ -930,11 +939,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String labelRankSummary(int count, String max, String min) {
-    return '前 $count 名 · 最高 $max · 最低 $min';
-  }
-
-  @override
   String snackRefreshFailed(String reason) {
     return '刷新失败：$reason';
   }
@@ -945,7 +949,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get tooltipViewScoreTrend => '查看折线图';
+  String get tooltipScoreTrend => '折线图';
 
   @override
   String get tooltipViewMilestoneRanks => '里程碑名次';
@@ -2097,6 +2101,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get itemGoldenHorn => '30%角';
 
   @override
+  String get unitMilitaryBandF => '經驗號角';
+
+  @override
+  String get unitOrcBand => '獸人號角';
+
+  @override
   String get labelDevilHornSkip => '惡魔號角跳波數';
 
   @override
@@ -2259,7 +2269,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get labelGabAverageBonus => '金掛平均收益';
 
   @override
-  String get labelDailyGabTime => '每日金掛/破掛時間';
+  String get labelDailyFabTime => '每日破掛時間';
+
+  @override
+  String get labelDailyGabTime => '每日金掛時間';
 
   @override
   String get labelDailyTabTime => '每日時掛時間';
@@ -2308,11 +2321,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String labelRankSummary(int count, String max, String min) {
-    return '前 $count 名 · 最高 $max · 最低 $min';
-  }
-
-  @override
   String snackRefreshFailed(String reason) {
     return '重新整理失敗：$reason';
   }
@@ -2321,9 +2329,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String dialogRankMilestones(String kind) {
     return '$kind名次';
   }
-
-  @override
-  String get tooltipViewScoreTrend => '檢視折線圖';
 
   @override
   String get tooltipViewMilestoneRanks => '里程碑名次';

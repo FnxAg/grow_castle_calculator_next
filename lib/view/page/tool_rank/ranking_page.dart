@@ -179,13 +179,9 @@ class _RankingPageState extends ConsumerState<RankingPage> {
               .toList()
         : const <RankRow>[];
     final crossRanks = crossResult is SeasonQueryResult<RankInfo>
-        ? {
-            for (final e in crossResult.items) e.name.toLowerCase(): e.rank,
-          }
+        ? {for (final e in crossResult.items) e.name.toLowerCase(): e.rank}
         : const <String, int>{};
-    final season = result is SeasonQueryResult<RankInfo>
-        ? result.season
-        : null;
+    final season = result is SeasonQueryResult<RankInfo> ? result.season : null;
     final isLoading = result == null || _refreshing;
 
     final List<Widget> appBarActions = <Widget>[
@@ -212,17 +208,18 @@ class _RankingPageState extends ConsumerState<RankingPage> {
         requestFocus: isDesktopPlatform(),
         icon: const Icon(Icons.more_vert),
         onSelected: (action) {
-          switch (action) {
-            case _RankingMenuAction.chart:
-              context.openRankingChart(widget.kind, date: date);
-            case _RankingMenuAction.milestones:
-              _showMilestoneRanks(rows);
-          }
+          return switch (action) {
+            _RankingMenuAction.chart => context.openRankingChart(
+              widget.kind,
+              date: date,
+            ),
+            _RankingMenuAction.milestones => _showMilestoneRanks(rows),
+          };
         },
         itemBuilder: (context) => [
           PopupMenuItem(
             value: _RankingMenuAction.chart,
-            child: Text(l10n.tooltipViewScoreTrend),
+            child: Text(l10n.tooltipScoreTrend),
           ),
           PopupMenuItem(
             value: _RankingMenuAction.milestones,

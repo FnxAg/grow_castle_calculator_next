@@ -174,15 +174,17 @@ class Users extends _$Users {
 
   /// 更新当前用户的单字段参数，未传的字段保持不变
   ///
-  /// wave / seasonWave 变化时立即落盘，其余走防抖；FAB 下金挂收益恒为 0
+  /// wave / seasonWave 变化时立即落盘，其余走防抖
   void update({
     GameSpeed? gameSpeed,
     ChronoBonus? chronoBonus,
     bool? horn,
     bool? goldenHorn,
+    bool? militaryBandF,
+    bool? orcBand,
     DevilHornSkip? devilHornSkip,
-    WaveStatus? waveStatus,
     int? infiniteColony,
+    double? fabTime,
     double? gabTime,
     double? gabBonus,
     double? tabTime,
@@ -196,15 +198,17 @@ class Users extends _$Users {
     int? seasonWave,
   }) {
     final u = state.currentUser;
-    var next = _recalc(
+    final next = _recalc(
       u.copyWith(
         gameSpeed: gameSpeed ?? u.gameSpeed,
         chronoBonus: chronoBonus ?? u.chronoBonus,
         horn: horn ?? u.horn,
         goldenHorn: goldenHorn ?? u.goldenHorn,
+        militaryBandF: militaryBandF ?? u.militaryBandF,
+        orcBand: orcBand ?? u.orcBand,
         devilHornSkip: devilHornSkip ?? u.devilHornSkip,
-        waveStatus: waveStatus ?? u.waveStatus,
         infiniteColony: infiniteColony ?? u.infiniteColony,
+        fabTime: fabTime ?? u.fabTime,
         gabTime: gabTime ?? u.gabTime,
         gabBonus: gabBonus ?? u.gabBonus,
         tabTime: tabTime ?? u.tabTime,
@@ -218,9 +222,6 @@ class Users extends _$Users {
         seasonWave: seasonWave ?? u.seasonWave,
       ),
     );
-    if (next.waveStatus == WaveStatus.fab) {
-      next = next.copyWith(gabBonus: 0.0);
-    }
     if (next == u) return;
     _setCurrentUser(
       next,

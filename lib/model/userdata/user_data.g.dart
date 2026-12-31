@@ -59,6 +59,8 @@ _UserData _$UserDataFromJson(Map<String, dynamic> json) => _UserData(
       ChronoBonus.white,
   horn: json['horn'] as bool? ?? false,
   goldenHorn: json['goldenHorn'] as bool? ?? false,
+  militaryBandF: json['militaryBandF'] as bool? ?? false,
+  orcBand: json['orcBand'] as bool? ?? true,
   devilHornSkip:
       $enumDecodeNullable(
         _$DevilHornSkipEnumMap,
@@ -66,14 +68,8 @@ _UserData _$UserDataFromJson(Map<String, dynamic> json) => _UserData(
         unknownValue: DevilHornSkip.none,
       ) ??
       DevilHornSkip.none,
-  waveStatus:
-      $enumDecodeNullable(
-        _$WaveStatusEnumMap,
-        json['waveStatus'],
-        unknownValue: WaveStatus.gab,
-      ) ??
-      WaveStatus.gab,
-  gabTime: (json['gabTime'] as num?)?.toDouble() ?? 0.0,
+  fabTime: (json['fabTime'] as num?)?.toDouble() ?? 0.0,
+  gabTime: (json['gabTime'] as num?)?.toDouble() ?? 24.0,
   gabBonus: (json['gabBonus'] as num?)?.toDouble() ?? 0.0,
   tabTime: (json['tabTime'] as num?)?.toDouble() ?? 0.0,
   icCooldownSkill: (json['icCooldownSkill'] as num?)?.toInt() ?? 0,
@@ -107,8 +103,10 @@ Map<String, dynamic> _$UserDataToJson(_UserData instance) => <String, dynamic>{
   'chronoBonus': _$ChronoBonusEnumMap[instance.chronoBonus]!,
   'horn': instance.horn,
   'goldenHorn': instance.goldenHorn,
+  'militaryBandF': instance.militaryBandF,
+  'orcBand': instance.orcBand,
   'devilHornSkip': _$DevilHornSkipEnumMap[instance.devilHornSkip]!,
-  'waveStatus': _$WaveStatusEnumMap[instance.waveStatus]!,
+  'fabTime': instance.fabTime,
   'gabTime': instance.gabTime,
   'gabBonus': instance.gabBonus,
   'tabTime': instance.tabTime,
@@ -140,10 +138,4 @@ const _$DevilHornSkipEnumMap = {
   DevilHornSkip.plus3: 'plus3',
   DevilHornSkip.plus4: 'plus4',
   DevilHornSkip.plus5: 'plus5',
-};
-
-const _$WaveStatusEnumMap = {
-  WaveStatus.fab: 'fab',
-  WaveStatus.gab: 'gab',
-  WaveStatus.tab: 'tab',
 };

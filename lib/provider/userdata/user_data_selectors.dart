@@ -97,18 +97,35 @@ double unitGold(Ref ref, int id) =>
 
 // 派生值
 
-/// 当前用户理论 WPH
+/// 当前用户理论 WPH（未取整）
 @Riverpod(keepAlive: true)
-int theoreticalWph(Ref ref) {
+double theoreticalWphExact(Ref ref) {
   final u = ref.watch(currentUserProvider);
-  return getWph(
+  return getWeightedWph(
     devilHornSkip: u.devilHornSkip,
-    waveStatus: u.waveStatus,
     gameSpeed: u.gameSpeed,
     chronoBonus: u.chronoBonus,
     equipHorn: u.horn,
     equipGoldenHorn: u.goldenHorn,
-  ).round();
+    equipMilitaryBandF: u.militaryBandF,
+    equipOrcBand: u.orcBand,
+    fabTime: u.fabTime,
+    gabTime: u.gabTime,
+    tabTime: u.tabTime,
+  );
+}
+
+/// 当前用户理论 WPH
+@Riverpod(keepAlive: true)
+int theoreticalWph(Ref ref) => ref.watch(theoreticalWphExactProvider).round();
+
+/// 当前用户理论 WPS（按每日活跃时长折算的 120 小时波数）
+@Riverpod(keepAlive: true)
+int theoreticalWps(Ref ref) {
+  final u = ref.watch(currentUserProvider);
+  final activeTime = u.fabTime + u.gabTime + u.tabTime;
+  return (ref.watch(theoreticalWphExactProvider) * activeTime / 24 * 120)
+      .round();
 }
 
 /// 当前用户真实 WPH（RWPH）
@@ -140,6 +157,7 @@ int theoreticalRwph(Ref ref) {
     icGoldSkill: u.icGoldSkill,
     equipWheel: u.equipWheel,
     equipWhip: u.equipWhip,
+    fabTime: u.fabTime,
     gabTime: u.gabTime,
     gabBonus: u.gabBonus,
     tabTime: u.tabTime,
