@@ -1260,7 +1260,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get guild => '公会';
 
   @override
-  String get tabCheckWPH => '查询波速';
+  String get tabPlayerInfoAndWph => '玩家信息与波速';
 
   @override
   String get labelExpectedValueOfEachLine => '装备词条期望值';
@@ -2650,7 +2650,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get guild => '公會';
 
   @override
-  String get tabCheckWPH => '查詢波速';
+  String get tabPlayerInfoAndWph => '玩家資訊與波速';
 
   @override
   String get labelExpectedValueOfEachLine => '裝備詞條期望值';

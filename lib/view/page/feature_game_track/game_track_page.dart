@@ -284,7 +284,7 @@ class _TrackDelta extends StatelessWidget {
 }
 
 String _formatDate(BuildContext context, DateTime date) {
-  return '${MaterialLocalizations.of(context).formatFullDate(date)} '
+  return '${MaterialLocalizations.of(context).formatShortDate(date)} '
       '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(date), alwaysUse24HourFormat: true)}';
 }
 

@@ -39,7 +39,7 @@ class RankingPage extends ConsumerStatefulWidget {
 
 class _RankingPageState extends ConsumerState<RankingPage> {
   bool _viewWPHMode = false;
-  bool _refreshing = false;
+  final ValueNotifier<bool> _refreshing = ValueNotifier(false);
 
   /// 历史模式所选日期；null 表示当前赛季
   DateTime? _historyDate;
@@ -51,6 +51,12 @@ class _RankingPageState extends ConsumerState<RankingPage> {
     RankingKind.hell => RankingQuery(RankingKind.player, date: _historyDate),
     RankingKind.guild => null,
   };
+
+  @override
+  void dispose() {
+    _refreshing.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -67,27 +73,30 @@ class _RankingPageState extends ConsumerState<RankingPage> {
   }
 
   Future<void> _refresh() async {
-    if (_refreshing) return;
+    if (_refreshing.value) return;
     final mainProvider = rankingListProvider(_query);
     final previous = ref.read(mainProvider).value;
     final hadContent = previous is SeasonQueryResult<RankInfo>;
-    setState(() => _refreshing = true);
-    final cross = _crossQuery;
-    final results = await Future.wait<Object?>([
-      ref.read(mainProvider.notifier).refresh(),
-      if (cross != null)
-        ref.read(rankingListProvider(cross).notifier).refresh(),
-    ]);
-    if (!mounted) return;
-    setState(() => _refreshing = false);
-    final result = results.first;
-    if (result is QueryError && hadContent) {
-      final l10n = AppLocalizations.of(context);
-      showTopNotice(
-        context,
-        message: l10n.snackRefreshFailed(_errorMessage(l10n, result)),
-        noticeType: NoticeType.error,
-      );
+    _refreshing.value = true;
+    try {
+      final cross = _crossQuery;
+      final results = await Future.wait<Object?>([
+        ref.read(mainProvider.notifier).refresh(),
+        if (cross != null)
+          ref.read(rankingListProvider(cross).notifier).refresh(),
+      ]);
+      if (!mounted) return;
+      final result = results.first;
+      if (result is QueryError && hadContent) {
+        final l10n = AppLocalizations.of(context);
+        showTopNotice(
+          context,
+          message: l10n.snackRefreshFailed(_errorMessage(l10n, result)),
+          noticeType: NoticeType.error,
+        );
+      }
+    } finally {
+      if (mounted) _refreshing.value = false;
     }
   }
 
@@ -181,20 +190,21 @@ class _RankingPageState extends ConsumerState<RankingPage> {
         ? {for (final e in crossResult.items) e.name.toLowerCase(): e.rank}
         : const <String, int>{};
     final season = result is SeasonQueryResult<RankInfo> ? result.season : null;
-    final isLoading = result == null || _refreshing;
-
     final List<Widget> appBarActions = <Widget>[
       if (isDesktopPlatform() && date == null)
-        IconButton(
-          icon: isLoading
-              ? const SizedBox(
-                  width: 20.0,
-                  height: 20.0,
-                  child: CircularProgressIndicator(strokeWidth: 2.0),
-                )
-              : const Icon(Icons.cloud_sync),
-          tooltip: l10n.tooltipFetchData,
-          onPressed: _refresh,
+        ValueListenableBuilder<bool>(
+          valueListenable: _refreshing,
+          builder: (context, refreshing, _) => IconButton(
+            icon: result == null || refreshing
+                ? const SizedBox(
+                    width: 20.0,
+                    height: 20.0,
+                    child: CircularProgressIndicator(strokeWidth: 2.0),
+                  )
+                : const Icon(Icons.cloud_sync),
+            tooltip: l10n.tooltipFetchData,
+            onPressed: _refresh,
+          ),
         ),
       if (widget.kind != RankingKind.hell)
         IconButton(
@@ -239,7 +249,7 @@ class _RankingPageState extends ConsumerState<RankingPage> {
               children: [
                 if (date != null)
                   AppBarItem.text(
-                    MaterialLocalizations.of(context).formatMediumDate(date),
+                    MaterialLocalizations.of(context).formatShortDate(date),
                   ),
               ],
             ),
@@ -318,9 +328,13 @@ class _RankingPageState extends ConsumerState<RankingPage> {
     SeasonRange? season,
   ) {
     final scheme = Theme.of(context).colorScheme;
-    // 赛季信息缺失时退回分数显示
-    final progress = seasonProgress(season) ?? 1.0;
-    final duration = seasonDuration(season) ?? 1;
+    // 赛季进度或时长无效时不计算 WPH；普通分数模式仍显示原始分数。
+    final progress = seasonProgress(season);
+    final duration = seasonDuration(season);
+    final wphDivisor =
+        progress != null && progress > 0 && duration != null && duration > 0
+        ? progress * duration
+        : null;
     return RefreshIndicator(
       onRefresh: _refresh,
       child: ListView.builder(
@@ -342,15 +356,21 @@ class _RankingPageState extends ConsumerState<RankingPage> {
             RankingKind.guild => BoxIcon(size: 12.0, color: scheme.primary),
           };
           final wph = switch (widget.kind) {
-            RankingKind.player => row.score / progress / duration,
-            RankingKind.guild => row.score / progress / duration,
+            RankingKind.player =>
+              wphDivisor != null ? row.score / wphDivisor : null,
+            RankingKind.guild =>
+              wphDivisor != null ? row.score / wphDivisor : null,
             RankingKind.hell => row.score,
-          }.toDouble();
+          };
           final wphGap = switch (widget.kind) {
             RankingKind.player =>
-              row.gapPrev != null ? row.gapPrev! / progress / duration : null,
+              row.gapPrev != null && wphDivisor != null
+                  ? row.gapPrev! / wphDivisor
+                  : null,
             RankingKind.guild =>
-              row.gapPrev != null ? row.gapPrev! / progress / duration : null,
+              row.gapPrev != null && wphDivisor != null
+                  ? row.gapPrev! / wphDivisor
+                  : null,
             RankingKind.hell => row.gapPrev,
           }?.toDouble();
 
@@ -392,11 +412,11 @@ class _RankingPageState extends ConsumerState<RankingPage> {
                       RankingKind.player =>
                         !_viewWPHMode
                             ? row.gapPrev!.format()
-                            : wphGap!.format(),
+                            : wphGap?.format() ?? '-',
                       RankingKind.guild =>
                         !_viewWPHMode
                             ? row.gapPrev!.format()
-                            : wphGap!.format(),
+                            : wphGap?.format() ?? '-',
                     },
                     leading: Icon(Icons.arrow_upward_outlined),
                   ),
@@ -411,9 +431,13 @@ class _RankingPageState extends ConsumerState<RankingPage> {
                         englishStyle: CompactEnglishStyle.standard,
                       ),
                       RankingKind.player =>
-                        !_viewWPHMode ? row.score.format() : wph.format(),
+                        !_viewWPHMode
+                            ? row.score.format()
+                            : wph?.toDouble().format() ?? '-',
                       RankingKind.guild =>
-                        !_viewWPHMode ? row.score.format() : wph.format(),
+                        !_viewWPHMode
+                            ? row.score.format()
+                            : wph?.toDouble().format() ?? '-',
                     },
                     style: TextStyle(
                       fontSize: 14.0,

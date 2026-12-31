@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:grow_castle_calculator_next/core/calc/season_time.dart';
 import 'package:grow_castle_calculator_next/core/calc/wave_speed.dart';
 import 'package:grow_castle_calculator_next/core/extension/num.dart';
 import 'package:grow_castle_calculator_next/core/format/compact_number.dart';
@@ -55,7 +56,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
   static const Duration _queryCooldown = Duration(seconds: 5);
   DateTime? _lastQueryAt;
-  bool _querying = false;
+  final ValueNotifier<bool> _querying = ValueNotifier(false);
 
   @override
   void initState() {
@@ -88,6 +89,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   void dispose() {
+    _querying.dispose();
     for (final animation in _anims.values) {
       animation.dispose();
     }
@@ -209,7 +211,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
   /// 执行查询
   Future<void> _performQuery({bool silent = false}) async {
-    setState(() => _querying = true);
+    _querying.value = true;
     try {
       final name = ref.read(currentUsernameProvider);
       final result = await ref.read(usersProvider.notifier).syncCurrentUser();
@@ -259,7 +261,7 @@ class _HomePageState extends ConsumerState<HomePage>
         }
       }
     } finally {
-      if (mounted) setState(() => _querying = false);
+      if (mounted) _querying.value = false;
     }
   }
 
@@ -500,9 +502,21 @@ class _HomePageState extends ConsumerState<HomePage>
       SectionHeader(l10n.tabFeatures),
       if (!isDefaultUser)
         CardTile(
-          leading: const Icon(Icons.view_compact),
+          leading: const Icon(Icons.card_membership),
           title: Text(
-            l10n.tabCheckWPH,
+            l10n.tabPlayerInfoAndWph,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            ranking.playerSeason != null &&
+                    ranking.playerSeason!.start != null &&
+                    ranking.playerSeason!.end != null
+                ? (seasonWave /
+                          seasonProgress(ranking.playerSeason!)! /
+                          seasonDuration(ranking.playerSeason!)!)
+                      .format()
+                : '-',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -613,16 +627,19 @@ class _HomePageState extends ConsumerState<HomePage>
 
     final appBarActions = [
       if (!isDefaultUser)
-        IconButton(
-          icon: _querying
-              ? const SizedBox(
-                  width: 20.0,
-                  height: 20.0,
-                  child: CircularProgressIndicator(strokeWidth: 2.0),
-                )
-              : const Icon(Icons.cloud_sync),
-          tooltip: l10n.tooltipFetchData,
-          onPressed: _queryOnline,
+        ValueListenableBuilder<bool>(
+          valueListenable: _querying,
+          builder: (context, querying, _) => IconButton(
+            icon: querying
+                ? const SizedBox(
+                    width: 20.0,
+                    height: 20.0,
+                    child: CircularProgressIndicator(strokeWidth: 2.0),
+                  )
+                : const Icon(Icons.cloud_sync),
+            tooltip: l10n.tooltipFetchData,
+            onPressed: _queryOnline,
+          ),
         ),
     ];
 

@@ -12,9 +12,9 @@ double? seasonProgress(SeasonRange? season, {DateTime? now}) {
 }
 
 /// 赛季时间（小时）
-int? seasonDuration(SeasonRange? season) {
+double? seasonDuration(SeasonRange? season) {
   final start = season?.start;
   final end = season?.end;
   if (start == null || end == null) return null;
-  return end.difference(start).inHours;
+  return end.difference(start).inSeconds / Duration.secondsPerHour;
 }

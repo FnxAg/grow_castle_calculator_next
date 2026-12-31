@@ -86,7 +86,7 @@ class _GuildRefreshButton extends StatelessWidget {
 }
 
 class _GuildPageState extends ConsumerState<GuildPage> {
-  bool _refreshing = false;
+  final ValueNotifier<bool> _refreshing = ValueNotifier(false);
 
   /// 历史模式所选日期；null 表示当前赛季
   DateTime? _historyDate;
@@ -95,6 +95,12 @@ class _GuildPageState extends ConsumerState<GuildPage> {
   String? _lastMembersKey;
 
   final Map<String, CachedPlayerInfo> _lastOnlineInfoByLower = {};
+
+  @override
+  void dispose() {
+    _refreshing.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -185,13 +191,13 @@ class _GuildPageState extends ConsumerState<GuildPage> {
 
   /// 下拉刷新
   Future<void> _refresh() async {
-    if (_refreshing) return;
+    if (_refreshing.value) return;
     final String rawGuild =
         widget.guildName ?? ref.read(currentUserGuildProvider);
     final guild = rawGuild.trim();
     if (guild.isEmpty) return;
     final date = _historyDate;
-    setState(() => _refreshing = true);
+    _refreshing.value = true;
     try {
       // 历史模式只刷新历史数据，不同步当前用户
       if (date == null) {
@@ -247,7 +253,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         );
       }
     } finally {
-      if (mounted) setState(() => _refreshing = false);
+      if (mounted) _refreshing.value = false;
     }
   }
 
@@ -347,7 +353,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
           Text(guildName),
           if (date != null)
             AppBarItem.text(
-              MaterialLocalizations.of(context).formatMediumDate(date),
+              MaterialLocalizations.of(context).formatShortDate(date),
             ),
         ],
       );
@@ -362,7 +368,7 @@ class _GuildPageState extends ConsumerState<GuildPage> {
               AppBarItem.currentUserGuild(),
               if (date != null)
                 Text(
-                  MaterialLocalizations.of(context).formatMediumDate(date),
+                  MaterialLocalizations.of(context).formatShortDate(date),
                   style: const TextStyle(fontSize: 12.0),
                 ),
             ],
@@ -376,14 +382,17 @@ class _GuildPageState extends ConsumerState<GuildPage> {
         title: title,
         actions: [
           if (isDesktopPlatform())
-            _GuildRefreshButton(
-              isLoading: _refreshing || waitingInitial,
-              onPressed: _refresh,
+            ValueListenableBuilder<bool>(
+              valueListenable: _refreshing,
+              builder: (context, refreshing, _) => _GuildRefreshButton(
+                isLoading: refreshing || waitingInitial,
+                onPressed: _refresh,
+              ),
             ),
           if (guildName.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.speed),
-              tooltip: l10n.tabCheckWPH,
+              tooltip: l10n.tabPlayerInfoAndWph,
               onPressed: () {
                 FocusManager.instance.primaryFocus?.unfocus();
                 context.openGuildWph(guildName);

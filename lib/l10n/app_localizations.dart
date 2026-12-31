@@ -2295,11 +2295,11 @@ abstract class AppLocalizations {
   /// **'公会'**
   String get guild;
 
-  /// No description provided for @tabCheckWPH.
+  /// No description provided for @tabPlayerInfoAndWph.
   ///
   /// In zh, this message translates to:
-  /// **'查询波速'**
-  String get tabCheckWPH;
+  /// **'玩家信息与波速'**
+  String get tabPlayerInfoAndWph;
 
   /// No description provided for @labelExpectedValueOfEachLine.
   ///

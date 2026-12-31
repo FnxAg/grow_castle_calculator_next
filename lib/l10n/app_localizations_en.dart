@@ -1317,7 +1317,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guild => 'Guild';
 
   @override
-  String get tabCheckWPH => 'Check WPH';
+  String get tabPlayerInfoAndWph => 'Player Info & WPH';
 
   @override
   String get labelExpectedValueOfEachLine => 'Expected value of each line';
